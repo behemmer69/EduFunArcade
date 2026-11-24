@@ -1,0 +1,4325 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  Will It Float? — Density Lab
+  A single-file daily STEM arcade game featuring Archimedes buoyancy physics,
+  a Hybrid Curated + Live Wikidata Chemistry Engine, Safety Goggles reactivity
+  hazards, Standard vs. Chemistry Major modes, and spoiler-free daily sharing.
+
+  Copyright © 2026 Barry Hemmerdinger. All rights reserved.
+  =============================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Will It Float? — Density Lab</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & SELF-CONTAINED DARK SCIENTIFIC LAB THEME
+       100% inline CSS (zero external CSS/font CDN links for offline & sandbox use)
+       ========================================================================= */
+    :root {
+      --bg-deep: #070d19;
+      --bg-surface: rgba(14, 23, 41, 0.95);
+      --bg-card: rgba(20, 32, 54, 0.96);
+      --bg-inset: rgba(8, 14, 27, 0.86);
+      --border-subtle: rgba(56, 189, 248, 0.19);
+      --border-strong: rgba(56, 189, 248, 0.44);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --crimson: #ef4444;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 16% 6%, rgba(56, 189, 248, 0.13) 0%, transparent 46%),
+        radial-gradient(circle at 86% 92%, rgba(16, 185, 129, 0.11) 0%, transparent 46%),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100dvh;
+    }
+
+    /* Centered mobile-first lab console (zero-scroll layout during active play) */
+    .lab-console {
+      width: 100%;
+      max-width: 520px;
+      padding: 6px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .glass-panel {
+      background: linear-gradient(165deg, var(--bg-card), var(--bg-surface));
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       1. COMPACT HEADER (Title, Date, Clickable DB Pill, Mute, Manual)
+       ========================================================================= */
+    .top-header {
+      padding: 7px 9px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(16, 185, 129, 0.24));
+      border: 1px solid rgba(56, 189, 248, 0.40);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-stack {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .brand-sub strong {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pill-db {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--bg-inset);
+      color: var(--text-primary);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .pill-db:hover { filter: brightness(1.14); }
+    .pill-db:active { transform: scale(0.96); }
+
+    .pill-db.live {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .pill-db.local {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fcd34d;
+    }
+
+    .pill-db.connecting {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .pill-db.live .status-dot { background: #10b981; box-shadow: 0 0 7px #10b981; }
+    .pill-db.local .status-dot { background: #f59e0b; }
+    .pill-db.connecting .status-dot { background: #38bdf8; animation: pulseDot 1s infinite; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: var(--bg-inset);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      font-weight: 800;
+      font-size: 12px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover { background: rgba(30, 41, 59, 0.95); color: #ffffff; }
+
+    /* DB Status Info Popover */
+    .db-popover {
+      position: absolute;
+      top: calc(100% + 5px);
+      right: 6px;
+      width: min(320px, calc(100vw - 24px));
+      background: rgba(10, 18, 34, 0.98);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.85);
+      z-index: 45;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .db-popover h4 {
+      margin: 0 0 5px;
+      font-size: 12.5px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .db-popover p { margin: 0 0 6px; }
+    .db-popover p:last-child { margin-bottom: 0; }
+
+    .db-popover-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 5px;
+    }
+
+    /* =========================================================================
+       2. UNSELECTED STARTUP MODE GATE (ZERO PREVIEW OF ROUND 1)
+       ========================================================================= */
+    .mode-gate {
+      padding: 16px 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gate-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .gate-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .gate-title {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .gate-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--text-secondary);
+      max-width: 390px;
+    }
+
+    .gate-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-card-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 14px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      background: linear-gradient(155deg, rgba(16, 27, 48, 0.96), rgba(9, 16, 31, 0.96));
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+    }
+
+    .mode-card-btn.card-standard::before {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(16, 185, 129, 0.14));
+    }
+
+    .mode-card-btn.card-chem::before {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(245, 158, 11, 0.13));
+    }
+
+    .mode-card-btn:hover:not(:disabled) { transform: translateY(-2px); }
+
+    .mode-card-btn.card-standard:hover:not(:disabled),
+    .mode-card-btn.card-standard:focus-visible {
+      border-color: rgba(56, 189, 248, 0.72);
+      box-shadow: 0 10px 24px -10px rgba(56, 189, 248, 0.45);
+      outline: none;
+    }
+
+    .mode-card-btn.card-chem:hover:not(:disabled),
+    .mode-card-btn.card-chem:focus-visible {
+      border-color: rgba(192, 132, 252, 0.75);
+      box-shadow: 0 10px 24px -10px rgba(168, 85, 247, 0.48);
+      outline: none;
+    }
+
+    .mode-card-btn:hover::before { opacity: 1; }
+    .mode-card-btn:active:not(:disabled) { transform: translateY(0); }
+    .mode-card-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .mode-card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-standard .mode-card-icon {
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .card-chem .mode-card-icon {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.44);
+    }
+
+    .mode-card-body {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mode-card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .mode-card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .mode-card-chip {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-standard .mode-card-chip {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .card-chem .mode-card-chip {
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      color: #e9d5ff;
+    }
+
+    .mode-card-desc {
+      margin: 0;
+      font-size: 12.2px;
+      line-height: 1.38;
+      color: #cbd5e1;
+    }
+
+    .mode-card-arrow {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-card-btn:hover .mode-card-arrow {
+      transform: translateX(3px);
+      color: #ffffff;
+    }
+
+    .gate-note {
+      margin: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    .gate-note strong { color: #e2e8f0; }
+
+    .gate-preview-shield {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #64748b;
+      padding-top: 2px;
+    }
+
+    /* =========================================================================
+       3. ACTIVE GAME ARENA (ONLY VISIBLE AFTER MODE IS SELECTED)
+       ========================================================================= */
+    .active-arena {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeSlideIn 0.24s ease-out;
+    }
+
+    .sub-bar {
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .locked-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(14, 165, 233, 0.16);
+      color: #bae6fd;
+      transition: filter 0.15s ease;
+    }
+
+    .locked-mode-pill.is-chem {
+      border-color: rgba(192, 132, 252, 0.54);
+      background: rgba(168, 85, 247, 0.20);
+      color: #e9d5ff;
+    }
+
+    .locked-mode-pill:hover { filter: brightness(1.12); }
+
+    .round-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .round-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(100, 116, 139, 0.5);
+      background: rgba(15, 23, 42, 0.88);
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .round-dot.active {
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.24);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+    .round-dot.hit { border-color: #10b981; background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+    .round-dot.miss { border-color: #ef4444; background: rgba(239, 68, 68, 0.24); color: #fca5a5; }
+    .round-dot.bonus { border-color: #f59e0b; background: rgba(245, 158, 11, 0.28); color: #fde68a; }
+    .round-dot.restock { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.13);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       4. 2-COLUMN COMPACT SPECIMEN READOUTS (SOLID & LIQUID)
+       ========================================================================= */
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .specimen-card {
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 86px;
+      position: relative;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .specimen-card.solid-card { border-top: 2px solid rgba(16, 185, 129, 0.85); }
+    .specimen-card.liquid-card { border-top: 2px solid rgba(56, 189, 248, 0.85); }
+
+    .specimen-card.revealed-flash {
+      animation: cardRevealGlow 0.7s ease;
+    }
+
+    @keyframes cardRevealGlow {
+      0% { box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.72); }
+      45% { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.50); }
+      100% { box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.85); }
+    }
+
+    .spec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .solid-card .spec-label { color: #34d399; }
+    .liquid-card .spec-label { color: #38bdf8; }
+
+    .spec-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-badge {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .wd-badge {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .masked-badge {
+      background: rgba(168, 85, 247, 0.24);
+      border: 1px solid rgba(192, 132, 252, 0.58);
+      color: #e9d5ff;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      flex-shrink: 0;
+    }
+
+    .liquid-card .swatch-dot { border-radius: 50%; }
+
+    .spec-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.18;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spec-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .spec-stats.is-masked {
+      border-color: rgba(168, 85, 247, 0.42);
+      background: rgba(30, 17, 52, 0.68);
+    }
+
+    .stat-vol { color: #7dd3fc; }
+    .solid-card .stat-vol { color: #6ee7b7; }
+    .stat-mass { color: #f8fafc; }
+    .spec-stats.is-masked .stat-vol,
+    .spec-stats.is-masked .stat-mass { color: #d8b4fe; }
+    .stat-sep { color: #475569; font-weight: 400; }
+
+    .spec-rho-row {
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 9.8px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .spec-rho-row.revealed {
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       5. BEAKER DROP CANVAS (COMPACT ~220-240PX DIRECTLY ABOVE BUTTONS)
+       ========================================================================= */
+    .beaker-stage {
+      position: relative;
+      width: 100%;
+      height: 222px;
+      border-radius: 13px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #162540 0%, #080f1d 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.68);
+    }
+
+    @media (max-height: 700px) and (max-width: 640px) {
+      .beaker-stage { height: 194px; }
+    }
+
+    @media (min-width: 641px) {
+      .beaker-stage { height: 242px; }
+    }
+
+    canvas#labCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-hud-top {
+      pointer-events: none;
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.2px;
+      color: rgba(203, 213, 225, 0.94);
+      z-index: 10;
+    }
+
+    .stage-pill {
+      background: rgba(8, 14, 27, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .stage-pill.tier-pill { color: #7dd3fc; }
+
+    /* Blast-Shield Tactical Safety Visor Overlay */
+    .goggles-visor {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      transform: translateY(-104%);
+      opacity: 0;
+      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.08) 42%, rgba(245, 158, 11, 0.26) 80%, rgba(9, 15, 29, 0.90) 100%);
+      border: 3px solid rgba(245, 158, 11, 0.84);
+      border-radius: 13px;
+      box-shadow: inset 0 0 36px rgba(16, 185, 129, 0.24);
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7px 9px;
+    }
+
+    .goggles-visor.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .visor-tag {
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #a7f3d0;
+      background: rgba(9, 15, 29, 0.86);
+      border: 1px solid rgba(16, 185, 129, 0.62);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .visor-bottom {
+      align-self: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: #fde68a;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Lab Alarm Flash Overlay (reactive hazard without goggles) */
+    .alarm-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      border: 3px solid rgba(239, 68, 68, 0);
+      background: rgba(239, 68, 68, 0);
+      z-index: 16;
+      opacity: 0;
+    }
+
+    .alarm-overlay.active {
+      animation: alarmPulse 0.45s ease-in-out 3;
+    }
+
+    @keyframes alarmPulse {
+      0%, 100% { opacity: 0; background: rgba(239, 68, 68, 0); border-color: rgba(239, 68, 68, 0); }
+      50% { opacity: 1; background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.95); }
+    }
+
+    /* Comedic Restock Stamp on Canvas */
+    .restock-stamp {
+      pointer-events: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-8deg) scale(0.4);
+      opacity: 0;
+      z-index: 22;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2.5px solid #f59e0b;
+      color: #fde68a;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      padding: 7px 12px;
+      border-radius: 9px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.78);
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    }
+
+    .restock-stamp.show {
+      transform: translate(-50%, -50%) rotate(-5deg) scale(1);
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       6. SELECTION BUTTONS DOCK & IN-PLACE RESULT STRIP (DIRECTLY UNDER CANVAS)
+       ========================================================================= */
+    .dock-panel {
+      padding: 8px;
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .choice-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .primary-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-arcade {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+      transition: transform 0.12s ease, filter 0.14s ease, opacity 0.16s ease;
+      user-select: none;
+    }
+
+    .btn-arcade::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 45%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .btn-arcade:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-arcade:active:not(:disabled) { transform: translateY(1px); }
+    .btn-arcade:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-float {
+      padding: 13px 10px;
+      font-size: 14px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 7px 18px -6px rgba(16, 185, 129, 0.62);
+    }
+
+    .btn-sink {
+      padding: 13px 10px;
+      font-size: 14px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      box-shadow: 0 7px 18px -6px rgba(56, 189, 248, 0.62);
+    }
+
+    .btn-goggles {
+      width: 100%;
+      padding: 10px 10px;
+      font-size: 12px;
+      background: linear-gradient(135deg, #b45309, #f59e0b 52%, #dc2626);
+      box-shadow: 0 7px 18px -6px rgba(245, 158, 11, 0.54);
+    }
+
+    .btn-next {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 7px 18px -6px rgba(37, 99, 235, 0.58);
+    }
+
+    /* In-Place Result Strip */
+    .result-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .verdict-row.ok { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.52); }
+    .verdict-row.bad { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.52); }
+    .verdict-row.boom-win { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.68); }
+    .verdict-row.restock {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.72);
+      animation: restockPulse 1.4s ease-in-out infinite;
+    }
+    .verdict-row.pending { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.42); }
+
+    @keyframes restockPulse {
+      0%, 100% { border-color: rgba(245, 158, 11, 0.55); }
+      50% { border-color: rgba(239, 68, 68, 0.92); }
+    }
+
+    .verdict-title {
+      font-size: 12.2px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.22;
+    }
+
+    .verdict-pts {
+      font-family: var(--font-mono);
+      font-size: 10.2px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(8, 14, 27, 0.78);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .density-compare {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 3px 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.8px;
+    }
+
+    .rho-solid { color: #6ee7b7; font-weight: 700; }
+    .rho-liquid { color: #7dd3fc; font-weight: 700; }
+    .rho-sub { color: #e2e8f0; font-size: 10px; }
+
+    .chem-note {
+      margin: 0;
+      font-size: 11.4px;
+      line-height: 1.32;
+      color: #cbd5e1;
+      padding: 0 2px;
+    }
+
+    /* =========================================================================
+       7. COMPACT COPYRIGHT FOOTER
+       ========================================================================= */
+    .lab-footer {
+      margin-top: auto;
+      padding: 3px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .footer-copy { color: #94a3b8; font-weight: 600; }
+
+    .footer-link-btn {
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+    }
+
+    /* =========================================================================
+       8. MODALS (DAILY SUMMARY REPORT + SPOILER-FREE SHARE PREVIEW & MANUAL)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 16, 0.86);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .modal-title {
+      margin: 2px 0 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-sub {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .report-hero {
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .report-mode-badge {
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      font-weight: 800;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+
+    .report-mode-badge.chem-mode {
+      border-color: rgba(192, 132, 252, 0.62);
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+    }
+
+    .score-big {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      color: #34d399;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-big span { font-size: 19px; color: #64748b; }
+
+    .bonus-pill-lg {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .restock-banner {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 8px;
+      padding: 5px 9px;
+    }
+
+    /* Compact Spoiler-Free Share Preview Box */
+    .share-preview-box {
+      background: rgba(6, 11, 22, 0.92);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .share-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+
+    .share-preview-tag {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.40);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 8.5px;
+    }
+
+    .share-preview-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+
+    .breakdown-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .breakdown-text { min-width: 0; }
+
+    .breakdown-pair {
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breakdown-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .breakdown-pts {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .countdown-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(12, 20, 36, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-family: var(--font-mono);
+    }
+
+    .countdown-label { font-size: 10.5px; color: #94a3b8; }
+    .countdown-time { font-size: 15px; font-weight: 800; color: #38bdf8; font-variant-numeric: tabular-nums; }
+
+    .manual-box {
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.44;
+      color: #cbd5e1;
+    }
+
+    .manual-box strong { color: #ffffff; }
+
+    .toast {
+      pointer-events: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      background: rgba(10, 18, 34, 0.97);
+      border: 1px solid rgba(56, 189, 248, 0.58);
+      color: #e0f2fe;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+
+  <!-- CENTERED MOBILE-FIRST LAB CONSOLE -->
+  <div class="lab-console">
+
+    <!-- 1. COMPACT HEADER -->
+    <header class="glass-panel top-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 3h14" />
+            <path d="M6.5 3v15.5a2.5 2.5 0 0 0 2.5 2.5h6a2.5 2.5 0 0 0 2.5-2.5V3" />
+            <path d="M6.5 13.5h11" stroke="#10b981" />
+            <circle cx="10.5" cy="17" r="1" fill="#38bdf8" stroke="none" />
+            <circle cx="14" cy="16" r="1.2" fill="#10b981" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-stack">
+          <h1 class="brand-title">Will It Float?</h1>
+          <div class="brand-sub"><strong>Density Lab</strong> · <span id="dailyDateText">----</span></div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="dbStatusBtn" type="button" class="pill-db connecting" aria-expanded="false" aria-controls="dbPopover" title="Chemistry Database Status">
+          <span class="status-dot"></span>
+          <span id="dbStatusText">DB: SYNC...</span>
+        </button>
+
+        <button id="soundToggleBtn" type="button" class="icon-btn" aria-label="Toggle Audio" title="Mute / Unmute SFX">
+          <svg id="soundOnIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="manualBtn" type="button" class="icon-btn" aria-label="How to Play" title="Lab Manual">?</button>
+      </div>
+
+      <!-- DB Status Info Popover -->
+      <div id="dbPopover" class="db-popover hidden" role="dialog" aria-label="Database Status Info">
+        <h4>
+          <span id="dbPopoverTitle">Chemistry Database Status</span>
+          <button id="dbPopoverClose" type="button" class="db-popover-close" aria-label="Close">✕</button>
+        </h4>
+        <p id="dbPopoverBody"></p>
+        <p style="color:#7dd3fc; font-family:var(--font-mono); font-size:10.5px;">
+          Live sync queries Wikidata's CORS-friendly Action API (P2054 density) with zero custom headers or API keys. If offline or sandboxed, the built-in 61-substance Local Lab DB powers today's daily trial immediately.
+        </p>
+      </div>
+    </header>
+
+    <!-- 2. UNSELECTED STARTUP MODE GATE (Shown on fresh daily visit; zero preview of Round 1) -->
+    <section id="modeGate" class="glass-panel mode-gate hidden" aria-label="Select Today's Mode">
+      <div class="gate-header">
+        <span class="gate-kicker" id="gateDailyBadge">DAILY 5-ROUND TRIAL</span>
+        <h2 class="gate-title">Select Today's Mode</h2>
+        <p class="gate-subtitle">
+          Today's chemical pairings are sealed behind the lab bench. Choose your difficulty before Round 1 is revealed.
+        </p>
+      </div>
+
+      <div class="gate-cards">
+        <button id="gateBtnStandard" type="button" class="mode-card-btn card-standard">
+          <div class="mode-card-icon" aria-hidden="true">🧪</div>
+          <div class="mode-card-body">
+            <div class="mode-card-title-row">
+              <span class="mode-card-title">Standard Mode</span>
+              <span class="mode-card-chip">Data Shown</span>
+            </div>
+            <p class="mode-card-desc">
+              Mass &amp; volume displayed before you guess. Estimate the ratios.
+            </p>
+          </div>
+          <span class="mode-card-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button id="gateBtnChem" type="button" class="mode-card-btn card-chem">
+          <div class="mode-card-icon" aria-hidden="true">🎓</div>
+          <div class="mode-card-body">
+            <div class="mode-card-title-row">
+              <span class="mode-card-title">Chemistry Major</span>
+              <span class="mode-card-chip">No Numbers</span>
+            </div>
+            <p class="mode-card-desc">
+              Mass &amp; volume hidden until after your choice. Test pure chemical intuition.
+            </p>
+          </div>
+          <span class="mode-card-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <p class="gate-note">
+        <strong>Choose a mode to reveal Round 1 and lock in today's 5-round trial.</strong> Mode locks immediately so there are no peeks!
+      </p>
+
+      <div class="gate-preview-shield" aria-hidden="true">
+        <span>🔒 Round 1 specimens &amp; beaker remain hidden until mode selection</span>
+      </div>
+    </section>
+
+    <!-- 3. ACTIVE GAME ARENA (Hidden until a mode is explicitly chosen) -->
+    <main id="activeArena" class="active-arena hidden" aria-label="Active Density Lab Trial">
+
+      <!-- SUB-HEADER STATUS BAR: Locked Mode Pill + 5-Dot Round Progress + Score -->
+      <div class="glass-panel sub-bar">
+        <button id="lockedModePill" type="button" class="locked-mode-pill" title="Mode is locked for today's trial">
+          <span id="lockedModeLabel">🧪 Standard 🔒</span>
+        </button>
+
+        <div id="roundDots" class="round-dots" aria-label="Round progress"></div>
+
+        <span id="scorePill" class="score-pill">0/5</span>
+      </div>
+
+      <!-- 2-COLUMN SPECIMEN READOUT CARDS -->
+      <section class="specimen-grid" aria-label="Trial Specimen Data">
+        <!-- LEFT CARD: SOLID -->
+        <div id="solidCard" class="glass-panel specimen-card solid-card">
+          <div class="spec-head">
+            <span class="spec-label">SOLID</span>
+            <div class="spec-badges">
+              <span id="solidMaskedBadge" class="mini-badge masked-badge hidden">🔒 HIDDEN</span>
+              <span id="solidWdBadge" class="mini-badge wd-badge hidden">WD Live</span>
+              <span id="solidSwatch" class="swatch-dot"></span>
+            </div>
+          </div>
+          <h2 id="solidName" class="spec-name">—</h2>
+          <div id="solidStatsBox" class="spec-stats">
+            <span id="solidMass" class="stat-mass">— g</span>
+            <span class="stat-sep">·</span>
+            <span id="solidVol" class="stat-vol">— cm³</span>
+          </div>
+          <div id="solidRhoRow" class="spec-rho-row">
+            <span id="solidRhoLabel">Formula</span>
+            <span id="solidRhoVal">ρ = m ÷ V</span>
+          </div>
+        </div>
+
+        <!-- RIGHT CARD: LIQUID -->
+        <div id="liquidCard" class="glass-panel specimen-card liquid-card">
+          <div class="spec-head">
+            <span class="spec-label">LIQUID</span>
+            <div class="spec-badges">
+              <span id="liquidMaskedBadge" class="mini-badge masked-badge hidden">🔒 HIDDEN</span>
+              <span id="liquidWdBadge" class="mini-badge wd-badge hidden">WD Live</span>
+              <span id="liquidSwatch" class="swatch-dot"></span>
+            </div>
+          </div>
+          <h2 id="liquidName" class="spec-name">—</h2>
+          <div id="liquidStatsBox" class="spec-stats">
+            <span id="liquidMass" class="stat-mass">— g</span>
+            <span class="stat-sep">·</span>
+            <span id="liquidVol" class="stat-vol">— mL</span>
+          </div>
+          <div id="liquidRhoRow" class="spec-rho-row">
+            <span id="liquidRhoLabel">Unit Key</span>
+            <span id="liquidRhoVal">1 mL = 1 cm³</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEAKER DROP CANVAS (DIRECTLY ABOVE SELECTION BUTTONS) -->
+      <section class="beaker-stage" aria-label="Beaker Drop Simulation">
+        <div class="stage-hud-top">
+          <span class="stage-pill tier-pill" id="tierHudPill">R1 · Warm-Up</span>
+          <span class="stage-pill" id="stageStatusPill">READY TO DROP</span>
+        </div>
+
+        <canvas id="labCanvas"></canvas>
+
+        <!-- Blast-Shield Tactical Safety Visor -->
+        <div id="gogglesVisor" class="goggles-visor">
+          <span class="visor-tag">🥽 BLAST SHIELD VISOR ENGAGED</span>
+          <span class="visor-bottom">STAND BACK · REMOTE TONGS ACTIVE</span>
+        </div>
+
+        <!-- Lab Alarm Flash Overlay (reactive hazard without goggles) -->
+        <div id="alarmOverlay" class="alarm-overlay"></div>
+
+        <!-- Comedic Restock Stamp (goggles on safe pairing) -->
+        <div id="restockStamp" class="restock-stamp">
+          ⚠️ SAFETY GEAR:<br />RESTOCK NEEDED!
+        </div>
+      </section>
+
+      <!-- SELECTION BUTTONS DOCK DIRECTLY BENEATH BEAKER (SWAPS IN-PLACE) -->
+      <section class="glass-panel dock-panel" aria-label="Trial Action Controls">
+        <!-- Active Choice Buttons -->
+        <div id="choiceDock" class="choice-dock">
+          <div class="primary-btn-row">
+            <button id="btnFloat" type="button" class="btn-arcade btn-float">
+              <span>▲ IT FLOATS</span>
+            </button>
+            <button id="btnSink" type="button" class="btn-arcade btn-sink">
+              <span>▼ IT SINKS</span>
+            </button>
+          </div>
+          <button id="btnGoggles" type="button" class="btn-arcade btn-goggles">
+            <span>🥽 PUT ON GOGGLES &amp; BACK AWAY</span>
+          </button>
+        </div>
+
+        <!-- In-Place Compact Round Result Strip -->
+        <div id="resultStrip" class="result-strip hidden">
+          <div id="verdictRow" class="verdict-row ok">
+            <div id="verdictTitle" class="verdict-title">Evaluating...</div>
+            <div id="verdictPts" class="verdict-pts">...</div>
+          </div>
+
+          <div class="density-compare">
+            <span>
+              <span class="rho-solid" id="resSolidRho">ρ_s = — g/cm³</span>
+              <span style="color:#64748b;"> vs </span>
+              <span class="rho-liquid" id="resLiquidRho">ρ_l = — g/mL</span>
+            </span>
+            <span class="rho-sub" id="resSubStat"></span>
+          </div>
+
+          <p id="resChemNote" class="chem-note"></p>
+
+          <button id="btnNextTrial" type="button" class="btn-arcade btn-next">
+            <span id="btnNextText">Next Round →</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 4. COMPACT COPYRIGHT FOOTER -->
+    <footer class="lab-footer">
+      <span id="footerCopyright" class="footer-copy">© 2026 Barry Hemmerdinger</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="footerReportBtn" type="button" class="footer-link-btn hidden">Daily Report</button>
+        <span id="footerSeed">Seed #----</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- DAILY SUMMARY REPORT MODAL -->
+  <div id="reportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="glass-panel modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">Daily Lab Report</div>
+          <h2 id="reportModalTitle" class="modal-title">Today's Trials Complete</h2>
+          <p id="reportDateSub" class="modal-sub">Daily Trial · YYYY-MM-DD</p>
+        </div>
+        <button id="closeReportBtn" type="button" class="icon-btn" aria-label="Close Report">✕</button>
+      </div>
+
+      <div class="report-hero">
+        <div id="reportModeBadge" class="report-mode-badge">Mode: Standard 🧪</div>
+        <div class="score-big"><span id="reportScoreVal" style="font-size:inherit;color:inherit;">0</span><span>/5</span></div>
+        <div id="reportBonusPill" class="bonus-pill-lg hidden">+1 Safety Bonus</div>
+        <div id="reportRankMsg" style="font-size:12px; color:#cbd5e1;"></div>
+        <div id="reportRestockBanner" class="restock-banner hidden">
+          🥽 Safety Gear Restocks Needed: 1
+        </div>
+      </div>
+
+      <!-- COMPACT SPOILER-FREE SHARE PREVIEW BOX DIRECTLY ABOVE COPY BUTTON -->
+      <div class="share-preview-box">
+        <div class="share-preview-head">
+          <span>Share Preview (Spoiler-Free)</span>
+          <span class="share-preview-tag">NO SPOILERS</span>
+        </div>
+        <pre id="sharePreviewText" class="share-preview-pre"></pre>
+      </div>
+
+      <button id="shareResultBtn" type="button" class="btn-arcade btn-float" style="width:100%; padding:11px;">
+        <span id="shareBtnLabel">📋 Copy Shareable Result</span>
+      </button>
+
+      <!-- PERSONAL IN-APP REVIEW (CONTAINS FULL CHEMICAL DETAILS FOR THE PLAYER ONLY) -->
+      <div class="section-kicker">
+        <span>Your Personal Trial Review</span>
+        <span style="color:#64748b;">Not Shared</span>
+      </div>
+      <div id="reportBreakdown" class="breakdown-list"></div>
+
+      <div class="countdown-box">
+        <span class="countdown-label">NEXT DAILY TRIAL IN</span>
+        <span id="nextDailyTimer" class="countdown-time">--:--:--</span>
+      </div>
+
+      <div id="reportCopyFoot" style="text-align:center; font-family:var(--font-mono); font-size:10px; color:#64748b;">
+        © 2026 Barry Hemmerdinger
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB MANUAL MODAL -->
+  <div id="manualModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+    <div class="glass-panel modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">Lab Manual</div>
+          <h2 id="manualTitle" class="modal-title">How to Play</h2>
+        </div>
+        <button id="closeManualBtn" type="button" class="icon-btn" aria-label="Close Manual">✕</button>
+      </div>
+
+      <div class="manual-box">
+        <strong>1. Choose Your Mode Blind</strong><br />
+        Every day begins with a sealed bench. Pick <strong>Standard Mode 🧪</strong> (Mass &amp; Volume shown) or <strong>Chemistry Major 🎓</strong> (Mass &amp; Volume hidden until after you guess). Your choice locks immediately for the day.
+      </div>
+
+      <div class="manual-box">
+        <strong>2. Compare Density (ρ = m ÷ V)</strong><br />
+        Each trial pairs a named <strong>Solid</strong> (g &amp; cm³) with a <strong>Liquid</strong> (g &amp; mL). Remember: <strong>1 mL = 1 cm³</strong>. Less dense solids float; denser solids sink. Five rounds escalate from easy warm-ups to razor-thin photo finishes.
+      </div>
+
+      <div class="manual-box">
+        <strong>3. Spot Reactive Hazards 🥽💥</strong><br />
+        Dangerous combos (alkali metals in water/alcohol/acids, conc. sulfuric acid + sugar, conc. nitric acid + copper/brass) react violently! Tap <strong>🥽 PUT ON GOGGLES &amp; BACK AWAY</strong> for <strong>+1 base point + 1 Safety Bonus</strong>. Wearing goggles on a safe trial scores 0 and triggers <em>Safety Gear: Restock Needed!</em>
+      </div>
+
+      <button id="manualCloseCta" type="button" class="btn-arcade btn-next">Back to the Lab Bench</button>
+    </div>
+  </div>
+
+  <!-- NON-INTRUSIVE TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Notice</div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1. TOP-LEVEL TUNABLE CONFIGURATION
+       Copyright © 2026 Barry Hemmerdinger
+       ========================================================================= */
+    const GAME_CONFIG = {
+      ROUNDS_PER_DAY: 5,
+      ENABLE_LIVE_WIKIDATA_PULL: true,
+      LIVE_PULL_TIMEOUT_MS: 2500,
+
+      // Probability weights for including 0–1 reactive hazard round in the daily 5-round set
+      DAILY_HAZARD_WEIGHTS: {
+        zero: 0.25, // 25% chance of 0 hazards today
+        one: 0.75   // 75% chance of 1 reactive hazard placed in Rounds 2–4
+      },
+
+      // 5 progressive difficulty tiers (evenly scored: +1 base point per round)
+      DIFFICULTY_CURVE: [
+        {
+          tier: 1,
+          label: "Warm-Up",
+          minGap: 0.75,
+          maxGap: 20.0,
+          counterintuitive: false,
+          liquidVolumes: [50, 100, 150, 200],
+          solidVolumes: [10, 20, 25, 50],
+          massDecimals: 0
+        },
+        {
+          tier: 2,
+          label: "Standard Lab",
+          minGap: 0.30,
+          maxGap: 0.85,
+          counterintuitive: false,
+          liquidVolumes: [40, 50, 60, 75, 80, 120],
+          solidVolumes: [10, 15, 20, 25, 30, 40],
+          massDecimals: 1
+        },
+        {
+          tier: 3,
+          label: "Tricky Ratios",
+          minGap: 0.16,
+          maxGap: 0.44,
+          counterintuitive: false,
+          liquidVolumes: [35, 45, 55, 65, 85, 95, 115],
+          solidVolumes: [12, 16, 18, 24, 32, 36],
+          massDecimals: 1
+        },
+        {
+          tier: 4,
+          label: "Counterintuitive",
+          minGap: 0.08,
+          maxGap: 14.0,
+          counterintuitive: true,
+          liquidVolumes: [28, 36, 44, 58, 68, 76, 92],
+          solidVolumes: [13, 17, 21, 23, 29, 34],
+          massDecimals: 1
+        },
+        {
+          tier: 5,
+          label: "Photo Finish",
+          minGap: 0.03,
+          maxGap: 0.12,
+          counterintuitive: false,
+          liquidVolumes: [31.5, 44.2, 52.8, 63.4, 71.6, 84.5],
+          solidVolumes: [14.2, 18.6, 22.4, 26.8, 33.5, 38.2],
+          massDecimals: 1
+        }
+      ],
+
+      COPYRIGHT_TEXT: "© 2026 Barry Hemmerdinger"
+    };
+
+    /* =========================================================================
+       2. CURATED LAB DATABASE (25 Real Liquids + 36 Real Solids)
+       All densities in g/cm³ (g/mL) at ~20°C (Gallium at warm 35°C)
+       ========================================================================= */
+    const BASE_LIQUIDS = [
+      { id: "pentane", qid: "Q150429", name: "Pentane", formula: "C5H12", density: 0.626, color: "#dbeafe", opacity: 0.36, viscosity: 0.30, tags: ["nonpolar"] },
+      { id: "hexane", qid: "Q150440", name: "Hexane", formula: "C6H14", density: 0.655, color: "#e0f2fe", opacity: 0.36, viscosity: 0.34, tags: ["nonpolar"] },
+      { id: "acetone", qid: "Q49546", name: "Acetone", formula: "C3H6O", density: 0.784, color: "#e0f2fe", opacity: 0.40, viscosity: 0.38, tags: ["organic"] },
+      { id: "isopropanol", qid: "Q16392", name: "Rubbing Alcohol", formula: "C3H8O", density: 0.786, color: "#bae6fd", opacity: 0.40, viscosity: 0.55, tags: ["alcohol", "protic"] },
+      { id: "ethanol", qid: "Q153", name: "Ethanol", formula: "C2H5OH", density: 0.789, color: "#bae6fd", opacity: 0.42, viscosity: 0.50, tags: ["alcohol", "protic"] },
+      { id: "mineral_oil", qid: null, name: "Mineral Oil", formula: "Oil", density: 0.840, color: "#fef9c3", opacity: 0.46, viscosity: 1.65, tags: ["oil", "nonpolar"] },
+      { id: "olive_oil", qid: "Q93165", name: "Olive Oil", formula: "Lipid", density: 0.916, color: "#a3e635", opacity: 0.70, viscosity: 2.25, tags: ["oil"] },
+      { id: "canola_oil", qid: null, name: "Canola Oil", formula: "Lipid", density: 0.920, color: "#facc15", opacity: 0.64, viscosity: 2.05, tags: ["oil"] },
+      { id: "water", qid: "Q283", name: "Distilled Water", formula: "H2O", density: 1.000, color: "#38bdf8", opacity: 0.48, viscosity: 0.80, tags: ["aqueous", "protic"] },
+      { id: "vinegar", qid: "Q41354", name: "Vinegar", formula: "CH3COOH", density: 1.010, color: "#fde68a", opacity: 0.46, viscosity: 0.85, tags: ["aqueous", "weak_acid", "protic"] },
+      { id: "seawater", qid: null, name: "Seawater", formula: "NaCl(aq)", density: 1.025, color: "#0ea5e9", opacity: 0.54, viscosity: 0.85, tags: ["aqueous", "protic"] },
+      { id: "milk", qid: null, name: "Whole Milk", formula: "Milk", density: 1.032, color: "#f8fafc", opacity: 0.92, viscosity: 1.15, tags: ["aqueous", "protic"] },
+      { id: "ethylene_glycol", qid: "Q194207", name: "Ethylene Glycol", formula: "C2H6O2", density: 1.113, color: "#34d399", opacity: 0.58, viscosity: 1.90, tags: ["organic"] },
+      { id: "glycerin", qid: "Q132501", name: "Glycerin", formula: "C3H8O3", density: 1.261, color: "#e2e8f0", opacity: 0.56, viscosity: 4.50, tags: ["organic"] },
+      { id: "dichloromethane", qid: "Q421748", name: "Dichloromethane", formula: "CH2Cl2", density: 1.326, color: "#cbd5e1", opacity: 0.44, viscosity: 0.45, tags: ["halogenated"] },
+      { id: "maple_syrup", qid: null, name: "Maple Syrup", formula: "Syrup", density: 1.370, color: "#b45309", opacity: 0.86, viscosity: 4.00, tags: ["syrup"] },
+      { id: "corn_syrup", qid: null, name: "Corn Syrup", formula: "Syrup", density: 1.380, color: "#fef3c7", opacity: 0.72, viscosity: 5.20, tags: ["syrup"] },
+      { id: "honey", qid: null, name: "Honey", formula: "Honey", density: 1.420, color: "#d97706", opacity: 0.88, viscosity: 6.00, tags: ["syrup"] },
+      { id: "chloroform", qid: "Q172275", name: "Chloroform", formula: "CHCl3", density: 1.489, color: "#cbd5e1", opacity: 0.44, viscosity: 0.55, tags: ["halogenated"] },
+      { id: "hno3", qid: "Q83320", name: "Conc. Nitric Acid", formula: "HNO3", density: 1.513, color: "#fde047", opacity: 0.54, viscosity: 1.10, tags: ["strong_acid", "oxidizer", "protic"] },
+      { id: "h2so4", qid: "Q4118", name: "Conc. Sulfuric Acid", formula: "H2SO4", density: 1.840, color: "#fef08a", opacity: 0.56, viscosity: 2.30, tags: ["strong_acid", "dehydrating", "protic"] },
+      { id: "bromoform", qid: "Q408022", name: "Bromoform", formula: "CHBr3", density: 2.889, color: "#fde68a", opacity: 0.62, viscosity: 1.35, tags: ["halogenated", "dense_liquid"] },
+      { id: "bromine", qid: "Q879", name: "Liquid Bromine", formula: "Br2", density: 3.103, color: "#9a3412", opacity: 0.92, viscosity: 0.85, tags: ["halogen", "oxidizer"] },
+      { id: "gallium", qid: "Q861", name: "Liquid Gallium (Warm)", formula: "Ga(l)", density: 6.095, color: "#94a3b8", opacity: 0.96, viscosity: 1.50, tags: ["liquid_metal", "dense_liquid"] },
+      { id: "mercury", qid: "Q925", name: "Liquid Mercury", formula: "Hg", density: 13.534, color: "#cbd5e1", opacity: 0.98, viscosity: 1.40, tags: ["liquid_metal", "dense_liquid"] }
+    ];
+
+    const BASE_SOLIDS = [
+      { id: "balsa", qid: null, name: "Balsa Wood", formula: "Wood", density: 0.160, color: "#e6ccb2", style: "wood", tags: ["inert", "wood"] },
+      { id: "cork", qid: null, name: "Cork", formula: "Cork", density: 0.240, color: "#b08968", style: "cork", tags: ["inert"] },
+      { id: "pine", qid: null, name: "Pine Wood", formula: "Wood", density: 0.500, color: "#ddb892", style: "wood", tags: ["inert", "wood"] },
+      { id: "lithium", qid: "Q568", name: "Lithium Metal", formula: "Li", density: 0.534, color: "#94a3b8", style: "alkali", tags: ["alkali"] },
+      { id: "oak", qid: null, name: "Oak Wood", formula: "Wood", density: 0.750, color: "#9c6644", style: "wood", tags: ["inert", "wood"] },
+      { id: "potassium", qid: "Q703", name: "Potassium Metal", formula: "K", density: 0.862, color: "#cbd5e1", style: "alkali", tags: ["alkali"] },
+      { id: "paraffin", qid: null, name: "Paraffin Wax", formula: "Wax", density: 0.900, color: "#f8fafc", style: "plastic", tags: ["inert"] },
+      { id: "polypropylene", qid: null, name: "Polypropylene", formula: "PP", density: 0.905, color: "#e2e8f0", style: "plastic", tags: ["inert"] },
+      { id: "butter", qid: null, name: "Cold Butter", formula: "Fat", density: 0.911, color: "#fef08a", style: "plastic", tags: ["inert"] },
+      { id: "ice", qid: "Q23392", name: "Ice Cube", formula: "H2O(s)", density: 0.917, color: "#bae6fd", style: "crystal", tags: ["inert", "ice"] },
+      { id: "hdpe", qid: null, name: "HDPE Plastic", formula: "HDPE", density: 0.950, color: "#f1f5f9", style: "plastic", tags: ["inert"] },
+      { id: "sodium", qid: "Q658", name: "Sodium Metal", formula: "Na", density: 0.968, color: "#e2e8f0", style: "alkali", tags: ["alkali"] },
+      { id: "acrylic", qid: null, name: "Acrylic (PMMA)", formula: "PMMA", density: 1.180, color: "#7dd3fc", style: "crystal", tags: ["inert"] },
+      { id: "ebony", qid: null, name: "Ebony Wood", formula: "Wood", density: 1.220, color: "#3f2e26", style: "wood", tags: ["inert", "wood", "heavy_wood"] },
+      { id: "pvc", qid: null, name: "PVC Plastic", formula: "PVC", density: 1.380, color: "#94a3b8", style: "plastic", tags: ["inert"] },
+      { id: "calcium", qid: "Q706", name: "Calcium Metal", formula: "Ca", density: 1.550, color: "#cbd5e1", style: "alkali", tags: ["alkaline_earth"] },
+      { id: "sucrose", qid: "Q4027", name: "Sugar Cube (Sucrose)", formula: "Sugar", density: 1.590, color: "#f8fafc", style: "cork", tags: ["sugar"] },
+      { id: "magnesium", qid: "Q660", name: "Magnesium Ribbon", formula: "Mg", density: 1.740, color: "#d1d5db", style: "metal", tags: ["reactive_metal"] },
+      { id: "white_phosphorus", qid: "Q674", name: "White Phosphorus", formula: "P4", density: 1.823, color: "#fef9c3", style: "plastic", tags: ["pyrophoric"] },
+      { id: "brick", qid: null, name: "Clay Brick", formula: "Brick", density: 1.920, color: "#c2410c", style: "mineral", tags: ["inert", "stone"] },
+      { id: "graphite", qid: "Q5309", name: "Graphite Block", formula: "C", density: 2.260, color: "#334155", style: "mineral", tags: ["inert", "stone"] },
+      { id: "concrete", qid: null, name: "Concrete Core", formula: "Rock", density: 2.350, color: "#9ca3af", style: "mineral", tags: ["inert", "stone"] },
+      { id: "glass", qid: null, name: "Glass Cube", formula: "SiO2", density: 2.500, color: "#a5f3fc", style: "crystal", tags: ["inert", "stone"] },
+      { id: "quartz", qid: "Q43010", name: "Quartz Crystal", formula: "SiO2", density: 2.650, color: "#f1f5f9", style: "crystal", tags: ["inert", "stone"] },
+      { id: "aluminum", qid: "Q663", name: "Aluminum Block", formula: "Al", density: 2.700, color: "#cbd5e1", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "granite", qid: null, name: "Granite Stone", formula: "Rock", density: 2.750, color: "#78716c", style: "mineral", tags: ["inert", "stone"] },
+      { id: "titanium", qid: "Q716", name: "Titanium Cube", formula: "Ti", density: 4.510, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
+      { id: "zinc", qid: "Q758", name: "Zinc Ingot", formula: "Zn", density: 7.140, color: "#9ca3af", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "steel", qid: null, name: "Iron / Steel Block", formula: "Fe", density: 7.850, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
+      { id: "brass", qid: null, name: "Brass Cylinder", formula: "CuZn", density: 8.500, color: "#eab308", style: "metal", tags: ["inert", "metal"] },
+      { id: "copper", qid: "Q753", name: "Copper Block", formula: "Cu", density: 8.960, color: "#ea580c", style: "metal", tags: ["inert", "metal"] },
+      { id: "silver", qid: "Q1090", name: "Silver Bar", formula: "Ag", density: 10.490, color: "#e5e7eb", style: "metal", tags: ["inert", "metal"] },
+      { id: "lead", qid: "Q708", name: "Lead Weight", formula: "Pb", density: 11.340, color: "#64748b", style: "metal", tags: ["inert", "metal"] },
+      { id: "tungsten", qid: "Q743", name: "Tungsten Cube", formula: "W", density: 19.250, color: "#475569", style: "metal", tags: ["inert", "metal"] },
+      { id: "gold", qid: "Q897", name: "Gold Ingot", formula: "Au", density: 19.320, color: "#facc15", style: "metal", tags: ["inert", "metal"] },
+      { id: "platinum", qid: "Q880", name: "Platinum Block", formula: "Pt", density: 21.450, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] }
+    ];
+
+    /* =========================================================================
+       3. SCIENTIFIC REACTIVITY MATRIX & COUNTERINTUITIVE DETECTOR
+       ========================================================================= */
+    function checkReaction(liquid, solid) {
+      const lId = liquid.id;
+      const sId = solid.id;
+      const lTags = liquid.tags || [];
+      const isProtic = lTags.includes("aqueous") || lTags.includes("strong_acid") || lTags.includes("alcohol") || lTags.includes("weak_acid");
+
+      // Alkali metals -> element-specific flame-colored exothermic reactions
+      if (sId === "potassium" && (isProtic || lId === "bromine")) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#c084fc",
+          secondaryColor: "#e879f9",
+          headline: "POTASSIUM LILAC IGNITION!",
+          explanation: `Potassium reacts violently with ${liquid.name}, igniting hydrogen gas instantaneously in a bright lilac-violet flame!`
+        };
+      }
+      if (sId === "sodium" && (isProtic || lId === "bromine")) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#facc15",
+          secondaryColor: "#fb923c",
+          headline: "SODIUM YELLOW FIREBALL!",
+          explanation: `Sodium melts into a molten globule on ${liquid.name} and erupts in a brilliant sodium-yellow fireball!`
+        };
+      }
+      if (sId === "lithium" && (lTags.includes("aqueous") || lTags.includes("strong_acid") || lId === "bromine")) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#f43f5e",
+          secondaryColor: "#fda4af",
+          headline: "LITHIUM CRIMSON FLARE!",
+          explanation: `Lithium fizzes furiously across ${liquid.name}, releasing intense heat and a vivid crimson hydrogen flame!`
+        };
+      }
+      if (sId === "calcium" && (lId === "h2so4" || lId === "hno3" || lId === "water" || lId === "bromine")) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#fb7185",
+          secondaryColor: "#fdba74",
+          headline: "CALCIUM EXOTHERMIC ERUPTION!",
+          explanation: `Calcium reacts vigorously with ${liquid.name}, rapidly boiling off flammable hydrogen gas with a brick-red flare!`
+        };
+      }
+
+      // Conc. Sulfuric Acid + Sucrose -> Rising Black Carbon Foam Snake
+      if (sId === "sucrose" && lId === "h2so4") {
+        return {
+          hazardous: true,
+          effectType: "carbon_snake",
+          flameColor: "#f59e0b",
+          secondaryColor: "#334155",
+          headline: "CARBON SNAKE DEHYDRATION!",
+          explanation: `Conc. Sulfuric Acid violently dehydrates Sucrose into scalding steam, SO₂ fumes, and a towering black carbon foam column!`
+        };
+      }
+
+      // Conc. Nitric Acid + Copper / Brass -> Toxic Reddish-Brown NO2 Gas Plume
+      if ((sId === "copper" || sId === "brass") && lId === "hno3") {
+        return {
+          hazardous: true,
+          effectType: "no2_plume",
+          flameColor: "#b45309",
+          secondaryColor: "#0d9488",
+          headline: "VIOLENT BROWN NO₂ GAS PLUME!",
+          explanation: `Conc. Nitric Acid violently oxidizes ${solid.name}, boiling into green-blue Cu(NO₃)₂ and billowing dense toxic brown NO₂ gas!`
+        };
+      }
+
+      // White Phosphorus + Strong Oxidizers
+      if (sId === "white_phosphorus" && (lTags.includes("oxidizer") || lId === "h2so4")) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#fef08a",
+          secondaryColor: "#ffffff",
+          headline: "WHITE PHOSPHORUS INFERNO!",
+          explanation: `White Phosphorus ignites spontaneously on contact with ${liquid.name}, showering incandescent white sparks and toxic fumes!`
+        };
+      }
+
+      // Active metals in Strong Acids or Bromine
+      if (sId === "magnesium" && (lId === "h2so4" || lId === "hno3" || lId === "bromine")) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#f8fafc",
+          secondaryColor: "#fde047",
+          headline: "MAGNESIUM ACID FLARE!",
+          explanation: `Magnesium dissolves violently in ${liquid.name}, boiling with blinding white sparks and explosive hydrogen gas!`
+        };
+      }
+      if ((sId === "aluminum" || sId === "zinc") && (lId === "bromine" || lId === "h2so4" || lId === "hno3")) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#ea580c",
+          secondaryColor: "#fed7aa",
+          headline: "VIOLENT METAL-ACID/HALOGEN REACTION!",
+          explanation: `${solid.name} reacts violently with ${liquid.name}, erupting in dense exothermic fumes and incandescent sparks!`
+        };
+      }
+
+      return { hazardous: false };
+    }
+
+    function isStrictlySafeForNormalRound(liquid, solid) {
+      if (checkReaction(liquid, solid).hazardous) return false;
+      const sTags = solid.tags || [];
+      const lTags = liquid.tags || [];
+      if (sTags.includes("alkali") || sTags.includes("alkaline_earth") || sTags.includes("pyrophoric")) return false;
+      if (lTags.includes("strong_acid") || liquid.id === "bromine") {
+        if (
+          sTags.includes("reactive_metal") ||
+          sTags.includes("wood") ||
+          sTags.includes("sugar") ||
+          ["brick", "concrete", "copper", "brass", "silver", "lead", "steel"].includes(solid.id)
+        ) {
+          return false;
+        }
+      }
+      if (solid.id === "sucrose" && lTags.includes("aqueous")) return false;
+      if (liquid.id === "gallium" && (solid.id === "ice" || solid.id === "butter" || solid.id === "paraffin")) return false;
+      return true;
+    }
+
+    function isCounterintuitivePair(liquid, solid) {
+      const sTags = solid.tags || [];
+      const lTags = liquid.tags || [];
+      if ((sTags.includes("metal") || sTags.includes("stone")) && lTags.includes("dense_liquid") && solid.density < liquid.density) return true;
+      if (solid.id === "ebony" && solid.density > liquid.density) return true;
+      if (solid.id === "ice" && solid.density > liquid.density) return true;
+      if (liquid.id === "mercury" && solid.density > liquid.density) return true;
+      if ((solid.id === "pvc" || solid.id === "acrylic") && solid.density < liquid.density) return true;
+      return false;
+    }
+
+    /* =========================================================================
+       4. DETERMINISTIC DAILY SEED & MULBERRY32 PRNG
+       ========================================================================= */
+    function getLocalDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function hashStringToSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /* =========================================================================
+       5. FAST CORS-FRIENDLY WIKIDATA ACTION API SYNC (ZERO CUSTOM HEADERS)
+       ========================================================================= */
+    function parseWikidataDensityClaim(entity, fallbackDensity) {
+      const claims = entity && entity.claims && entity.claims.P2054;
+      if (!Array.isArray(claims) || claims.length === 0) return null;
+
+      let bestVal = null;
+      let bestDiff = Infinity;
+
+      for (const claim of claims) {
+        const dv = claim && claim.mainsnak && claim.mainsnak.datavalue && claim.mainsnak.datavalue.value;
+        if (!dv || dv.amount == null) continue;
+        let val = parseFloat(dv.amount);
+        if (!isFinite(val) || val <= 0) continue;
+
+        const unitUri = String(dv.unit || "");
+        if (unitUri.endsWith("Q844211")) {
+          val = val / 1000; // kg/m³ -> g/cm³
+        } else if (unitUri.endsWith("Q13147228") || unitUri.endsWith("Q21061369") || unitUri.endsWith("Q21604951") || unitUri === "1") {
+          // Already g/cm³, g/mL, or kg/L
+        } else if (val > 50) {
+          val = val / 1000;
+        }
+
+        if (val < 0.1 || val > 23.0) continue;
+
+        const diff = Math.abs(val - fallbackDensity);
+        if (diff <= Math.max(0.08, fallbackDensity * 0.18) && diff < bestDiff) {
+          bestDiff = diff;
+          bestVal = Number(val.toFixed(3));
+        }
+      }
+      return bestVal;
+    }
+
+    async function fetchLiveWikidataBatch(dateKey) {
+      if (!GAME_CONFIG.ENABLE_LIVE_WIKIDATA_PULL) {
+        return { ok: false, reason: "disabled", verifiedMap: new Map() };
+      }
+
+      const rng = mulberry32(hashStringToSeed(`WD_SYNC_${dateKey}`));
+      const liquidQids = BASE_LIQUIDS.filter(x => x.qid).map(x => x.qid);
+      const solidQids = BASE_SOLIDS.filter(x => x.qid).map(x => x.qid);
+
+      const pickSubset = (arr, count) => {
+        const copy = arr.slice();
+        const out = [];
+        while (copy.length > 0 && out.length < count) {
+          const idx = Math.floor(rng() * copy.length);
+          out.push(copy.splice(idx, 1)[0]);
+        }
+        return out;
+      };
+
+      const batchIds = [...pickSubset(liquidQids, 12), ...pickSubset(solidQids, 14)];
+      const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${batchIds.join("|")}&props=claims|labels&languages=en&format=json&origin=*`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), GAME_CONFIG.LIVE_PULL_TIMEOUT_MS);
+
+      try {
+        // Simple CORS GET request with NO custom request headers
+        const res = await fetch(url, { method: "GET", signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) return { ok: false, reason: `HTTP ${res.status}`, verifiedMap: new Map() };
+
+        const json = await res.json();
+        const entities = (json && json.entities) || {};
+        const lookupByQid = new Map();
+        for (const l of BASE_LIQUIDS) if (l.qid) lookupByQid.set(l.qid, l);
+        for (const s of BASE_SOLIDS) if (s.qid) lookupByQid.set(s.qid, s);
+
+        const verifiedMap = new Map();
+        for (const qid of batchIds) {
+          const entity = entities[qid];
+          const refItem = lookupByQid.get(qid);
+          if (!entity || !refItem) continue;
+          const parsedDensity = parseWikidataDensityClaim(entity, refItem.density);
+          if (parsedDensity !== null) {
+            verifiedMap.set(qid, { density: parsedDensity });
+          }
+        }
+
+        if (verifiedMap.size === 0) return { ok: false, reason: "no_claims", verifiedMap };
+        return { ok: true, count: verifiedMap.size, verifiedMap };
+      } catch (err) {
+        clearTimeout(timeoutId);
+        return { ok: false, reason: "offline_or_sandboxed", verifiedMap: new Map() };
+      }
+    }
+
+    /* =========================================================================
+       6. DAILY TRIAL GENERATOR (Deterministic per Local YYYY-MM-DD)
+       ========================================================================= */
+    function buildActiveCatalog(wdResult) {
+      const map = wdResult && wdResult.ok ? wdResult.verifiedMap : new Map();
+      const liquids = BASE_LIQUIDS.map(item => {
+        const live = item.qid ? map.get(item.qid) : null;
+        return live ? { ...item, density: live.density, isLiveWikidata: true } : { ...item, isLiveWikidata: false };
+      });
+      const solids = BASE_SOLIDS.map(item => {
+        const live = item.qid ? map.get(item.qid) : null;
+        return live ? { ...item, density: live.density, isLiveWikidata: true } : { ...item, isLiveWikidata: false };
+      });
+      return { liquids, solids };
+    }
+
+    function synthesizeMeasurements(liquid, solid, tierConfig, rng, isHazard) {
+      const trueFloats = solid.density < liquid.density;
+      let attempts = 0;
+
+      while (attempts < 32) {
+        attempts++;
+        const lVol = tierConfig.liquidVolumes[Math.floor(rng() * tierConfig.liquidVolumes.length)];
+        const sVol = tierConfig.solidVolumes[Math.floor(rng() * tierConfig.solidVolumes.length)];
+        const mDec = attempts > 10 ? 1 : tierConfig.massDecimals;
+
+        let lMass = mDec === 0 ? Math.round(lVol * liquid.density) : Number((lVol * liquid.density).toFixed(mDec));
+        let sMass = mDec === 0 ? Math.round(sVol * solid.density) : Number((sVol * solid.density).toFixed(mDec));
+        if (lMass <= 0) lMass = Number((lVol * liquid.density).toFixed(1));
+        if (sMass <= 0) sMass = Number((sVol * solid.density).toFixed(1));
+
+        const effLiquidDensity = lMass / lVol;
+        const effSolidDensity = sMass / sVol;
+
+        if (isHazard) {
+          return {
+            liquidVol: lVol, liquidMass: lMass,
+            solidVol: sVol, solidMass: sMass,
+            effLiquidDensity, effSolidDensity,
+            willFloat: effSolidDensity < effLiquidDensity
+          };
+        }
+
+        if (Math.abs(effLiquidDensity - effSolidDensity) >= 0.01 && (effSolidDensity < effLiquidDensity) === trueFloats) {
+          return {
+            liquidVol: lVol, liquidMass: lMass,
+            solidVol: sVol, solidMass: sMass,
+            effLiquidDensity, effSolidDensity,
+            willFloat: trueFloats
+          };
+        }
+      }
+
+      const lVol = tierConfig.liquidVolumes[0];
+      const sVol = tierConfig.solidVolumes[0];
+      const lMass = Number((lVol * liquid.density).toFixed(2));
+      const sMass = Number((sVol * solid.density).toFixed(2));
+      return {
+        liquidVol: lVol, liquidMass: lMass,
+        solidVol: sVol, solidMass: sMass,
+        effLiquidDensity: lMass / lVol,
+        effSolidDensity: sMass / sVol,
+        willFloat: (sMass / sVol) < (lMass / lVol)
+      };
+    }
+
+    function generateDailyTrial(dateKey, wdResult) {
+      const seed = hashStringToSeed(`WILL_IT_FLOAT_DAILY_${dateKey}_V5`);
+      const rng = mulberry32(seed);
+      const { liquids, solids } = buildActiveCatalog(wdResult);
+      const totalRounds = GAME_CONFIG.ROUNDS_PER_DAY;
+
+      // Determine 0 or 1 reactive hazard round for today
+      const w = GAME_CONFIG.DAILY_HAZARD_WEIGHTS;
+      const hazardCount = rng() < w.zero ? 0 : 1;
+
+      const hazardSlots = [1, 2, 3]; // Rounds 2–4 only (keeps R1 warm-up & R5 photo finish pure)
+      const hazardIndices = new Set();
+      if (hazardCount === 1) {
+        const pick = Math.floor(rng() * hazardSlots.length);
+        hazardIndices.add(hazardSlots[pick]);
+      }
+
+      const allHazards = [];
+      for (const l of liquids) {
+        for (const s of solids) {
+          const rx = checkReaction(l, s);
+          if (rx.hazardous) allHazards.push({ liquid: l, solid: s, reaction: rx });
+        }
+      }
+
+      const usedLiquids = new Set();
+      const usedSolids = new Set();
+      const rounds = [];
+      let floatCount = 0;
+      let sinkCount = 0;
+
+      for (let i = 0; i < totalRounds; i++) {
+        const tierConfig = GAME_CONFIG.DIFFICULTY_CURVE[Math.min(i, GAME_CONFIG.DIFFICULTY_CURVE.length - 1)];
+
+        if (hazardIndices.has(i)) {
+          let pool = allHazards.filter(h => !usedLiquids.has(h.liquid.id) && !usedSolids.has(h.solid.id));
+          if (pool.length === 0) pool = allHazards;
+          const chosen = pool[Math.floor(rng() * pool.length)];
+
+          usedLiquids.add(chosen.liquid.id);
+          usedSolids.add(chosen.solid.id);
+
+          const meas = synthesizeMeasurements(chosen.liquid, chosen.solid, tierConfig, rng, true);
+          rounds.push({
+            roundIndex: i,
+            tier: tierConfig,
+            liquid: chosen.liquid,
+            solid: chosen.solid,
+            isHazard: true,
+            reaction: chosen.reaction,
+            ...meas
+          });
+          continue;
+        }
+
+        // Safe escalating round
+        let candidates = [];
+        for (const l of liquids) {
+          if (usedLiquids.has(l.id)) continue;
+          for (const s of solids) {
+            if (usedSolids.has(s.id)) continue;
+            if (!isStrictlySafeForNormalRound(l, s)) continue;
+            const gap = Math.abs(l.density - s.density);
+            if (gap >= tierConfig.minGap && gap <= tierConfig.maxGap) {
+              candidates.push({
+                liquid: l,
+                solid: s,
+                gap,
+                willFloat: s.density < l.density,
+                counterintuitive: isCounterintuitivePair(l, s)
+              });
+            }
+          }
+        }
+
+        if (tierConfig.counterintuitive) {
+          const surprises = candidates.filter(c => c.counterintuitive);
+          if (surprises.length > 0) candidates = surprises;
+        }
+
+        if (candidates.length === 0) {
+          for (const l of liquids) {
+            for (const s of solids) {
+              if (!isStrictlySafeForNormalRound(l, s)) continue;
+              const gap = Math.abs(l.density - s.density);
+              if (gap >= Math.max(0.03, tierConfig.minGap * 0.65) && gap <= tierConfig.maxGap * 1.8) {
+                candidates.push({ liquid: l, solid: s, gap, willFloat: s.density < l.density });
+              }
+            }
+          }
+        }
+
+        let pool = candidates;
+        if (floatCount >= 2 && sinkCount === 0) {
+          const sinks = candidates.filter(c => !c.willFloat);
+          if (sinks.length > 0) pool = sinks;
+        } else if (sinkCount >= 2 && floatCount === 0) {
+          const floats = candidates.filter(c => c.willFloat);
+          if (floats.length > 0) pool = floats;
+        }
+
+        const chosen = pool[Math.floor(rng() * pool.length)];
+        usedLiquids.add(chosen.liquid.id);
+        usedSolids.add(chosen.solid.id);
+
+        const meas = synthesizeMeasurements(chosen.liquid, chosen.solid, tierConfig, rng, false);
+        if (meas.willFloat) floatCount++; else sinkCount++;
+
+        rounds.push({
+          roundIndex: i,
+          tier: tierConfig,
+          liquid: chosen.liquid,
+          solid: chosen.solid,
+          isHazard: false,
+          reaction: null,
+          ...meas
+        });
+      }
+
+      return {
+        dateKey,
+        seedHex: seed.toString(16).toUpperCase().padStart(8, "0"),
+        usedLiveWikidata: Boolean(wdResult && wdResult.ok),
+        liveVerifiedCount: wdResult && wdResult.ok ? wdResult.count : 0,
+        rounds
+      };
+    }
+
+    /* =========================================================================
+       7. PURE WEB AUDIO API SOUND SYNTHESIZER
+       ========================================================================= */
+    class LabAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        try { this.muted = localStorage.getItem("will_it_float_muted") === "true"; } catch (e) {}
+      }
+
+      ensureContext() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        try { localStorage.setItem("will_it_float_muted", String(this.muted)); } catch (e) {}
+        return this.muted;
+      }
+
+      playClick() {
+        // Crisp glass beaker clink
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1420, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.055);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      playVisorSnap() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.085);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      playSplash(viscosity = 1) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        const base = viscosity > 2.5 ? 160 : 285;
+        osc.frequency.setValueAtTime(base * 1.32, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.50, now + 0.07);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.95, now + 0.17);
+        gain.gain.setValueAtTime(0.20, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+
+        const len = Math.floor(ctx.sampleRate * 0.20);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = viscosity > 2.5 ? 600 : 1450;
+        filter.Q.value = 1.3;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.14, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+        src.connect(filter).connect(nGain).connect(ctx.destination);
+        src.start(now);
+      }
+
+      playSinkBubbles() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Soft glass-floor clink/thud
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(155, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.12);
+        gain.gain.setValueAtTime(0.20, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+
+        [0.05, 0.12, 0.19].forEach((offset, idx) => {
+          const bOsc = ctx.createOscillator();
+          const bGain = ctx.createGain();
+          bOsc.type = "sine";
+          bOsc.frequency.setValueAtTime(340 + idx * 110, now + offset);
+          bOsc.frequency.exponentialRampToValueAtTime(680 + idx * 140, now + offset + 0.055);
+          bGain.gain.setValueAtTime(0.06, now + offset);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+          bOsc.connect(bGain).connect(ctx.destination);
+          bOsc.start(now + offset);
+          bOsc.stop(now + offset + 0.065);
+        });
+      }
+
+      playReactionFizz() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const dur = 1.05;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "bandpass";
+        hp.frequency.setValueAtTime(2200, now);
+        hp.frequency.exponentialRampToValueAtTime(950, now + dur);
+        hp.Q.value = 0.85;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(hp).connect(gain).connect(ctx.destination);
+        src.start(now);
+
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = "sawtooth";
+        sub.frequency.setValueAtTime(92, now);
+        sub.frequency.exponentialRampToValueAtTime(48, now + 0.65);
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 210;
+        subGain.gain.setValueAtTime(0.16, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        sub.connect(lp).connect(subGain).connect(ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.72);
+      }
+
+      playExplosion() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(132, now);
+        osc.frequency.exponentialRampToValueAtTime(22, now + 0.68);
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 290;
+        gain.gain.setValueAtTime(0.36, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        osc.connect(lp).connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.74);
+
+        const dur = 0.95;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+        const blast = ctx.createBufferSource();
+        blast.buffer = buf;
+        const bFilter = ctx.createBiquadFilter();
+        bFilter.type = "lowpass";
+        bFilter.frequency.setValueAtTime(1850, now);
+        bFilter.frequency.exponentialRampToValueAtTime(220, now + 0.62);
+        const bGain = ctx.createGain();
+        bGain.gain.setValueAtTime(0.32, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        blast.connect(bFilter).connect(bGain).connect(ctx.destination);
+        blast.start(now);
+      }
+
+      playCorrectChime() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const t = now + idx * 0.065;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.23);
+        });
+      }
+
+      playWrongBuzz() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [215, 168].forEach((freq, idx) => {
+          const t = now + idx * 0.12;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, t);
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 500;
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+          osc.connect(lp).connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.18);
+        });
+      }
+
+      playRestockAlarm() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [
+          { f1: 720, f2: 960, s: 0.00, d: 0.09 },
+          { f1: 720, f2: 960, s: 0.12, d: 0.09 },
+          { f1: 420, f2: 240, s: 0.25, d: 0.30 }
+        ].forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.f1, now + n.s);
+          osc.frequency.linearRampToValueAtTime(n.f2, now + n.s + n.d);
+          gain.gain.setValueAtTime(0.13, now + n.s);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.s + n.d);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + n.s);
+          osc.stop(now + n.s + n.d + 0.02);
+        });
+      }
+    }
+
+    const audio = new LabAudioEngine();
+
+    /* =========================================================================
+       8. ARCHIMEDES BEAKER PHYSICS CANVAS SIMULATOR (HiDPI RESPONSIVE)
+       ========================================================================= */
+    class BeakerSimulator {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.width = 400;
+        this.height = 222;
+        this.dpr = 1;
+
+        this.roundData = null;
+        this.phase = "IDLE"; // IDLE | DROPPING | BUOYANCY | EXPLODED | CARBON_SNAKE | NO2_PLUME | SETTLED
+        this.gogglesOn = false;
+        this.crackedGlass = false;
+        this.onSettleCallback = null;
+        this.hasCalledSettle = false;
+        this.playedFloorThud = false;
+
+        this.solidX = 0;
+        this.solidY = 0;
+        this.solidVy = 0;
+        this.solidSize = 36;
+        this.solidRot = 0;
+        this.solidVRot = 0;
+        this.enteredLiquid = false;
+        this.settleTimer = 0;
+        this.tongsOpen = 0;
+
+        this.snakeHeight = 0;
+        this.snakeMaxHeight = 0;
+        this.liquidTintOverride = null;
+
+        this.waveCount = 26;
+        this.waveH = new Float32Array(this.waveCount);
+        this.waveV = new Float32Array(this.waveCount);
+        this.ambientTime = 0;
+
+        this.droplets = [];
+        this.bubbles = [];
+        this.sparks = [];
+        this.smoke = [];
+        this.shockwaves = [];
+        this.flashAlpha = 0;
+        this.flashColor = "#fb923c";
+        this.shakeMag = 0;
+        this.crackLines = [];
+
+        this.resize();
+      }
+
+      resize() {
+        const parent = this.canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+
+        this.width = Math.max(240, rect.width);
+        this.height = Math.max(165, rect.height);
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.canvas.width = Math.round(this.width * this.dpr);
+        this.canvas.height = Math.round(this.height * this.dpr);
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+        this.computeGeometry();
+        if (this.phase === "IDLE") {
+          this.solidX = this.beakerCenterX;
+          this.solidY = this.beakerTopY - this.solidSize * 0.56;
+        } else if (this.phase === "SETTLED" && this.roundData) {
+          this.solidX = this.beakerCenterX;
+          if (this.roundData.willFloat) {
+            const frac = Math.min(0.95, Math.max(0.08, this.roundData.effSolidDensity / this.roundData.effLiquidDensity));
+            this.solidY = this.liquidSurfaceY + this.solidSize * (frac - 0.5);
+          } else {
+            this.solidY = this.beakerBottomY - this.solidSize / 2 - 4;
+          }
+        }
+        this.render();
+      }
+
+      computeGeometry() {
+        this.beakerWidth = Math.min(204, this.width * 0.50);
+        this.beakerHeight = Math.round(this.height * 0.63);
+        this.beakerCenterX = this.width / 2;
+        this.beakerLeftX = this.beakerCenterX - this.beakerWidth / 2;
+        this.beakerRightX = this.beakerCenterX + this.beakerWidth / 2;
+        this.beakerBottomY = this.height - 15;
+        this.beakerTopY = this.beakerBottomY - this.beakerHeight;
+        this.liquidSurfaceY = this.beakerTopY + this.beakerHeight * 0.28;
+        this.solidSize = Math.max(32, Math.min(42, Math.round(this.beakerHeight * 0.27)));
+        this.snakeMaxHeight = this.beakerHeight * 0.92;
+      }
+
+      loadRound(roundData, preSettledChoice = null) {
+        this.roundData = roundData;
+        this.phase = "IDLE";
+        this.gogglesOn = false;
+        this.crackedGlass = false;
+        this.onSettleCallback = null;
+        this.hasCalledSettle = false;
+        this.playedFloorThud = false;
+        this.liquidTintOverride = null;
+
+        this.solidX = this.beakerCenterX;
+        this.solidY = this.beakerTopY - this.solidSize * 0.56;
+        this.solidVy = 0;
+        this.solidRot = 0;
+        this.solidVRot = 0;
+        this.enteredLiquid = false;
+        this.settleTimer = 0;
+        this.tongsOpen = 0;
+        this.snakeHeight = 0;
+
+        this.waveH.fill(0);
+        this.waveV.fill(0);
+        this.droplets = [];
+        this.bubbles = [];
+        this.sparks = [];
+        this.smoke = [];
+        this.shockwaves = [];
+        this.flashAlpha = 0;
+        this.shakeMag = 0;
+        this.crackLines = [];
+
+        if (preSettledChoice) {
+          this.tongsOpen = 1;
+          this.gogglesOn = preSettledChoice === "goggles";
+          if (roundData.isHazard) {
+            const eff = roundData.reaction ? roundData.reaction.effectType : "explosion";
+            if (eff === "carbon_snake") {
+              this.phase = "CARBON_SNAKE";
+              this.snakeHeight = this.snakeMaxHeight;
+            } else if (eff === "no2_plume") {
+              this.phase = "NO2_PLUME";
+              this.liquidTintOverride = "#0d9488";
+            } else {
+              this.phase = "EXPLODED";
+            }
+            if (!this.gogglesOn) {
+              this.crackedGlass = true;
+              this.generateGlassCracks();
+            }
+          } else {
+            this.phase = "SETTLED";
+            this.enteredLiquid = true;
+            if (roundData.willFloat) {
+              const frac = Math.min(0.95, Math.max(0.08, roundData.effSolidDensity / roundData.effLiquidDensity));
+              this.solidY = this.liquidSurfaceY + this.solidSize * (frac - 0.5);
+            } else {
+              this.solidY = this.beakerBottomY - this.solidSize / 2 - 4;
+            }
+          }
+        }
+      }
+
+      triggerDrop(choice, onSettle) {
+        if (!this.roundData) return;
+        this.gogglesOn = choice === "goggles";
+        this.onSettleCallback = onSettle;
+        this.hasCalledSettle = false;
+        this.playedFloorThud = false;
+        this.phase = "DROPPING";
+        this.tongsOpen = 1;
+        this.solidVy = 36;
+        this.solidVRot = (Math.random() - 0.5) * 0.85;
+        this.settleTimer = 0;
+        audio.playClick();
+      }
+
+      triggerHazardEffect() {
+        const rx = this.roundData.reaction || { effectType: "explosion", flameColor: "#fb923c", secondaryColor: "#fde047" };
+
+        if (rx.effectType === "carbon_snake") {
+          audio.playReactionFizz();
+          this.phase = "CARBON_SNAKE";
+          this.snakeHeight = 6;
+          this.shakeMag = 7;
+          this.flashAlpha = 0.50;
+          this.flashColor = "#f59e0b";
+          for (let i = 0; i < 28; i++) {
+            this.smoke.push({
+              x: this.beakerCenterX + (Math.random() - 0.5) * 34,
+              y: this.liquidSurfaceY,
+              vx: (Math.random() - 0.5) * 48,
+              vy: -(45 + Math.random() * 85),
+              r: 10 + Math.random() * 18,
+              alpha: 0.65,
+              life: 1.4 + Math.random() * 1.1,
+              colorInner: "rgba(51,65,85,0.92)",
+              colorOuter: "rgba(15,23,42,0)"
+            });
+          }
+        } else if (rx.effectType === "no2_plume") {
+          audio.playReactionFizz();
+          this.phase = "NO2_PLUME";
+          this.liquidTintOverride = "#0d9488"; // Blue-green Copper(II) nitrate solution
+          this.shakeMag = 6;
+          this.flashAlpha = 0.45;
+          this.flashColor = "#c2410c";
+          for (let i = 0; i < 36; i++) {
+            this.smoke.push({
+              x: this.beakerCenterX + (Math.random() - 0.5) * 40,
+              y: this.liquidSurfaceY + 2,
+              vx: (Math.random() - 0.5) * 65,
+              vy: -(40 + Math.random() * 92),
+              r: 12 + Math.random() * 20,
+              alpha: 0.72,
+              life: 1.5 + Math.random() * 1.2,
+              colorInner: "rgba(154, 52, 18, 0.92)",
+              colorOuter: "rgba(124, 45, 18, 0)"
+            });
+          }
+        } else {
+          audio.playExplosion();
+          this.phase = "EXPLODED";
+          this.flashAlpha = 0.92;
+          this.flashColor = rx.flameColor;
+          this.shakeMag = 14;
+
+          const cx = this.beakerCenterX;
+          const cy = this.liquidSurfaceY;
+
+          this.shockwaves.push({ x: cx, y: cy, r: 6, maxR: Math.max(this.width, this.height) * 0.65, alpha: 1, color: rx.flameColor });
+          this.shockwaves.push({ x: cx, y: cy, r: 2, maxR: Math.max(this.width, this.height) * 0.45, alpha: 0.85, color: "#ffffff" });
+
+          for (let i = 0; i < 72; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 80 + Math.random() * 320;
+            this.sparks.push({
+              x: cx + (Math.random() - 0.5) * 18,
+              y: cy + (Math.random() - 0.5) * 14,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp - 65,
+              size: 2 + Math.random() * 4,
+              life: 0.65 + Math.random() * 0.8,
+              maxLife: 1.35,
+              color: i % 3 === 0 ? "#ffffff" : (i % 2 === 0 ? rx.flameColor : rx.secondaryColor)
+            });
+          }
+
+          for (let i = 0; i < 22; i++) {
+            const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.0;
+            const sp = 28 + Math.random() * 105;
+            this.smoke.push({
+              x: cx + (Math.random() - 0.5) * 30,
+              y: cy + (Math.random() - 0.5) * 14,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp - 34,
+              r: 12 + Math.random() * 18,
+              alpha: 0.58,
+              life: 1.1 + Math.random() * 1.0,
+              colorInner: "rgba(51,65,85,0.92)",
+              colorOuter: "rgba(15,23,42,0)"
+            });
+          }
+        }
+
+        if (!this.gogglesOn) {
+          this.crackedGlass = true;
+          this.generateGlassCracks();
+          DOM.alarmOverlay.classList.remove("active");
+          void DOM.alarmOverlay.offsetWidth;
+          DOM.alarmOverlay.classList.add("active");
+        }
+
+        for (let i = 0; i < this.waveCount; i++) {
+          this.waveV[i] = (Math.random() - 0.5) * 155;
+        }
+
+        setTimeout(() => {
+          if (!this.hasCalledSettle && this.onSettleCallback) {
+            this.hasCalledSettle = true;
+            this.onSettleCallback();
+          }
+        }, 640);
+      }
+
+      generateGlassCracks() {
+        this.crackLines = [];
+        const cx = this.beakerCenterX + (Math.random() - 0.5) * 28;
+        const cy = this.liquidSurfaceY - 4;
+        for (let i = 0; i < 8; i++) {
+          const baseA = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
+          const pts = [{ x: cx, y: cy }];
+          let px = cx, py = cy;
+          for (let s = 0; s < 4; s++) {
+            const len = 16 + Math.random() * 34;
+            const a = baseA + (Math.random() - 0.5) * 0.35;
+            px += Math.cos(a) * len;
+            py += Math.sin(a) * len;
+            pts.push({ x: px, y: py });
+          }
+          this.crackLines.push(pts);
+        }
+      }
+
+      spawnSplash(impactSpeed) {
+        const lColor = this.roundData ? this.roundData.liquid.color : "#38bdf8";
+        const count = Math.min(18, Math.max(7, Math.floor(impactSpeed / 22)));
+        for (let i = 0; i < count; i++) {
+          const dir = (Math.random() - 0.5) * 2;
+          this.droplets.push({
+            x: this.solidX + dir * (this.solidSize * 0.45),
+            y: this.liquidSurfaceY - 2,
+            vx: dir * (44 + Math.random() * 88),
+            vy: -(72 + Math.random() * Math.min(165, impactSpeed * 0.55)),
+            r: 2 + Math.random() * 2.6,
+            color: lColor,
+            life: 0.8
+          });
+        }
+        const centerIdx = Math.floor(this.waveCount / 2);
+        for (let i = -3; i <= 3; i++) {
+          const idx = centerIdx + i;
+          if (idx >= 0 && idx < this.waveCount) {
+            this.waveV[idx] += (4 - Math.abs(i)) * Math.min(28, impactSpeed * 0.085);
+          }
+        }
+      }
+
+      spawnBubbles(count = 4) {
+        for (let i = 0; i < count; i++) {
+          this.bubbles.push({
+            x: this.solidX + (Math.random() - 0.5) * this.solidSize * 0.85,
+            y: this.solidY + (Math.random() - 0.5) * this.solidSize * 0.45,
+            vy: -(32 + Math.random() * 48),
+            vx: (Math.random() - 0.5) * 14,
+            r: 1.5 + Math.random() * 2.6,
+            alpha: 0.75
+          });
+        }
+      }
+
+      step(dt) {
+        if (!this.roundData) return;
+        const cdt = Math.min(dt, 0.035);
+        this.ambientTime += cdt;
+
+        // Wave physics
+        const k = 120, damp = 4.4, spread = 0.24;
+        for (let i = 0; i < this.waveCount; i++) {
+          const accel = -k * this.waveH[i] - damp * this.waveV[i];
+          this.waveV[i] += accel * cdt;
+          this.waveH[i] += this.waveV[i] * cdt;
+        }
+        for (let p = 0; p < 2; p++) {
+          for (let i = 0; i < this.waveCount; i++) {
+            if (i > 0) this.waveV[i - 1] += spread * (this.waveH[i] - this.waveH[i - 1]) * 14 * cdt;
+            if (i < this.waveCount - 1) this.waveV[i + 1] += spread * (this.waveH[i] - this.waveH[i + 1]) * 14 * cdt;
+          }
+        }
+
+        // Carbon snake continuous growth & steam
+        if (this.phase === "CARBON_SNAKE") {
+          if (this.snakeHeight < this.snakeMaxHeight) {
+            this.snakeHeight = Math.min(this.snakeMaxHeight, this.snakeHeight + 125 * cdt);
+          }
+          if (Math.random() < 0.28) {
+            this.smoke.push({
+              x: this.beakerCenterX + (Math.random() - 0.5) * 26,
+              y: this.liquidSurfaceY - this.snakeHeight * 0.65,
+              vx: (Math.random() - 0.5) * 22,
+              vy: -(34 + Math.random() * 42),
+              r: 8 + Math.random() * 12,
+              alpha: 0.44,
+              life: 0.9,
+              colorInner: "rgba(51,65,85,0.88)",
+              colorOuter: "rgba(15,23,42,0)"
+            });
+          }
+        }
+
+        // Continuous NO2 toxic brown fume emission & boiling bubbles
+        if (this.phase === "NO2_PLUME") {
+          if (Math.random() < 0.45) {
+            this.smoke.push({
+              x: this.beakerCenterX + (Math.random() - 0.5) * 44,
+              y: this.liquidSurfaceY,
+              vx: (Math.random() - 0.5) * 32,
+              vy: -(38 + Math.random() * 54),
+              r: 11 + Math.random() * 15,
+              alpha: 0.62,
+              life: 1.15,
+              colorInner: "rgba(180, 62, 16, 0.88)",
+              colorOuter: "rgba(124, 45, 18, 0)"
+            });
+          }
+          if (Math.random() < 0.45) {
+            this.bubbles.push({
+              x: this.beakerCenterX + (Math.random() - 0.5) * (this.beakerWidth * 0.65),
+              y: this.beakerBottomY - 14 - Math.random() * 20,
+              vy: -(55 + Math.random() * 65),
+              vx: (Math.random() - 0.5) * 18,
+              r: 1.8 + Math.random() * 2.8,
+              alpha: 0.85
+            });
+          }
+        }
+
+        // Solid drop & Archimedes buoyancy physics
+        if (this.phase === "DROPPING" || this.phase === "BUOYANCY") {
+          const g = 820;
+          const half = this.solidSize / 2;
+          const solidBottom = this.solidY + half;
+
+          if (!this.enteredLiquid && solidBottom >= this.liquidSurfaceY) {
+            this.enteredLiquid = true;
+            if (this.roundData.isHazard) {
+              this.triggerHazardEffect();
+              return;
+            }
+            this.phase = "BUOYANCY";
+            audio.playSplash(this.roundData.liquid.viscosity);
+            this.spawnSplash(Math.abs(this.solidVy));
+          }
+
+          let submergedFrac = 0;
+          if (solidBottom > this.liquidSurfaceY) {
+            submergedFrac = Math.min(1, Math.max(0, (solidBottom - this.liquidSurfaceY) / this.solidSize));
+          }
+
+          const rhoL = this.roundData.effLiquidDensity;
+          const rhoS = this.roundData.effSolidDensity;
+          const densityRatio = Math.min(8.5, rhoL / Math.max(0.05, rhoS));
+          const buoyantAccel = g * densityRatio * submergedFrac;
+
+          const visc = this.roundData.liquid.viscosity || 1.0;
+          const dragLin = submergedFrac * (2.8 + visc * 2.1) * this.solidVy;
+          const dragQuad = submergedFrac * (0.008 + visc * 0.006) * this.solidVy * Math.abs(this.solidVy);
+
+          const netAccel = g - buoyantAccel - dragLin - dragQuad;
+          this.solidVy += netAccel * cdt;
+          this.solidY += this.solidVy * cdt;
+
+          this.solidVRot += (-this.solidRot * 8.5 - this.solidVRot * (2.5 + submergedFrac * 4.2)) * cdt;
+          this.solidRot += this.solidVRot * cdt;
+
+          if (this.enteredLiquid && Math.abs(this.solidVy) > 42 && Math.random() < 0.35) {
+            this.spawnBubbles(1);
+          }
+
+          const floorY = this.beakerBottomY - half - 4;
+          if (this.solidY > floorY) {
+            this.solidY = floorY;
+            if (!this.playedFloorThud && Math.abs(this.solidVy) > 30) {
+              this.playedFloorThud = true;
+              audio.playSinkBubbles();
+              this.spawnBubbles(5);
+            }
+            this.solidVy = Math.abs(this.solidVy) > 30 ? -this.solidVy * 0.12 : 0;
+          }
+
+          if (this.enteredLiquid) {
+            this.settleTimer += cdt;
+            const nearlyStill = Math.abs(this.solidVy) < 16 && this.settleTimer > 0.52;
+            if ((nearlyStill || this.settleTimer > 1.45) && !this.hasCalledSettle) {
+              this.hasCalledSettle = true;
+              if (this.onSettleCallback) this.onSettleCallback();
+            }
+          }
+        }
+
+        // Particles update
+        for (let i = this.droplets.length - 1; i >= 0; i--) {
+          const d = this.droplets[i];
+          d.vy += 600 * cdt;
+          d.x += d.vx * cdt;
+          d.y += d.vy * cdt;
+          d.life -= cdt;
+          if (d.life <= 0 || d.y > this.liquidSurfaceY + 10) this.droplets.splice(i, 1);
+        }
+        for (let i = this.bubbles.length - 1; i >= 0; i--) {
+          const b = this.bubbles[i];
+          b.x += b.vx * cdt + Math.sin(this.ambientTime * 8 + i) * 0.25;
+          b.y += b.vy * cdt;
+          if (b.y <= this.liquidSurfaceY + 2) this.bubbles.splice(i, 1);
+        }
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const s = this.sparks[i];
+          s.vy += 380 * cdt;
+          s.vx *= 0.985;
+          s.x += s.vx * cdt;
+          s.y += s.vy * cdt;
+          s.life -= cdt;
+          if (s.life <= 0) this.sparks.splice(i, 1);
+        }
+        for (let i = this.smoke.length - 1; i >= 0; i--) {
+          const sm = this.smoke[i];
+          sm.x += sm.vx * cdt;
+          sm.y += sm.vy * cdt;
+          sm.r += 15 * cdt;
+          sm.life -= cdt;
+          sm.alpha = Math.max(0, sm.life * 0.34);
+          if (sm.life <= 0) this.smoke.splice(i, 1);
+        }
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+          const sw = this.shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * 7 * cdt + 110 * cdt;
+          sw.alpha -= 1.7 * cdt;
+          if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
+        }
+
+        if (this.flashAlpha > 0) this.flashAlpha = Math.max(0, this.flashAlpha - 2.4 * cdt);
+        if (this.shakeMag > 0) this.shakeMag = Math.max(0, this.shakeMag - 26 * cdt);
+      }
+
+      render() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+        if (!this.roundData) return;
+
+        ctx.save();
+        if (this.shakeMag > 0.2) {
+          ctx.translate((Math.random() - 0.5) * this.shakeMag * 2, (Math.random() - 0.5) * this.shakeMag * 2);
+        }
+
+        // Subtle lab grid
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.045)";
+        ctx.lineWidth = 1;
+        for (let x = 20; x < this.width; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, this.height); ctx.stroke();
+        }
+        for (let y = 20; y < this.height; y += 24) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(this.width, y); ctx.stroke();
+        }
+
+        // Bench surface
+        const benchGrad = ctx.createLinearGradient(0, this.beakerBottomY - 3, 0, this.height);
+        benchGrad.addColorStop(0, "#1e293b");
+        benchGrad.addColorStop(1, "#070d19");
+        ctx.fillStyle = benchGrad;
+        ctx.fillRect(0, this.beakerBottomY - 1, this.width, this.height - this.beakerBottomY + 4);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.beginPath(); ctx.moveTo(0, this.beakerBottomY - 1); ctx.lineTo(this.width, this.beakerBottomY - 1); ctx.stroke();
+
+        // Beaker back shadow
+        ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
+        this.roundedBeakerPath(ctx, this.beakerLeftX, this.beakerTopY, this.beakerWidth, this.beakerHeight, 13);
+        ctx.fill();
+
+        const showSolid = this.phase !== "EXPLODED" && this.phase !== "CARBON_SNAKE" && this.phase !== "NO2_PLUME";
+        if (showSolid) {
+          this.drawTongs(ctx);
+          this.drawSolid(ctx);
+        }
+
+        this.drawLiquid(ctx);
+
+        if (this.phase === "CARBON_SNAKE") {
+          this.drawCarbonSnake(ctx);
+        }
+
+        // Keep top portion of floating solid crisp above opaque liquids
+        if (showSolid && this.roundData.liquid.opacity > 0.68) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, this.width, this.liquidSurfaceY + 2);
+          ctx.clip();
+          this.drawSolid(ctx);
+          ctx.restore();
+        }
+
+        this.drawBubblesAndDroplets(ctx);
+        this.drawBeakerGlass(ctx);
+        this.drawExplosionFX(ctx);
+        if (this.crackedGlass) this.drawGlassCracks(ctx);
+
+        ctx.restore();
+      }
+
+      drawCarbonSnake(ctx) {
+        const cx = this.beakerCenterX;
+        const baseY = this.liquidSurfaceY + 12;
+        const segments = 14;
+        ctx.save();
+        for (let i = 0; i < segments; i++) {
+          const t = i / segments;
+          const y = baseY - t * this.snakeHeight;
+          const wobble = Math.sin(t * 7.2 + 0.5) * (9 + t * 8);
+          const r = 13 + (1 - t) * 7 + Math.sin(i * 2.4) * 2.5;
+          const g = ctx.createRadialGradient(cx + wobble - 3, y - 3, 2, cx + wobble, y, r);
+          g.addColorStop(0, "#334155");
+          g.addColorStop(0.55, "#0f172a");
+          g.addColorStop(1, "#020617");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx + wobble, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      drawTongs(ctx) {
+        const cx = this.beakerCenterX;
+        const holdY = this.beakerTopY - this.solidSize * 0.56;
+        const spread = this.tongsOpen ? 16 : 0;
+        const half = this.solidSize / 2;
+
+        ctx.save();
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, holdY - half - 9);
+        ctx.stroke();
+
+        ctx.fillStyle = this.gogglesOn ? "#f59e0b" : "#334155";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.2;
+        this.roundedRectPath(ctx, cx - 13, holdY - half - 17, 26, 9, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - 7, holdY - half - 8);
+        ctx.lineTo(cx - half - 4 - spread, holdY - 4);
+        ctx.lineTo(cx - half - 1 - spread, holdY + 6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx + 7, holdY - half - 8);
+        ctx.lineTo(cx + half + 4 + spread, holdY - 4);
+        ctx.lineTo(cx + half + 1 + spread, holdY + 6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawSolid(ctx) {
+        const s = this.roundData.solid;
+        const sz = this.solidSize;
+        const half = sz / 2;
+
+        ctx.save();
+        ctx.translate(this.solidX, this.solidY);
+        ctx.rotate(this.solidRot);
+
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = 7;
+        ctx.shadowOffsetY = 3;
+
+        ctx.fillStyle = s.color;
+        this.roundedRectPath(ctx, -half, -half, sz, sz, 6);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        ctx.save();
+        this.roundedRectPath(ctx, -half, -half, sz, sz, 6);
+        ctx.clip();
+
+        if (s.style === "metal" || s.style === "alkali") {
+          const g = ctx.createLinearGradient(-half, -half, half, half);
+          g.addColorStop(0, "rgba(255,255,255,0.48)");
+          g.addColorStop(0.45, "rgba(255,255,255,0.05)");
+          g.addColorStop(0.75, "rgba(0,0,0,0.22)");
+          g.addColorStop(1, "rgba(255,255,255,0.26)");
+          ctx.fillStyle = g;
+          ctx.fillRect(-half, -half, sz, sz);
+        } else if (s.style === "wood") {
+          ctx.strokeStyle = "rgba(60,30,10,0.28)";
+          ctx.lineWidth = 1.5;
+          for (let y = -half + 5; y < half; y += 7) {
+            ctx.beginPath();
+            ctx.moveTo(-half, y);
+            ctx.bezierCurveTo(-half / 2, y + 2.5, half / 2, y - 2.5, half, y);
+            ctx.stroke();
+          }
+        } else if (s.style === "crystal") {
+          const g = ctx.createLinearGradient(-half, -half, half, half);
+          g.addColorStop(0, "rgba(255,255,255,0.62)");
+          g.addColorStop(0.5, "rgba(255,255,255,0.10)");
+          g.addColorStop(1, "rgba(56,189,248,0.28)");
+          ctx.fillStyle = g;
+          ctx.fillRect(-half, -half, sz, sz);
+        } else {
+          const g = ctx.createLinearGradient(-half, -half, 0, half);
+          g.addColorStop(0, "rgba(255,255,255,0.28)");
+          g.addColorStop(1, "rgba(0,0,0,0.14)");
+          ctx.fillStyle = g;
+          ctx.fillRect(-half, -half, sz, sz);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.2;
+        this.roundedRectPath(ctx, -half, -half, sz, sz, 6);
+        ctx.stroke();
+
+        const tag = s.formula && s.formula.length <= 6 ? s.formula : s.name.slice(0, 4).toUpperCase();
+        ctx.fillStyle = "rgba(8, 14, 27, 0.78)";
+        this.roundedRectPath(ctx, -half + 4, -7.5, sz - 8, 15, 4);
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 8.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tag, 0, 0.5);
+
+        ctx.restore();
+      }
+
+      drawLiquid(ctx) {
+        const l = this.roundData.liquid;
+        const activeColor = this.liquidTintOverride || l.color;
+        const activeOpacity = this.liquidTintOverride ? 0.78 : l.opacity;
+        const left = this.beakerLeftX + 3;
+        const right = this.beakerRightX - 3;
+        const bottom = this.beakerBottomY - 3;
+        const baseSurf = this.liquidSurfaceY;
+
+        ctx.save();
+        this.roundedBeakerPath(ctx, left, this.beakerTopY, right - left, bottom - this.beakerTopY, 11);
+        ctx.clip();
+
+        ctx.beginPath();
+        ctx.moveTo(left, bottom);
+        const stepX = (right - left) / (this.waveCount - 1);
+        for (let i = 0; i < this.waveCount; i++) {
+          const x = left + i * stepX;
+          const ambient = Math.sin(this.ambientTime * 2.2 + i * 0.45) * 1.0;
+          const edgeDist = Math.min(i, this.waveCount - 1 - i);
+          const meniscus = edgeDist < 3 ? -(3 - edgeDist) * 1.1 : 0;
+          ctx.lineTo(x, baseSurf + this.waveH[i] + ambient + meniscus);
+        }
+        ctx.lineTo(right, bottom);
+        ctx.closePath();
+
+        ctx.globalAlpha = activeOpacity;
+        const grad = ctx.createLinearGradient(0, baseSurf, 0, bottom);
+        grad.addColorStop(0, activeColor);
+        grad.addColorStop(1, this.shadeHex(activeColor, -28));
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Surface sheen & meniscus
+        ctx.globalAlpha = Math.min(1, activeOpacity + 0.35);
+        ctx.strokeStyle = "rgba(255,255,255,0.58)";
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        for (let i = 0; i < this.waveCount; i++) {
+          const x = left + i * stepX;
+          const ambient = Math.sin(this.ambientTime * 2.2 + i * 0.45) * 1.0;
+          const edgeDist = Math.min(i, this.waveCount - 1 - i);
+          const meniscus = edgeDist < 3 ? -(3 - edgeDist) * 1.1 : 0;
+          const y = baseSurf + this.waveH[i] + ambient + meniscus;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Metallic sheen for mercury / warm gallium
+        if (l.id === "mercury" || l.id === "gallium") {
+          ctx.globalAlpha = 0.34;
+          const mGrad = ctx.createLinearGradient(left, baseSurf, right, bottom);
+          mGrad.addColorStop(0, "#ffffff");
+          mGrad.addColorStop(0.45, "#475569");
+          mGrad.addColorStop(0.75, "#f8fafc");
+          mGrad.addColorStop(1, "#334155");
+          ctx.fillStyle = mGrad;
+          ctx.fillRect(left, baseSurf - 10, right - left, bottom - baseSurf + 14);
+        }
+        ctx.restore();
+      }
+
+      drawBubblesAndDroplets(ctx) {
+        for (const b of this.bubbles) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255,255,255,${b.alpha})`;
+          ctx.fillStyle = `rgba(255,255,255,${b.alpha * 0.22})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        for (const d of this.droplets) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, d.life * 1.4);
+          ctx.fillStyle = d.color;
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      drawBeakerGlass(ctx) {
+        const l = this.beakerLeftX, r = this.beakerRightX;
+        const t = this.beakerTopY, b = this.beakerBottomY;
+        const h = this.beakerHeight;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.42)";
+        ctx.fillStyle = "rgba(226, 232, 240, 0.56)";
+        ctx.font = "600 8px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        // Hide beaker mL tick marks & labels in Chemistry Major mode until after submission
+        const hideTicks = appState.mode === "chem_major" && !appState.currentRevealed;
+        if (!hideTicks) {
+          const ticks = 4;
+          for (let i = 1; i <= ticks; i++) {
+            const y = b - 12 - (i / (ticks + 0.5)) * (h - 22);
+            const isMajor = i % 2 === 0;
+            const len = isMajor ? 13 : 7;
+            ctx.lineWidth = isMajor ? 1.4 : 1;
+            ctx.beginPath(); ctx.moveTo(r - 5, y); ctx.lineTo(r - 5 - len, y); ctx.stroke();
+            if (isMajor && this.roundData) {
+              const labelVol = Math.round((this.roundData.liquidVol / 3) * (i / 2) * 1.45);
+              ctx.fillText(`${labelVol}mL`, r - 21, y);
+            }
+          }
+        }
+
+        // Specular glass highlight
+        const refl = ctx.createLinearGradient(l + 6, t, l + 17, t);
+        refl.addColorStop(0, "rgba(255,255,255,0.22)");
+        refl.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = refl;
+        ctx.fillRect(l + 6, t + 7, 11, h - 18);
+
+        // Beaker outer outline
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.58)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(l - 6, t);
+        ctx.lineTo(l, t + 6);
+        ctx.lineTo(l, b - 13);
+        ctx.quadraticCurveTo(l, b, l + 13, b);
+        ctx.lineTo(r - 13, b);
+        ctx.quadraticCurveTo(r, b, r, b - 13);
+        ctx.lineTo(r, t + 6);
+        ctx.lineTo(r + 6, t);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawExplosionFX(ctx) {
+        for (const sm of this.smoke) {
+          ctx.save();
+          ctx.globalAlpha = sm.alpha;
+          const g = ctx.createRadialGradient(sm.x, sm.y, 2, sm.x, sm.y, sm.r);
+          g.addColorStop(0, sm.colorInner || "rgba(51,65,85,0.92)");
+          g.addColorStop(1, sm.colorOuter || "rgba(15,23,42,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        for (const sw of this.shockwaves) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        for (const s of this.sparks) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+          ctx.fillStyle = s.color;
+          ctx.shadowColor = s.color;
+          ctx.shadowBlur = 7;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (this.flashAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = this.flashAlpha * 0.60;
+          ctx.fillStyle = this.flashColor;
+          ctx.fillRect(0, 0, this.width, this.height);
+          ctx.restore();
+        }
+      }
+
+      drawGlassCracks(ctx) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(226,232,240,0.78)";
+        ctx.lineWidth = 1.5;
+        ctx.shadowColor = "rgba(0,0,0,0.85)";
+        ctx.shadowBlur = 3;
+        for (const ray of this.crackLines) {
+          ctx.beginPath();
+          ray.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      roundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      roundedBeakerPath(ctx, x, y, w, h, br) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h - br);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+        ctx.lineTo(x + br, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - br);
+        ctx.closePath();
+      }
+
+      shadeHex(hex, pct) {
+        try {
+          const n = parseInt(hex.replace("#", ""), 16);
+          const a = Math.round(2.55 * pct);
+          const R = Math.max(0, Math.min(255, (n >> 16) + a));
+          const G = Math.max(0, Math.min(255, ((n >> 8) & 255) + a));
+          const B = Math.max(0, Math.min(255, (n & 255) + a));
+          return `rgb(${R},${G},${B})`;
+        } catch {
+          return hex;
+        }
+      }
+    }
+
+    /* =========================================================================
+       9. GAME STATE, UNSELECTED STARTUP GATE, PERSISTENCE & UI CONTROLLER
+       ========================================================================= */
+    const DOM = {
+      dailyDateText: document.getElementById("dailyDateText"),
+      dbStatusBtn: document.getElementById("dbStatusBtn"),
+      dbStatusText: document.getElementById("dbStatusText"),
+      dbPopover: document.getElementById("dbPopover"),
+      dbPopoverTitle: document.getElementById("dbPopoverTitle"),
+      dbPopoverBody: document.getElementById("dbPopoverBody"),
+      dbPopoverClose: document.getElementById("dbPopoverClose"),
+      soundToggleBtn: document.getElementById("soundToggleBtn"),
+      soundOnIcon: document.getElementById("soundOnIcon"),
+      soundOffIcon: document.getElementById("soundOffIcon"),
+      manualBtn: document.getElementById("manualBtn"),
+
+      // Unselected Startup Mode Gate
+      modeGate: document.getElementById("modeGate"),
+      gateDailyBadge: document.getElementById("gateDailyBadge"),
+      gateBtnStandard: document.getElementById("gateBtnStandard"),
+      gateBtnChem: document.getElementById("gateBtnChem"),
+
+      // Active Arena (hidden until mode is selected)
+      activeArena: document.getElementById("activeArena"),
+      lockedModePill: document.getElementById("lockedModePill"),
+      lockedModeLabel: document.getElementById("lockedModeLabel"),
+      roundDots: document.getElementById("roundDots"),
+      scorePill: document.getElementById("scorePill"),
+
+      solidCard: document.getElementById("solidCard"),
+      solidMaskedBadge: document.getElementById("solidMaskedBadge"),
+      solidWdBadge: document.getElementById("solidWdBadge"),
+      solidSwatch: document.getElementById("solidSwatch"),
+      solidName: document.getElementById("solidName"),
+      solidStatsBox: document.getElementById("solidStatsBox"),
+      solidMass: document.getElementById("solidMass"),
+      solidVol: document.getElementById("solidVol"),
+      solidRhoRow: document.getElementById("solidRhoRow"),
+      solidRhoLabel: document.getElementById("solidRhoLabel"),
+      solidRhoVal: document.getElementById("solidRhoVal"),
+
+      liquidCard: document.getElementById("liquidCard"),
+      liquidMaskedBadge: document.getElementById("liquidMaskedBadge"),
+      liquidWdBadge: document.getElementById("liquidWdBadge"),
+      liquidSwatch: document.getElementById("liquidSwatch"),
+      liquidName: document.getElementById("liquidName"),
+      liquidStatsBox: document.getElementById("liquidStatsBox"),
+      liquidMass: document.getElementById("liquidMass"),
+      liquidVol: document.getElementById("liquidVol"),
+      liquidRhoRow: document.getElementById("liquidRhoRow"),
+      liquidRhoLabel: document.getElementById("liquidRhoLabel"),
+      liquidRhoVal: document.getElementById("liquidRhoVal"),
+
+      tierHudPill: document.getElementById("tierHudPill"),
+      stageStatusPill: document.getElementById("stageStatusPill"),
+      gogglesVisor: document.getElementById("gogglesVisor"),
+      alarmOverlay: document.getElementById("alarmOverlay"),
+      restockStamp: document.getElementById("restockStamp"),
+
+      choiceDock: document.getElementById("choiceDock"),
+      btnFloat: document.getElementById("btnFloat"),
+      btnSink: document.getElementById("btnSink"),
+      btnGoggles: document.getElementById("btnGoggles"),
+
+      resultStrip: document.getElementById("resultStrip"),
+      verdictRow: document.getElementById("verdictRow"),
+      verdictTitle: document.getElementById("verdictTitle"),
+      verdictPts: document.getElementById("verdictPts"),
+      resSolidRho: document.getElementById("resSolidRho"),
+      resLiquidRho: document.getElementById("resLiquidRho"),
+      resSubStat: document.getElementById("resSubStat"),
+      resChemNote: document.getElementById("resChemNote"),
+      btnNextTrial: document.getElementById("btnNextTrial"),
+      btnNextText: document.getElementById("btnNextText"),
+
+      footerCopyright: document.getElementById("footerCopyright"),
+      footerReportBtn: document.getElementById("footerReportBtn"),
+      footerSeed: document.getElementById("footerSeed"),
+
+      reportModal: document.getElementById("reportModal"),
+      closeReportBtn: document.getElementById("closeReportBtn"),
+      reportDateSub: document.getElementById("reportDateSub"),
+      reportModeBadge: document.getElementById("reportModeBadge"),
+      reportScoreVal: document.getElementById("reportScoreVal"),
+      reportBonusPill: document.getElementById("reportBonusPill"),
+      reportRankMsg: document.getElementById("reportRankMsg"),
+      reportRestockBanner: document.getElementById("reportRestockBanner"),
+      sharePreviewText: document.getElementById("sharePreviewText"),
+      shareResultBtn: document.getElementById("shareResultBtn"),
+      shareBtnLabel: document.getElementById("shareBtnLabel"),
+      reportBreakdown: document.getElementById("reportBreakdown"),
+      nextDailyTimer: document.getElementById("nextDailyTimer"),
+      reportCopyFoot: document.getElementById("reportCopyFoot"),
+
+      manualModal: document.getElementById("manualModal"),
+      closeManualBtn: document.getElementById("closeManualBtn"),
+      manualCloseCta: document.getElementById("manualCloseCta"),
+
+      toast: document.getElementById("toast")
+    };
+
+    const appState = {
+      schemaVersion: 5,
+      dateKey: getLocalDateKey(),
+      storageKey: "",
+      mode: null,             // null at fresh daily startup (unselected, zero preview!)
+      modeLocked: false,      // Locks immediately once a mode card is clicked
+      trial: null,
+      currentRoundIndex: 0,
+      currentRevealed: false,
+      results: [],
+      score: 0,
+      safetyBonus: 0,
+      restockCount: 0,
+      completed: false,
+      animating: false
+    };
+
+    let simulator = null;
+    let trialReadyPromise = null;
+    let lastFrameTime = 0;
+    let countdownTimerId = null;
+    let toastTimerId = null;
+
+    function showToast(msg) {
+      DOM.toast.textContent = msg;
+      DOM.toast.classList.add("show");
+      clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => DOM.toast.classList.remove("show"), 2400);
+    }
+
+    function getModeDisplayLabel(mode) {
+      return mode === "chem_major" ? "Chemistry Major 🎓" : "Standard 🧪";
+    }
+
+    function updateSoundIcons() {
+      DOM.soundOnIcon.classList.toggle("hidden", audio.muted);
+      DOM.soundOffIcon.classList.toggle("hidden", !audio.muted);
+    }
+
+    function updateDbStatusUI(status, verifiedCount = 0) {
+      DOM.dbStatusBtn.classList.remove("connecting", "live", "local");
+      if (status === "live") {
+        DOM.dbStatusBtn.classList.add("live");
+        DOM.dbStatusText.textContent = "DB: LIVE WIKIDATA";
+        DOM.dbPopoverTitle.textContent = "🌐 Live Wikidata Synced";
+        DOM.dbPopoverBody.textContent = `Today's session verified ${verifiedCount} real chemical densities live via Wikidata's Action API (P2054) and merged them with the Curated Lab DB.`;
+      } else if (status === "local") {
+        DOM.dbStatusBtn.classList.add("local");
+        DOM.dbStatusText.textContent = "DB: LOCAL LAB";
+        DOM.dbPopoverTitle.textContent = "🧪 Local Lab DB Active";
+        DOM.dbPopoverBody.textContent = "External fetches are offline or restricted by sandbox policy, so the built-in 61-substance Curated Lab DB is powering today's daily trial seamlessly.";
+      } else {
+        DOM.dbStatusBtn.classList.add("connecting");
+        DOM.dbStatusText.textContent = "DB: SYNC...";
+        DOM.dbPopoverTitle.textContent = "Syncing Chemistry Database";
+        DOM.dbPopoverBody.textContent = "Contacting Wikidata Action API for live P2054 chemical densities...";
+      }
+    }
+
+    function saveState() {
+      // Only persist once a mode is chosen & locked (so fresh visits remain unselected)
+      if (!appState.mode || !appState.trial) return;
+      try {
+        localStorage.setItem(appState.storageKey, JSON.stringify({
+          schemaVersion: appState.schemaVersion,
+          dateKey: appState.dateKey,
+          mode: appState.mode,
+          modeLocked: true,
+          trial: appState.trial,
+          currentRoundIndex: appState.currentRoundIndex,
+          results: appState.results,
+          score: appState.score,
+          safetyBonus: appState.safetyBonus,
+          restockCount: appState.restockCount,
+          completed: appState.completed
+        }));
+      } catch (e) {}
+    }
+
+    function loadSavedState(dateKey) {
+      try {
+        const raw = localStorage.getItem(`will_it_float_daily_${dateKey}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        const validMode = parsed && (parsed.mode === "standard" || parsed.mode === "chem_major");
+        if (
+          parsed &&
+          parsed.schemaVersion === 5 &&
+          parsed.dateKey === dateKey &&
+          validMode &&
+          parsed.trial &&
+          Array.isArray(parsed.trial.rounds) &&
+          parsed.trial.rounds.length === GAME_CONFIG.ROUNDS_PER_DAY
+        ) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function showModeGate() {
+      DOM.gateDailyBadge.textContent = `DAILY 5-ROUND TRIAL · ${appState.dateKey}`;
+      DOM.modeGate.classList.remove("hidden");
+      DOM.activeArena.classList.add("hidden");
+    }
+
+    function renderLockedModePill() {
+      const isChem = appState.mode === "chem_major";
+      DOM.lockedModePill.classList.toggle("is-chem", isChem);
+      DOM.lockedModeLabel.textContent = isChem ? "🎓 Chemistry Major 🔒" : "🧪 Standard 🔒";
+    }
+
+    async function selectStartupMode(chosenMode) {
+      if (appState.modeLocked) return;
+      audio.playClick();
+
+      DOM.gateBtnStandard.disabled = true;
+      DOM.gateBtnChem.disabled = true;
+
+      if (!appState.trial && trialReadyPromise) {
+        await trialReadyPromise;
+      }
+
+      appState.mode = chosenMode;
+      appState.modeLocked = true;
+      saveState();
+
+      DOM.modeGate.classList.add("hidden");
+      DOM.activeArena.classList.remove("hidden");
+      renderLockedModePill();
+
+      simulator.resize();
+      renderCurrentRound();
+      requestAnimationFrame(() => simulator.resize());
+    }
+
+    function renderSpecimenCards(triggerRevealGlow = false) {
+      if (!appState.trial || !appState.mode) return;
+      const idx = Math.min(appState.currentRoundIndex, GAME_CONFIG.ROUNDS_PER_DAY - 1);
+      const round = appState.trial.rounds[idx];
+      const revealed = appState.currentRevealed || Boolean(appState.results[idx]);
+      const maskData = appState.mode === "chem_major" && !revealed;
+
+      DOM.solidSwatch.style.backgroundColor = round.solid.color;
+      DOM.solidName.textContent = round.solid.name;
+      DOM.solidWdBadge.classList.toggle("hidden", !round.solid.isLiveWikidata || maskData);
+      DOM.solidMaskedBadge.classList.toggle("hidden", !maskData);
+      DOM.solidStatsBox.classList.toggle("is-masked", maskData);
+
+      DOM.liquidSwatch.style.backgroundColor = round.liquid.color;
+      DOM.liquidName.textContent = round.liquid.name;
+      DOM.liquidWdBadge.classList.toggle("hidden", !round.liquid.isLiveWikidata || maskData);
+      DOM.liquidMaskedBadge.classList.toggle("hidden", !maskData);
+      DOM.liquidStatsBox.classList.toggle("is-masked", maskData);
+
+      if (maskData) {
+        DOM.solidMass.textContent = "??? g";
+        DOM.solidVol.textContent = "??? cm³";
+        DOM.solidRhoRow.classList.remove("revealed");
+        DOM.solidRhoLabel.textContent = "Chem Major";
+        DOM.solidRhoVal.textContent = "🔒 Masked";
+
+        DOM.liquidMass.textContent = "??? g";
+        DOM.liquidVol.textContent = "??? mL";
+        DOM.liquidRhoRow.classList.remove("revealed");
+        DOM.liquidRhoLabel.textContent = "Chem Major";
+        DOM.liquidRhoVal.textContent = "🔒 Masked";
+      } else {
+        DOM.solidMass.textContent = `${round.solidMass} g`;
+        DOM.solidVol.textContent = `${round.solidVol} cm³`;
+        DOM.liquidMass.textContent = `${round.liquidMass} g`;
+        DOM.liquidVol.textContent = `${round.liquidVol} mL`;
+
+        if (revealed) {
+          DOM.solidRhoRow.classList.add("revealed");
+          DOM.solidRhoLabel.textContent = "Density";
+          DOM.solidRhoVal.textContent = `${round.effSolidDensity.toFixed(2)} g/cm³`;
+
+          DOM.liquidRhoRow.classList.add("revealed");
+          DOM.liquidRhoLabel.textContent = "Density";
+          DOM.liquidRhoVal.textContent = `${round.effLiquidDensity.toFixed(2)} g/mL`;
+        } else {
+          DOM.solidRhoRow.classList.remove("revealed");
+          DOM.solidRhoLabel.textContent = "Formula";
+          DOM.solidRhoVal.textContent = "ρ = m ÷ V";
+
+          DOM.liquidRhoRow.classList.remove("revealed");
+          DOM.liquidRhoLabel.textContent = "Unit Key";
+          DOM.liquidRhoVal.textContent = "1 mL = 1 cm³";
+        }
+      }
+
+      if (triggerRevealGlow) {
+        DOM.solidCard.classList.remove("revealed-flash");
+        DOM.liquidCard.classList.remove("revealed-flash");
+        void DOM.solidCard.offsetWidth;
+        DOM.solidCard.classList.add("revealed-flash");
+        DOM.liquidCard.classList.add("revealed-flash");
+      }
+    }
+
+    function evaluateChoice(round, choice) {
+      if (round.isHazard && choice === "goggles") {
+        return {
+          roundIndex: round.roundIndex,
+          choice,
+          type: "hazard_goggles_hit",
+          basePoints: 1,
+          bonusPoints: 1,
+          icon: "💥🥽",
+          verdictClass: "boom-win",
+          verdictTitle: `BOOM! ${round.reaction.headline}`,
+          verdictPts: "+1 & +1 🥽 BONUS",
+          reviewNote: "Hazard Dodged!",
+          note: `Smart call! ${round.reaction.explanation}`
+        };
+      }
+
+      if (round.isHazard && choice !== "goggles") {
+        return {
+          roundIndex: round.roundIndex,
+          choice,
+          type: "hazard_missed",
+          basePoints: 0,
+          bonusPoints: 0,
+          icon: "💥😱",
+          verdictClass: "bad",
+          verdictTitle: "BOOM! Should've worn goggles!",
+          verdictPts: "0 PTS",
+          reviewNote: "No Goggles!",
+          note: `Reactive hazard! ${round.reaction.explanation}`
+        };
+      }
+
+      if (!round.isHazard && choice === "goggles") {
+        const verb = round.willFloat ? "floated peacefully" : "sank quietly";
+        return {
+          roundIndex: round.roundIndex,
+          choice,
+          type: "false_alarm_goggles",
+          basePoints: 0,
+          bonusPoints: 0,
+          icon: "🥽⚠️",
+          verdictClass: "restock",
+          verdictTitle: "Safety Gear: Restock Needed!",
+          verdictPts: "0 PTS",
+          reviewNote: "Restock Gear!",
+          note: `You burned through lab goggles on a completely safe drop! ${round.solid.name} simply ${verb}.`
+        };
+      }
+
+      const guessedFloat = choice === "float";
+      const isCorrect = guessedFloat === round.willFloat;
+      const outcomeWord = round.willFloat ? "Floats" : "Sinks";
+
+      if (isCorrect) {
+        return {
+          roundIndex: round.roundIndex,
+          choice,
+          type: "safe_correct",
+          basePoints: 1,
+          bonusPoints: 0,
+          icon: "✅",
+          verdictClass: "ok",
+          verdictTitle: `Correct! It ${outcomeWord}.`,
+          verdictPts: "+1 PT",
+          reviewNote: null,
+          note: round.willFloat
+            ? `${round.solid.name} is less dense than ${round.liquid.name}, so buoyancy keeps it afloat.`
+            : `${round.solid.name} is denser than ${round.liquid.name}, so it sinks to the floor.`
+        };
+      }
+
+      return {
+        roundIndex: round.roundIndex,
+        choice,
+        type: "safe_wrong",
+        basePoints: 0,
+        bonusPoints: 0,
+        icon: "❌",
+        verdictClass: "bad",
+        verdictTitle: `Incorrect — It Actually ${outcomeWord}.`,
+        verdictPts: "0 PTS",
+        reviewNote: null,
+        note: round.willFloat
+          ? `Because ρ_solid < ρ_liquid (1 mL = 1 cm³), ${round.solid.name} floats.`
+          : `Because ρ_solid > ρ_liquid (1 mL = 1 cm³), ${round.solid.name} sinks.`
+      };
+    }
+
+    function renderSubBar() {
+      renderLockedModePill();
+      const bonusStr = appState.safetyBonus > 0 ? ` +${appState.safetyBonus}🥽` : "";
+      DOM.scorePill.textContent = `${appState.score}/${GAME_CONFIG.ROUNDS_PER_DAY}${bonusStr}`;
+      DOM.footerReportBtn.classList.toggle("hidden", !appState.completed);
+
+      DOM.roundDots.innerHTML = "";
+      for (let i = 0; i < GAME_CONFIG.ROUNDS_PER_DAY; i++) {
+        const res = appState.results[i];
+        const dot = document.createElement("span");
+        dot.className = "round-dot";
+        if (res) {
+          if (res.type === "safe_correct") { dot.classList.add("hit"); dot.textContent = "✓"; }
+          else if (res.type === "hazard_goggles_hit") { dot.classList.add("bonus"); dot.textContent = "🥽"; }
+          else if (res.type === "false_alarm_goggles") { dot.classList.add("restock"); dot.textContent = "!"; }
+          else if (res.type === "hazard_missed") { dot.classList.add("miss"); dot.textContent = "💥"; }
+          else { dot.classList.add("miss"); dot.textContent = "✕"; }
+        } else if (i === appState.currentRoundIndex && !appState.completed) {
+          dot.classList.add("active");
+          dot.textContent = String(i + 1);
+        } else {
+          dot.textContent = String(i + 1);
+        }
+        DOM.roundDots.appendChild(dot);
+      }
+    }
+
+    function setChoiceButtonsEnabled(enabled) {
+      DOM.btnFloat.disabled = !enabled;
+      DOM.btnSink.disabled = !enabled;
+      DOM.btnGoggles.disabled = !enabled;
+    }
+
+    function renderCurrentRound() {
+      if (!appState.trial || !appState.mode) return;
+      const idx = Math.min(appState.currentRoundIndex, GAME_CONFIG.ROUNDS_PER_DAY - 1);
+      const round = appState.trial.rounds[idx];
+      const existing = appState.results[idx];
+
+      appState.currentRevealed = Boolean(existing);
+      DOM.tierHudPill.textContent = `R${idx + 1} · ${round.tier.label}`;
+
+      renderSubBar();
+      renderSpecimenCards(false);
+
+      DOM.alarmOverlay.classList.remove("active");
+      DOM.restockStamp.classList.remove("show");
+
+      if (existing) {
+        simulator.loadRound(round, existing.choice);
+        DOM.gogglesVisor.classList.toggle("active", existing.choice === "goggles" && round.isHazard);
+        if (existing.type === "false_alarm_goggles") {
+          DOM.restockStamp.classList.add("show");
+        }
+        showResultStrip(round, existing, false);
+      } else {
+        simulator.loadRound(round, null);
+        DOM.gogglesVisor.classList.remove("active");
+        DOM.stageStatusPill.textContent = "READY TO DROP";
+        DOM.choiceDock.classList.remove("hidden");
+        DOM.resultStrip.classList.add("hidden");
+        setChoiceButtonsEnabled(true);
+      }
+    }
+
+    function showPendingStrip(round, choice) {
+      DOM.choiceDock.classList.add("hidden");
+      DOM.resultStrip.classList.remove("hidden");
+      DOM.verdictRow.className = "verdict-row pending";
+      DOM.verdictTitle.textContent = choice === "goggles" ? "🥽 Visor Engaged — Running Remote Drop..." : "🧪 Dropping Specimen Into Beaker...";
+      DOM.verdictPts.textContent = "LIVE";
+      DOM.resSolidRho.textContent = `ρ_solid = ${round.effSolidDensity.toFixed(2)} g/cm³`;
+      DOM.resLiquidRho.textContent = `ρ_liquid = ${round.effLiquidDensity.toFixed(2)} g/mL`;
+      DOM.resSubStat.textContent = appState.mode === "chem_major" ? "🎓 Data Revealed!" : "Simulating...";
+      DOM.resChemNote.textContent = "Observing buoyancy equilibrium and chemical reactivity...";
+      DOM.btnNextTrial.disabled = true;
+      DOM.btnNextText.textContent = "Running Trial...";
+    }
+
+    function showResultStrip(round, res, animateStamp = false) {
+      DOM.choiceDock.classList.add("hidden");
+      DOM.resultStrip.classList.remove("hidden");
+
+      DOM.verdictRow.className = `verdict-row ${res.verdictClass}`;
+      DOM.verdictTitle.textContent = res.verdictTitle;
+      DOM.verdictPts.textContent = res.verdictPts;
+
+      DOM.resSolidRho.textContent = `ρ_solid ${round.effSolidDensity.toFixed(2)} g/cm³`;
+      DOM.resLiquidRho.textContent = `ρ_liquid ${round.effLiquidDensity.toFixed(2)} g/mL`;
+
+      if (round.isHazard) {
+        DOM.resSubStat.textContent = "☣️ Reactive";
+        DOM.stageStatusPill.textContent = "HAZARD REACTION";
+      } else if (round.willFloat) {
+        const subPct = Math.min(99, Math.max(1, Math.round((round.effSolidDensity / round.effLiquidDensity) * 100)));
+        DOM.resSubStat.textContent = `🌊 ${subPct}% submerged`;
+        DOM.stageStatusPill.textContent = "FLOATING";
+      } else {
+        DOM.resSubStat.textContent = "⚓ Sank";
+        DOM.stageStatusPill.textContent = "SUNK TO FLOOR";
+      }
+
+      if (res.type === "false_alarm_goggles" && animateStamp) {
+        DOM.gogglesVisor.classList.remove("active");
+        DOM.restockStamp.classList.add("show");
+      }
+
+      DOM.resChemNote.textContent = res.note;
+      DOM.btnNextTrial.disabled = false;
+
+      const isLast = round.roundIndex >= GAME_CONFIG.ROUNDS_PER_DAY - 1;
+      DOM.btnNextText.textContent = isLast ? "View Daily Report →" : "Next Round →";
+    }
+
+    function handleChoice(choice) {
+      if (appState.animating || appState.completed || !appState.mode) return;
+      const idx = appState.currentRoundIndex;
+      if (appState.results[idx]) return;
+
+      const round = appState.trial.rounds[idx];
+      appState.animating = true;
+      appState.currentRevealed = true;
+      DOM.dbPopover.classList.add("hidden");
+
+      // Immediately reveal exact mass, volume & density (with highlight glow in Chemistry Major mode)
+      renderSpecimenCards(appState.mode === "chem_major");
+
+      // Swap action buttons in-place immediately so vertical footprint stays zero-scroll
+      showPendingStrip(round, choice);
+
+      const res = evaluateChoice(round, choice);
+
+      const startDrop = () => {
+        DOM.stageStatusPill.textContent = choice === "goggles" ? "REMOTE DROP..." : "DROPPING...";
+        simulator.triggerDrop(choice, () => {
+          appState.animating = false;
+          appState.results[idx] = res;
+          appState.score += res.basePoints;
+          appState.safetyBonus += res.bonusPoints;
+          if (res.type === "false_alarm_goggles") appState.restockCount++;
+          if (idx >= GAME_CONFIG.ROUNDS_PER_DAY - 1) appState.completed = true;
+
+          if (res.type === "safe_correct" || res.type === "hazard_goggles_hit") {
+            audio.playCorrectChime();
+          } else if (res.type === "false_alarm_goggles") {
+            audio.playRestockAlarm();
+          } else if (res.type === "safe_wrong") {
+            audio.playWrongBuzz();
+          }
+
+          saveState();
+          renderSubBar();
+          showResultStrip(round, res, true);
+        });
+      };
+
+      if (choice === "goggles") {
+        audio.playVisorSnap();
+        DOM.gogglesVisor.classList.add("active");
+        DOM.stageStatusPill.textContent = "VISOR ENGAGED";
+        setTimeout(startDrop, 340);
+      } else {
+        startDrop();
+      }
+    }
+
+    function handleNextTrial() {
+      if (appState.animating) return;
+      audio.playClick();
+      if (appState.currentRoundIndex < GAME_CONFIG.ROUNDS_PER_DAY - 1) {
+        appState.currentRoundIndex++;
+        saveState();
+        renderCurrentRound();
+      } else {
+        openReportModal();
+      }
+    }
+
+    /* =========================================================================
+       10. DAILY SUMMARY REPORT, SPOILER-FREE SHAREABLE TEXT & COUNTDOWN
+       ========================================================================= */
+    function buildShareText() {
+      // STRICTLY SPOILER-FREE:
+      // No chemical names, no densities, no mass/volume numbers, and no round-specific
+      // hints about floating, sinking, or which round held a hazard or restock.
+      const modeLine = `Mode: ${getModeDisplayLabel(appState.mode)}`;
+      const bonusPart = appState.safetyBonus > 0 ? ` (+${appState.safetyBonus} Safety Bonus)` : "";
+
+      const outcomeEmojiRow = [];
+      for (let i = 0; i < GAME_CONFIG.ROUNDS_PER_DAY; i++) {
+        const res = appState.results[i];
+        outcomeEmojiRow.push(res && res.basePoints > 0 ? "✅" : "❌");
+      }
+
+      const lines = [
+        `🧪 Will It Float? — Density Lab`,
+        `Daily Trial • ${appState.dateKey}`,
+        modeLine,
+        `Score: ${appState.score}/${GAME_CONFIG.ROUNDS_PER_DAY}${bonusPart}`,
+        `Results: ${outcomeEmojiRow.join(" ")}`
+      ];
+
+      if (appState.restockCount > 0) {
+        lines.push(`Safety Gear Restocks: ${appState.restockCount}`);
+      }
+
+      return lines.join("\n");
+    }
+
+    function fallbackTextareaCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function copyShareResult() {
+      const text = buildShareText();
+      const onSuccess = () => {
+        DOM.shareBtnLabel.textContent = "✅ Copied! (Spoiler-Free)";
+        showToast("Spoiler-free result copied to clipboard!");
+        setTimeout(() => { DOM.shareBtnLabel.textContent = "📋 Copy Shareable Result"; }, 2200);
+      };
+
+      // Synchronous execCommand copy first for maximum compatibility in sandboxed iframes
+      if (fallbackTextareaCopy(text)) {
+        onSuccess();
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(onSuccess)
+          .catch(() => showToast("Copy blocked by browser — copy from the preview box above!"));
+      } else {
+        showToast("Copy blocked by browser — copy from the preview box above!");
+      }
+    }
+
+    function openReportModal() {
+      DOM.reportDateSub.textContent = `Daily Trial · ${appState.dateKey} · Seed #${appState.trial.seedHex}`;
+
+      DOM.reportModeBadge.textContent = `Mode: ${getModeDisplayLabel(appState.mode)}`;
+      DOM.reportModeBadge.classList.toggle("chem-mode", appState.mode === "chem_major");
+
+      DOM.reportScoreVal.textContent = String(appState.score);
+
+      if (appState.safetyBonus > 0) {
+        DOM.reportBonusPill.textContent = `+${appState.safetyBonus} 🥽 Safety Bonus`;
+        DOM.reportBonusPill.classList.remove("hidden");
+      } else {
+        DOM.reportBonusPill.classList.add("hidden");
+      }
+
+      if (appState.restockCount > 0) {
+        DOM.reportRestockBanner.textContent = `🥽 Safety Gear Restocks Needed: ${appState.restockCount}`;
+        DOM.reportRestockBanner.classList.remove("hidden");
+      } else {
+        DOM.reportRestockBanner.classList.add("hidden");
+      }
+
+      const isChem = appState.mode === "chem_major";
+      if (appState.score === 5 && isChem) {
+        DOM.reportRankMsg.textContent = "🏆 Nobel-Tier Chemist — Flawless 5/5 Without Any Numbers!";
+      } else if (appState.score === 5 && appState.safetyBonus > 0) {
+        DOM.reportRankMsg.textContent = "🏆 Archimedes Laureate — Perfect Density & Safety Mastery!";
+      } else if (appState.score === 5) {
+        DOM.reportRankMsg.textContent = "🌟 Perfect 5/5! Razor-sharp density intuition.";
+      } else if (appState.score + appState.safetyBonus >= 4) {
+        DOM.reportRankMsg.textContent = "🔬 Senior Lab Chemist — Strong instincts at the bench.";
+      } else if (appState.score >= 2) {
+        DOM.reportRankMsg.textContent = "🧪 Lab Analyst — Solid progress today.";
+      } else {
+        DOM.reportRankMsg.textContent = "📋 Keep calibrating! Remember: 1 mL = 1 cm³.";
+      }
+
+      // Render the exact spoiler-free text inside the Share Preview box
+      DOM.sharePreviewText.textContent = buildShareText();
+      DOM.shareBtnLabel.textContent = "📋 Copy Shareable Result";
+
+      // Personal in-app review list (shows full materials & densities for the player only)
+      DOM.reportBreakdown.innerHTML = "";
+      appState.trial.rounds.forEach((round, i) => {
+        const res = appState.results[i];
+        const row = document.createElement("div");
+        row.className = "breakdown-row";
+
+        const subText = round.isHazard
+          ? `☣️ Reactive Hazard · ${res && res.reviewNote ? res.reviewNote : ""}`
+          : `${round.effSolidDensity.toFixed(2)} g/cm³ vs ${round.effLiquidDensity.toFixed(2)} g/mL · ${round.willFloat ? "Floated" : "Sank"}`;
+        const ptsText = res ? (res.bonusPoints > 0 ? "+1/+1🥽" : (res.basePoints > 0 ? "+1" : "0")) : "-";
+        const ptsColor = res && res.basePoints > 0 ? "#34d399" : "#64748b";
+
+        row.innerHTML = `
+          <div class="breakdown-main">
+            <span style="font-size:15px;">${res ? res.icon : "•"}</span>
+            <div class="breakdown-text">
+              <div class="breakdown-pair">${i + 1}. ${round.solid.name} in ${round.liquid.name}</div>
+              <div class="breakdown-sub">${subText}</div>
+            </div>
+          </div>
+          <div class="breakdown-pts" style="color:${ptsColor};">${ptsText}</div>
+        `;
+        DOM.reportBreakdown.appendChild(row);
+      });
+
+      DOM.reportCopyFoot.textContent = GAME_CONFIG.COPYRIGHT_TEXT;
+      DOM.reportModal.classList.remove("hidden");
+      startNextDailyCountdown();
+    }
+
+    function startNextDailyCountdown() {
+      const tick = () => {
+        const now = new Date();
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+        const diff = Math.max(0, tomorrow - now);
+        const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        DOM.nextDailyTimer.textContent = `${h}:${m}:${s}`;
+      };
+      tick();
+      clearInterval(countdownTimerId);
+      countdownTimerId = setInterval(tick, 1000);
+    }
+
+    /* =========================================================================
+       11. ANIMATION LOOP & APP BOOTSTRAP
+       ========================================================================= */
+    function animate(ts) {
+      if (!lastFrameTime) lastFrameTime = ts;
+      const dt = (ts - lastFrameTime) / 1000;
+      lastFrameTime = ts;
+
+      if (simulator && appState.mode) {
+        simulator.step(dt);
+        simulator.render();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    async function initApp() {
+      DOM.footerCopyright.textContent = GAME_CONFIG.COPYRIGHT_TEXT;
+      DOM.dailyDateText.textContent = appState.dateKey;
+      appState.storageKey = `will_it_float_daily_${appState.dateKey}`;
+      updateSoundIcons();
+
+      simulator = new BeakerSimulator(document.getElementById("labCanvas"));
+      window.addEventListener("resize", () => simulator.resize());
+
+      // Unselected Startup Mode Gate Listeners
+      DOM.gateBtnStandard.addEventListener("click", () => selectStartupMode("standard"));
+      DOM.gateBtnChem.addEventListener("click", () => selectStartupMode("chem_major"));
+
+      // Locked Mode Pill Toast
+      DOM.lockedModePill.addEventListener("click", () => {
+        showToast("Mode is locked once today's trial begins.");
+      });
+
+      // Choice & Navigation Listeners
+      DOM.btnFloat.addEventListener("click", () => handleChoice("float"));
+      DOM.btnSink.addEventListener("click", () => handleChoice("sink"));
+      DOM.btnGoggles.addEventListener("click", () => handleChoice("goggles"));
+      DOM.btnNextTrial.addEventListener("click", handleNextTrial);
+
+      // Header Controls
+      DOM.soundToggleBtn.addEventListener("click", () => {
+        audio.toggleMute();
+        updateSoundIcons();
+        if (!audio.muted) audio.playClick();
+      });
+
+      DOM.dbStatusBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = DOM.dbPopover.classList.contains("hidden");
+        DOM.dbPopover.classList.toggle("hidden", !willOpen);
+        DOM.dbStatusBtn.setAttribute("aria-expanded", String(willOpen));
+      });
+      DOM.dbPopoverClose.addEventListener("click", () => {
+        DOM.dbPopover.classList.add("hidden");
+        DOM.dbStatusBtn.setAttribute("aria-expanded", "false");
+      });
+      document.addEventListener("click", (e) => {
+        if (!DOM.dbPopover.classList.contains("hidden") && !DOM.dbPopover.contains(e.target) && !DOM.dbStatusBtn.contains(e.target)) {
+          DOM.dbPopover.classList.add("hidden");
+          DOM.dbStatusBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // Modals
+      DOM.manualBtn.addEventListener("click", () => DOM.manualModal.classList.remove("hidden"));
+      DOM.closeManualBtn.addEventListener("click", () => DOM.manualModal.classList.add("hidden"));
+      DOM.manualCloseCta.addEventListener("click", () => DOM.manualModal.classList.add("hidden"));
+      DOM.manualModal.addEventListener("click", (e) => { if (e.target === DOM.manualModal) DOM.manualModal.classList.add("hidden"); });
+
+      DOM.footerReportBtn.addEventListener("click", openReportModal);
+      DOM.closeReportBtn.addEventListener("click", () => DOM.reportModal.classList.add("hidden"));
+      DOM.reportModal.addEventListener("click", (e) => { if (e.target === DOM.reportModal) DOM.reportModal.classList.add("hidden"); });
+      DOM.shareResultBtn.addEventListener("click", copyShareResult);
+
+      // Check localStorage for an already-started or completed trial for today
+      const saved = loadSavedState(appState.dateKey);
+      if (saved) {
+        appState.mode = saved.mode;
+        appState.modeLocked = true;
+        appState.trial = saved.trial;
+        appState.currentRoundIndex = saved.currentRoundIndex || 0;
+        appState.results = saved.results || [];
+        appState.score = saved.score || 0;
+        appState.safetyBonus = saved.safetyBonus || 0;
+        appState.restockCount = saved.restockCount || 0;
+        appState.completed = Boolean(saved.completed);
+
+        updateDbStatusUI(saved.trial.usedLiveWikidata ? "live" : "local", saved.trial.liveVerifiedCount || 0);
+        DOM.footerSeed.textContent = `Seed #${appState.trial.seedHex}`;
+
+        DOM.modeGate.classList.add("hidden");
+        DOM.activeArena.classList.remove("hidden");
+        simulator.resize();
+        renderCurrentRound();
+        requestAnimationFrame(() => simulator.resize());
+
+        if (appState.completed) {
+          openReportModal();
+        }
+      } else {
+        // Fresh Daily Trial: show Unselected Mode Gate immediately with ZERO preview of Round 1
+        appState.mode = null;
+        appState.modeLocked = false;
+        showModeGate();
+        updateDbStatusUI("connecting");
+
+        // Prepare today's deterministic trial silently in the background (without rendering any chemicals)
+        trialReadyPromise = (async () => {
+          const wdResult = await fetchLiveWikidataBatch(appState.dateKey);
+          appState.trial = generateDailyTrial(appState.dateKey, wdResult);
+          updateDbStatusUI(appState.trial.usedLiveWikidata ? "live" : "local", appState.trial.liveVerifiedCount || 0);
+          DOM.footerSeed.textContent = `Seed #${appState.trial.seedHex}`;
+          return appState.trial;
+        })();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      initApp();
+    };
+  </script>
+</body>
+</html>
