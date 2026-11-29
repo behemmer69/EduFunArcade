@@ -985,6 +985,44 @@
     .mode-card-title { font-weight: 800; font-size: 11.5px; color: #ffffff; }
     .mode-card-desc { font-size: 10px; color: #94a3b8; margin-top: 2px; line-height: 1.25; }
 
+    .traffic-section-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: -4px;
+    }
+
+    .traffic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .traffic-card {
+      padding: 7px 7px;
+      border-radius: 10px;
+      background: #0c1424;
+      border: 2px solid #2b3b55;
+      color: #e2e8f0;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .traffic-card.selected[data-traffic="NORMAL"] {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .traffic-card.selected[data-traffic="ADVANCED"] {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .traffic-card.selected[data-traffic="INTENSE"] {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.16);
+    }
+
     .cta-row {
       display: flex;
       gap: 8px;
@@ -1237,6 +1275,22 @@
           </button>
         </div>
 
+        <div class="traffic-section-label mono">TRAFFIC MODE</div>
+        <div class="traffic-grid" role="group" aria-label="Traffic Mode">
+          <button id="trafficNormalBtn" class="traffic-card selected" data-traffic="NORMAL" type="button">
+            <div class="mode-card-title">🛣️ NORMAL</div>
+            <div class="mode-card-desc">No other cars on the road.</div>
+          </button>
+          <button id="trafficAdvancedBtn" class="traffic-card" data-traffic="ADVANCED" type="button">
+            <div class="mode-card-title">🚗 ADVANCED</div>
+            <div class="mode-card-desc">Adds other cars on the road.</div>
+          </button>
+          <button id="trafficIntenseBtn" class="traffic-card" data-traffic="INTENSE" type="button">
+            <div class="mode-card-title">🚛 INTENSE</div>
+            <div class="mode-card-desc">Adds both cars &amp; trucks.</div>
+          </button>
+        </div>
+
         <div class="cta-row">
           <button id="btnStart" class="btn-primary" type="button">START ENGINE &amp; RUN</button>
           <button id="btnStartGuide" class="btn-ghost" type="button">📖 GUIDE</button>
@@ -1352,7 +1406,8 @@
 
         <div class="cta-row">
           <button id="btnPlayAgain" class="btn-primary" type="button">PLAY AGAIN</button>
-          <button id="btnPlayEndless" class="btn-ghost" type="button">ENDLESS STORM</button>
+          <button id="btnPlayEndless" class="btn-ghost" type="button">ENDLESS</button>
+          <button id="btnEndTitle" class="btn-ghost" type="button">MODES</button>
         </div>
       </div>
     </div>
@@ -2294,6 +2349,7 @@
 
           this.state = 'START'; // 'START' | 'PLAYING' | 'PAUSED' | 'END'
           this.mode = 'SHELTER'; // 'SHELTER' | 'ENDLESS'
+          this.trafficMode = 'NORMAL'; // 'NORMAL' | 'ADVANCED' | 'INTENSE'
 
           // Keyboard & Independent Multi-Touch Pointer Slots
           this.keys = { left: false, right: false, up: false, down: false };
@@ -2428,10 +2484,19 @@
             x: Math.random(), y: Math.random(), r: 1.8 + Math.random() * 2.4, vx: (Math.random() - 0.5) * 0.9, vy: -(0.3 + Math.random() * 0.6)
           }));
 
-          this.setRadio('NOAA ROUTE 9 · STANDBY', 'Supercell tracking behind you. Hold speed and listen for weather alerts.', 'normal');
+          this.updateStandbyRadio();
           this.updateSwitchUI();
           this.updateSteeringGaugeUI();
           this.updateHUD();
+        }
+
+        updateStandbyRadio() {
+          const modeInfo = this.trafficMode === 'NORMAL'
+            ? { label: 'NORMAL (OPEN ROAD)', msg: 'Open highway ahead — supercell tracking behind you. Outrun the storm!' }
+            : this.trafficMode === 'ADVANCED'
+              ? { label: 'ADVANCED (CARS)', msg: 'Other cars on the highway — hold speed and listen for weather alerts!' }
+              : { label: 'INTENSE (CARS & TRUCKS)', msg: 'Heavy cars & semis ahead — watch for swaying trucks and weather alerts!' };
+          this.setRadio(`NOAA ROUTE 9 · ${modeInfo.label}`, modeInfo.msg, 'normal');
         }
 
         /* -------------------------------------------------------------------
@@ -2684,6 +2749,9 @@
 
           wireClick('modeShelterBtn', () => this.selectMode('SHELTER'));
           wireClick('modeEndlessBtn', () => this.selectMode('ENDLESS'));
+          wireClick('trafficNormalBtn', () => this.selectTrafficMode('NORMAL'));
+          wireClick('trafficAdvancedBtn', () => this.selectTrafficMode('ADVANCED'));
+          wireClick('trafficIntenseBtn', () => this.selectTrafficMode('INTENSE'));
 
           // Start Run button also triggers iOS 13+ sensor permission directly inside user gesture!
           document.getElementById('btnStart').addEventListener('click', (e) => {
@@ -2697,6 +2765,12 @@
 
           wireClick('btnPlayAgain', () => this.startGame(this.mode));
           wireClick('btnPlayEndless', () => this.startGame('ENDLESS'));
+          wireClick('btnEndTitle', () => {
+            this.state = 'START';
+            this.resetRunState();
+            document.getElementById('endModal').classList.add('hidden');
+            document.getElementById('startModal').classList.remove('hidden');
+          });
         }
 
         async handleTiltButtonPress() {
@@ -2794,6 +2868,15 @@
           document.getElementById('modeShelterBtn').classList.toggle('selected', mode === 'SHELTER');
           document.getElementById('modeEndlessBtn').classList.toggle('selected', mode === 'ENDLESS');
           this.sound.playClick(540);
+        }
+
+        selectTrafficMode(trafficMode) {
+          this.trafficMode = trafficMode;
+          document.getElementById('trafficNormalBtn').classList.toggle('selected', trafficMode === 'NORMAL');
+          document.getElementById('trafficAdvancedBtn').classList.toggle('selected', trafficMode === 'ADVANCED');
+          document.getElementById('trafficIntenseBtn').classList.toggle('selected', trafficMode === 'INTENSE');
+          this.sound.playClick(trafficMode === 'INTENSE' ? 680 : trafficMode === 'ADVANCED' ? 600 : 520);
+          if (this.state === 'START') this.updateStandbyRadio();
         }
 
         startGame(mode) {
@@ -3331,7 +3414,7 @@
               }
             }
 
-            if (w.currentId === 'WHITEOUT' && !this.rearCarSpawned && w.timer < w.durationTotal - 2.6) {
+            if (this.trafficMode !== 'NORMAL' && w.currentId === 'WHITEOUT' && !this.rearCarSpawned && w.timer < w.durationTotal - 2.6) {
               this.rearCarSpawned = true;
               this.spawnRearWhiteoutCar();
             }
@@ -3411,16 +3494,27 @@
            TRAFFIC, PUDDLES, DEBRIS & ATMOSPHERIC EFFECTS
            ------------------------------------------------------------------- */
         updateTraffic(dt) {
+          if (this.trafficMode === 'NORMAL') {
+            this.traffic = [];
+            return;
+          }
+
           const phaseCfg = PHASES[Math.min(this.phase - 1, 3)];
+          const isIntense = this.trafficMode === 'INTENSE';
+          const maxVehicles = isIntense ? 7 : 6;
           this.trafficTimer -= dt;
 
-          if (this.trafficTimer <= 0 && this.traffic.length < 6) {
-            this.trafficTimer = phaseCfg.trafficGap * (0.75 + Math.random() * 0.5);
+          if (this.trafficTimer <= 0 && this.traffic.length < maxVehicles) {
+            const gapScale = isIntense ? 0.85 : 1.0;
+            this.trafficTimer = phaseCfg.trafficGap * gapScale * (0.75 + Math.random() * 0.5);
             const spawnY = this.player.worldY + this.height * 1.15;
             const lane = Math.floor(Math.random() * 3) - 1;
-            const isSemi = this.phase >= 2 && Math.random() < 0.30;
+            const isSemi = isIntense && Math.random() < (this.phase >= 2 ? 0.34 : 0.24);
 
-            if (!this.traffic.some((c) => Math.abs(c.worldY - spawnY) < 175 && c.lane === lane)) {
+            const sameLaneBlocked = this.traffic.some((c) => Math.abs(c.worldY - spawnY) < 175 && c.lane === lane);
+            const otherLanesBusy = this.traffic.filter((c) => Math.abs(c.worldY - spawnY) < 165 && c.lane !== lane).length >= 2;
+
+            if (!sameLaneBlocked && !otherLanesBusy) {
               const palette = ['#cbd5e1', '#64748b', '#3b82f6', '#dc2626', '#10b981', '#eab308'];
               this.traffic.push({
                 worldY: spawnY,
@@ -3460,6 +3554,15 @@
                 if (distBehind < 180 && distBehind > 140 && !c.honked) {
                   c.honked = true;
                   this.sound.playHorn();
+                }
+              }
+            } else {
+              for (const other of this.traffic) {
+                if (other === c || other.isRear || other.lane !== c.lane) continue;
+                const ahead = other.worldY - c.worldY;
+                const minSep = (c.length + other.length) * 0.5 + 26;
+                if (ahead > 0 && ahead < minSep && c.speedMph > other.speedMph) {
+                  c.speedMph = other.speedMph;
                 }
               }
             }
@@ -3798,7 +3901,7 @@
           const sub = document.getElementById('endSubtitle');
 
           if (reason === 'VICTORY') {
-            badge.textContent = 'EVACUATION COMPLETE';
+            badge.textContent = `EVACUATION COMPLETE · ${this.trafficMode}`;
             badge.style.background = 'rgba(16, 185, 129, 0.22)';
             badge.style.borderColor = '#10b981';
             badge.style.color = '#a7f3d0';
@@ -3807,7 +3910,7 @@
             this.score += Math.round(1000 + this.player.hull * 10);
             this.sound.playCleanRead();
           } else if (reason === 'STORM') {
-            badge.textContent = 'SUPERCELL IMPACT';
+            badge.textContent = `SUPERCELL IMPACT · ${this.trafficMode}`;
             badge.style.background = 'rgba(239, 68, 68, 0.25)';
             badge.style.borderColor = '#ef4444';
             badge.style.color = '#fecaca';
@@ -3815,7 +3918,7 @@
             sub.textContent = 'The chasing storm wall swallowed your rear bumper. Hold speed on straightaways and Virga fake-outs!';
             this.sound.playThunder(1.0);
           } else {
-            badge.textContent = 'CHASSIS FAILURE';
+            badge.textContent = `CHASSIS FAILURE · ${this.trafficMode}`;
             badge.style.background = 'rgba(245, 158, 11, 0.24)';
             badge.style.borderColor = '#f59e0b';
             badge.style.color = '#fde68a';
@@ -4648,5 +4751,19 @@
       };
     })();
   </script>
+  <!-- ================= FORMAL COPYRIGHT FOOTER ================= -->
+  <footer class="w-full mt-3 bg-[#080d1a] border-t border-[#263859] py-2 px-4 sm:px-6 lg:px-8 shrink-0">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4 font-mono text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+        <span class="text-slate-200 font-bold">Squall Line - Meteorological Arcade Survival</span>
+        <span>•</span>
+        <span>STEM Educational Simulation</span>
+      </div>
+      <div class="text-center sm:text-right">
+        Copyright &copy; 2026 <strong class="text-white">Barry Hemmerdinger</strong>. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
