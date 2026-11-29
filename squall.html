@@ -1,0 +1,4652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SQUALL LINE — Meteorological Arcade Driving Survival</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & FULL-VIEWPORT MOBILE-FIRST RESET (ZERO EXTERNAL ASSETS)
+       ========================================================================= */
+    :root {
+      --bg-void: #050810;
+      --panel-dark: #0c1220;
+      --panel-mid: #141e32;
+      --border-dim: #24334b;
+      --border-hi: #3b5072;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.35);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.38);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.44);
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.36);
+      --purple: #a855f7;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       TOP TELEMETRY & STORM CHASE PROGRESS HEADER
+       ========================================================================= */
+    .top-bar {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #0e1729 0%, #080d18 100%);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 5px 7px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Unmistakable Horizontal Chase Track: Supercell -> You -> Shelter */
+    .chase-track-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: #060a13;
+      border: 1px solid #24334b;
+      border-radius: 10px;
+      padding: 3px 7px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .chase-track-wrap.warn-amber {
+      border-color: var(--amber);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+    }
+
+    .chase-track-wrap.warn-red {
+      border-color: var(--red);
+      animation: borderFlashRed 0.55s infinite alternate;
+    }
+
+    @keyframes borderFlashRed {
+      from { box-shadow: 0 0 6px rgba(239, 68, 68, 0.35); }
+      to { box-shadow: 0 0 16px rgba(239, 68, 68, 0.85); }
+    }
+
+    .chase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+
+    .chase-gap-label {
+      color: #c084fc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chase-gap-label.amber { color: #fbbf24; }
+    .chase-gap-label.red { color: #f87171; animation: textBlink 0.55s infinite; }
+
+    @keyframes textBlink {
+      0%, 55% { opacity: 1; }
+      60%, 100% { opacity: 0.35; }
+    }
+
+    .chase-dist-label {
+      color: var(--cyan);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chase-rail {
+      position: relative;
+      height: 13px;
+      background: #10192b;
+      border-radius: 999px;
+      border: 1px solid #1e2e47;
+      overflow: hidden;
+    }
+
+    .chase-storm-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #4c1d95 0%, #9333ea 65%, #ef4444 100%);
+      border-radius: 999px 0 0 999px;
+      transition: width 0.08s linear;
+    }
+
+    .chase-icon {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 10.5px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+      pointer-events: none;
+    }
+
+    .chase-icon-storm {
+      z-index: 3;
+      animation: stormPulse 0.8s infinite alternate;
+    }
+    @keyframes stormPulse {
+      from { transform: translate(-50%, -50%) scale(0.95); }
+      to { transform: translate(-50%, -50%) scale(1.15); }
+    }
+
+    .chase-icon-car {
+      z-index: 4;
+      transition: left 0.08s linear;
+    }
+
+    .chase-icon-goal {
+      right: 3px;
+      left: auto;
+      transform: translate(0, -50%);
+      z-index: 2;
+    }
+
+    /* Compact Utility Buttons in Top Bar (TILT, GUIDE, MUTE) */
+    .icon-btn {
+      flex: 0 0 auto;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 7px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #1d2b42 0%, #101827 100%);
+      border: 1px solid var(--border-hi);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:active { transform: translateY(1px); }
+
+    /* Dedicated Tilt Sensor Pill States */
+    .tilt-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.03em;
+      padding: 0 7px;
+    }
+    .tilt-pill.tilt-on {
+      border-color: var(--cyan);
+      background: linear-gradient(180deg, #0e3a59 0%, #082338 100%);
+      color: #7dd3fc;
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .tilt-pill.tilt-prompt {
+      border-color: var(--amber);
+      background: linear-gradient(180deg, #452809 0%, #261605 100%);
+      color: #fcd34d;
+    }
+    .tilt-pill.tilt-off {
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+    .tilt-pill.tilt-na {
+      border-color: #263348;
+      color: #64748b;
+      opacity: 0.8;
+    }
+
+    /* Second Row of Top Bar: Speed Comparison, Hull & Score */
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      font-size: 10.5px;
+    }
+
+    .speed-compare {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #070c16;
+      border: 1px solid #223047;
+      border-radius: 8px;
+      padding: 2px 6px;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .spd-you {
+      font-weight: 800;
+      color: #ffffff;
+      font-size: 11px;
+    }
+
+    .spd-storm {
+      color: #c084fc;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+
+    .spd-delta {
+      font-weight: 800;
+      font-size: 9.5px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+    .spd-delta.gain { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .spd-delta.lose { background: rgba(239, 68, 68, 0.24); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.52); }
+    .spd-delta.even { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+
+    .mini-stats {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .stat-pill {
+      background: #070c16;
+      border: 1px solid #223047;
+      border-radius: 8px;
+      padding: 2px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .hull-bar-bg {
+      width: 28px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .hull-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transition: width 0.15s ease;
+    }
+
+    .score-val { color: #fbbf24; font-weight: 800; font-size: 10.5px; }
+    .mult-tag { color: var(--cyan); font-size: 9.5px; }
+
+    /* =========================================================================
+       CENTRAL ROAD CANVAS VIEWPORT & COMPACT OVERLAYS
+       ========================================================================= */
+    .viewport {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: #05080f;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Compact Semi-Transparent Weather Radio Ticker */
+    .radio-banner {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 14px);
+      max-width: 680px;
+      background: rgba(7, 13, 24, 0.84);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(56, 189, 248, 0.44);
+      border-radius: 10px;
+      padding: 5px 9px 4px;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .radio-banner.warning {
+      border-color: rgba(245, 158, 11, 0.88);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .radio-banner.severe {
+      border-color: rgba(239, 68, 68, 0.92);
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.36);
+    }
+
+    .radio-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .radio-station {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--cyan);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .radio-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .radio-led.amber { background: var(--amber); animation: textBlink 0.6s infinite; }
+    .radio-led.red { background: var(--red); animation: textBlink 0.4s infinite; }
+
+    .radio-timer-pill {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      color: #fcd34d;
+      white-space: nowrap;
+    }
+
+    .radio-timer-pill.active-zone {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.72);
+      color: #fca5a5;
+    }
+
+    .radio-msg {
+      margin-top: 2px;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .radio-bar-track {
+      margin-top: 4px;
+      height: 3px;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.85);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .radio-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber);
+      transition: width 0.08s linear;
+    }
+
+    /* Dynamic Environmental Status Badges */
+    .hazard-badges {
+      position: absolute;
+      top: 64px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    .env-badge {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(4px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .env-badge.wind {
+      background: rgba(14, 116, 144, 0.84);
+      border: 1px solid #67e8f9;
+      color: #ecfeff;
+    }
+    .env-badge.ice {
+      background: rgba(30, 58, 138, 0.86);
+      border: 1px solid #93c5fd;
+      color: #dbeafe;
+      animation: textBlink 0.5s infinite;
+    }
+    .env-badge.hydro {
+      background: rgba(3, 105, 161, 0.88);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      animation: textBlink 0.45s infinite;
+    }
+    .env-badge.dmg {
+      background: rgba(127, 29, 29, 0.86);
+      border: 1px solid #f87171;
+      color: #fee2e2;
+    }
+
+    /* =========================================================================
+       DEDICATED BOTTOM CONTROL DECK (100% BELOW ROAD CANVAS, MULTI-TOUCH)
+       ========================================================================= */
+    .control-deck {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #111b2e 0%, #090e19 100%);
+      border-top: 2px solid #263650;
+      padding: 6px 8px 7px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .deck-inner {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Row 1: 4 Large Tactile Dashboard Switches */
+    .switch-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .dash-btn {
+      position: relative;
+      min-height: 44px;
+      padding: 4px 3px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #1d2a42 0%, #101726 100%);
+      border: 1.5px solid #334666;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.45);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .dash-btn:active { transform: translateY(1px); }
+
+    .dash-btn-top {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+
+    .dash-btn-val {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .sw-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .dash-btn.state-white { border-color: #e2e8f0; box-shadow: 0 0 10px rgba(226, 232, 240, 0.25); }
+    .dash-btn.state-white .sw-led { background: #ffffff; box-shadow: 0 0 7px #ffffff; }
+    .dash-btn.state-white .dash-btn-val { color: #ffffff; }
+
+    .dash-btn.state-blue { border-color: #38bdf8; box-shadow: 0 0 12px var(--cyan-glow); }
+    .dash-btn.state-blue .sw-led { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .dash-btn.state-blue .dash-btn-val { color: #7dd3fc; }
+
+    .dash-btn.state-amber { border-color: #f59e0b; box-shadow: 0 0 12px var(--amber-glow); }
+    .dash-btn.state-amber .sw-led { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    .dash-btn.state-amber .dash-btn-val { color: #fcd34d; }
+
+    .dash-btn.state-orange { border-color: #f97316; box-shadow: 0 0 12px rgba(249, 115, 22, 0.36); }
+    .dash-btn.state-orange .sw-led { background: #fb923c; box-shadow: 0 0 8px #fb923c; }
+    .dash-btn.state-orange .dash-btn-val { color: #fdba74; }
+
+    .dash-btn.state-red { border-color: #ef4444; box-shadow: 0 0 14px var(--red-glow); }
+    .dash-btn.state-red .sw-led { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: textBlink 0.6s infinite; }
+    .dash-btn.state-red .dash-btn-val { color: #fca5a5; }
+
+    .dash-btn.state-frozen { border-color: #67e8f9; animation: borderFlashIce 0.6s infinite alternate; }
+    .dash-btn.state-frozen .sw-led { background: #a5f3fc; box-shadow: 0 0 8px #67e8f9; }
+    .dash-btn.state-frozen .dash-btn-val { color: #a5f3fc; }
+    @keyframes borderFlashIce {
+      from { box-shadow: 0 0 5px rgba(103, 232, 249, 0.35); }
+      to { box-shadow: 0 0 15px rgba(103, 232, 249, 0.9); }
+    }
+
+    /* Key hints ONLY visible on desktop/fine-pointer devices */
+    .key-hint { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      .key-hint {
+        display: inline;
+        color: #64748b;
+        font-family: var(--font-mono);
+        font-size: 9px;
+      }
+    }
+
+    /* Row 2: Two-Thumb Ergonomic Drive Controls */
+    .drive-strip {
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+      min-height: 64px;
+    }
+
+    /* LEFT SIDE (~58%): Steering Zone with Live Heading + Tilt Gauge & ◀ / Pad / ▶ */
+    .steer-zone {
+      flex: 0 0 58%;
+      background: #080d18;
+      border: 1.5px solid #263650;
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .angle-gauge-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 4px;
+      height: 15px;
+    }
+
+    .angle-track {
+      position: relative;
+      flex: 1 1 auto;
+      height: 8px;
+      background: #131e33;
+      border-radius: 99px;
+      border: 1px solid #2a3d5a;
+    }
+
+    .angle-zero-tick {
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      transform: translateX(-50%);
+      background: rgba(248, 250, 252, 0.5);
+      border-radius: 2px;
+    }
+
+    /* Live Cyan Tilt Sensor Marker (visible when Tilt is active) */
+    .tilt-needle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: rgba(56, 189, 248, 0.35);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Main Heading Needle */
+    .angle-needle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px var(--amber-glow);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .angle-readout {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fde68a;
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .steer-buttons-row {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.18fr 1fr;
+      gap: 4px;
+      min-height: 44px;
+    }
+
+    .steer-btn {
+      border-radius: 9px;
+      background: linear-gradient(180deg, #1d2b44 0%, #11192a 100%);
+      border: 1.5px solid #35496b;
+      color: #f8fafc;
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .steer-btn.pressed {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    /* Central Interactive Slide-to-Aim + Tap 0° / Calibrate Pad */
+    .steer-pad {
+      position: relative;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #152238 0%, #0d1524 100%);
+      border: 1.5px solid #33496b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .steer-pad.dragging {
+      border-color: var(--cyan);
+      background: linear-gradient(180deg, #17304d 0%, #0c1b2e 100%);
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .steer-pad-center-badge {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #f1f5f9;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+    }
+
+    .steer-pad-sub {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    /* RIGHT SIDE (~42%): Generous BRAKE & GAS Touch Pedals */
+    .pedal-zone {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 6px;
+    }
+
+    .pedal-btn {
+      min-height: 56px;
+      border-radius: 12px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: none;
+      letter-spacing: 0.05em;
+    }
+
+    .pedal-brake {
+      background: linear-gradient(180deg, #4c141c 0%, #2a0b10 100%);
+      border: 2px solid #b91c1c;
+      color: #fecaca;
+      box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.2);
+    }
+    .pedal-brake.pressed {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--red-glow);
+    }
+
+    .pedal-gas {
+      background: linear-gradient(180deg, #0d4534 0%, #07261d 100%);
+      border: 2px solid #059669;
+      color: #a7f3d0;
+      box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.2);
+    }
+    .pedal-gas.pressed {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border-color: #6ee7b7;
+      color: #ffffff;
+      box-shadow: 0 0 16px var(--green-glow);
+    }
+
+    .pedal-label { font-size: 13.5px; line-height: 1; }
+    .pedal-sub { font-size: 8.5px; opacity: 0.78; font-weight: 700; }
+
+    /* Compact Landscape Phone Adaptation */
+    @media (max-height: 500px) {
+      .top-bar { padding: 3px 6px; gap: 2px; }
+      .control-deck { padding: 4px 6px; gap: 4px; }
+      .dash-btn { min-height: 35px; padding: 2px; }
+      .drive-strip { min-height: 48px; }
+      .pedal-btn { min-height: 44px; }
+      .steer-buttons-row { min-height: 32px; }
+    }
+
+    /* =========================================================================
+       MODAL OVERLAYS (START SCREEN, FIELD GUIDE, END SCREEN)
+       ========================================================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 8, 16, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #101a2e 0%, #080e1a 100%);
+      border: 1.5px solid #334663;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      touch-action: pan-y;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      align-self: center;
+    }
+
+    .game-title {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(26px, 7vw, 42px);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 2px 18px rgba(56, 189, 248, 0.45);
+    }
+    .game-title span { color: var(--amber); }
+
+    /* Visual Mission Diagram on Title Screen */
+    .mission-diagram {
+      background: #060b14;
+      border: 1px solid #30425f;
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .mission-node {
+      padding: 4px 7px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .mission-node.storm { background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #e9d5ff; }
+    .mission-node.you { background: rgba(56, 189, 248, 0.22); border: 1px solid #38bdf8; color: #e0f2fe; }
+    .mission-node.goal { background: rgba(16, 185, 129, 0.22); border: 1px solid #10b981; color: #d1fae5; }
+    .mission-arrow { color: #fbbf24; font-weight: 900; }
+
+    /* Quick Control Feature Badges */
+    .control-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ctrl-chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #2b3e5c;
+      font-size: 10px;
+      font-weight: 800;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ctrl-chip-btn {
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ctrl-chip-btn.tilt-on {
+      border-color: var(--cyan);
+      background: rgba(14, 58, 89, 0.85);
+      color: #7dd3fc;
+    }
+    .ctrl-chip-btn.tilt-prompt {
+      border-color: var(--amber);
+      background: rgba(69, 40, 9, 0.85);
+      color: #fcd34d;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .rules-list li {
+      background: rgba(15, 23, 42, 0.65);
+      border-left: 3px solid var(--amber);
+      padding: 5px 8px;
+      border-radius: 0 7px 7px 0;
+      line-height: 1.3;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-card {
+      padding: 8px 9px;
+      border-radius: 11px;
+      background: #0c1424;
+      border: 2px solid #2b3b55;
+      color: #e2e8f0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .mode-card.selected {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .mode-card-title { font-weight: 800; font-size: 11.5px; color: #ffffff; }
+    .mode-card-desc { font-size: 10px; color: #94a3b8; margin-top: 2px; line-height: 1.25; }
+
+    .cta-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1 1 auto;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 1.5px solid #fde68a;
+      color: #090d16;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.38);
+    }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-ghost {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1e2b42 0%, #111827 100%);
+      border: 1.5px solid #475b7c;
+      color: #f1f5f9;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-ghost:active { transform: translateY(1px); }
+
+    /* Field Guide & Tilt Sensor Diagnostics Panel */
+    .sensor-panel {
+      background: #070d19;
+      border: 1px solid #2b405f;
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .sensor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .sensor-readout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      flex-wrap: wrap;
+    }
+
+    .sensor-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sensor-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #1b2c46 0%, #0f192b 100%);
+      border: 1px solid #3c5478;
+      color: #f1f5f9;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+    }
+    .sensor-btn.active {
+      border-color: var(--cyan);
+      color: #7dd3fc;
+      background: linear-gradient(180deg, #0d3a59 0%, #082438 100%);
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .guide-item {
+      background: #080e1a;
+      border: 1px solid #24344d;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .guide-term {
+      font-weight: 900;
+      font-size: 11.5px;
+      color: var(--cyan);
+      margin-bottom: 2px;
+    }
+    .guide-action {
+      color: #fcd34d;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* End Screen Stat Grid */
+    .end-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #060b14;
+      border: 1px solid #25344c;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .end-stat-label { font-size: 9px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+    .end-stat-val { font-size: 17px; font-weight: 900; color: #ffffff; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP BAR: STORM CHASE PROGRESS TRACK + TILT PILL + SPEED DELTA + GUIDE
+       ======================================================================= -->
+  <header class="top-bar">
+    <div class="top-row">
+      <!-- Unmistakable Horizontal Chase Track: Storm Front -> You -> Shelter -->
+      <div id="chaseTrackWrap" class="chase-track-wrap">
+        <div class="chase-header mono">
+          <span id="hudStormGap" class="chase-gap-label">⛈️ STORM: 0.38 mi BACK</span>
+          <span id="hudDistLabel" class="chase-dist-label">🏠 0.00 / 4.00 mi</span>
+        </div>
+        <div class="chase-rail">
+          <div id="chaseStormFill" class="chase-storm-fill" style="width: 14%;"></div>
+          <span id="chaseStormIcon" class="chase-icon chase-icon-storm" style="left: 14%;">⛈️</span>
+          <span id="chaseCarIcon" class="chase-icon chase-icon-car" style="left: 26%;">🚗</span>
+          <span id="chaseGoalIcon" class="chase-icon chase-icon-goal">🏠</span>
+        </div>
+      </div>
+
+      <!-- Dedicated Tilt Sensor Pill, Field Guide (?) & Sound Mute -->
+      <button id="btnTiltHud" class="icon-btn tilt-pill tilt-na" type="button" title="Toggle Tilt / Accelerometer Steering (T)" aria-label="Toggle Tilt Steering">TILT: N/A</button>
+      <button id="btnGuide" class="icon-btn" type="button" title="Glovebox Field Guide & Pause (P / Esc)" aria-label="Field Guide">?</button>
+      <button id="btnMute" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+    </div>
+
+    <!-- Speed Comparison (You MPH vs Storm MPH + Delta), Hull & Score -->
+    <div class="telemetry-strip mono">
+      <div class="speed-compare">
+        <span id="hudYouMph" class="spd-you">66 MPH</span>
+        <span style="color:#475569;">vs</span>
+        <span id="hudStormMph" class="spd-storm">⛈️48</span>
+        <span id="hudSpeedDelta" class="spd-delta gain">+18 GAINING</span>
+      </div>
+
+      <div class="mini-stats">
+        <div class="stat-pill" title="Vehicle Hull Integrity">
+          <span style="color:#94a3b8;">HULL</span>
+          <div class="hull-bar-bg"><div id="hudHullBar" class="hull-bar-fill"></div></div>
+          <span id="hudHullPct" style="color:#34d399;">100%</span>
+        </div>
+        <div class="stat-pill">
+          <span id="hudScore" class="score-val">00000</span>
+          <span id="hudMult" class="mult-tag">x1.0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       CENTRAL ROAD VIEWPORT (TAP/HOLD-TO-STEER CANVAS + RADIO + MODALS)
+       ======================================================================= -->
+  <main class="viewport" id="viewport">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Compact Semi-Transparent Meteorological Radio Ticker -->
+    <div id="radioBanner" class="radio-banner">
+      <div class="radio-meta mono">
+        <div class="radio-station">
+          <span id="radioLed" class="radio-led"></span>
+          <span id="radioStation">NOAA ROUTE 9 · STANDBY</span>
+        </div>
+        <span id="radioTimerPill" class="radio-timer-pill hidden">INCOMING 6.0s</span>
+      </div>
+      <div id="radioMsg" class="radio-msg">Supercell forming behind you. Hold speed and watch the weather radio.</div>
+      <div class="radio-bar-track"><div id="radioBarFill" class="radio-bar-fill"></div></div>
+    </div>
+
+    <!-- Contextual Live Hazard Badges -->
+    <div class="hazard-badges mono">
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <div id="badgeWind" class="env-badge wind hidden">WIND 45 MPH →</div>
+        <div id="badgeIce" class="env-badge ice hidden">❄ ICE SLIP</div>
+        <div id="badgeHydro" class="env-badge hydro hidden">〰 HYDROPLANE</div>
+      </div>
+      <div id="badgeDamage" class="env-badge dmg hidden">LAMP CRACKED</div>
+    </div>
+
+    <!-- =====================================================================
+         TITLE / START SCREEN MODAL
+         ===================================================================== -->
+    <div id="startModal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="badge-pill mono">⛈️ METEOROLOGICAL ARCADE SURVIVAL</div>
+        <h1 class="game-title">SQUALL <span>LINE</span></h1>
+
+        <!-- Unmistakable Visual Chase Mission Diagram -->
+        <div class="mission-diagram mono">
+          <span class="mission-node storm">⛈️ SUPERCELL</span>
+          <span class="mission-arrow">──▶</span>
+          <span class="mission-node you">🚗 YOU</span>
+          <span class="mission-arrow">──▶</span>
+          <span class="mission-node goal">🏠 SHELTER 4.0 MI</span>
+        </div>
+
+        <!-- Quick Control Badges (including Interactive Tilt Toggle) -->
+        <div class="control-badges mono">
+          <span class="ctrl-chip">👆 Tap Either Side of Car</span>
+          <button id="btnTiltTitle" class="ctrl-chip ctrl-chip-btn" type="button">📱 Tilt Phone: N/A</button>
+          <span class="ctrl-chip">🎛️ Deck &amp; Keys</span>
+        </div>
+
+        <ul class="rules-list">
+          <li><strong>Outrun the Supercell Behind You:</strong> Stay faster than the chasing storm wall or it overtakes your bumper.</li>
+          <li><strong>4-Way Heading-Hold Steering:</strong> Tap/hold the road left or right of your car, tilt your phone, slide the pad, or use buttons/keys. Heading locks cleanly into slanted roads (tap <strong>▲ 0°</strong> or <strong>Space</strong> to straighten).</li>
+          <li><strong>Decode Weather Radio Early:</strong> Flip Lights, Wipers, Defrost &amp; Hazards ahead of storms for <strong>+250 CLEAN READ</strong> bonuses.</li>
+        </ul>
+
+        <div class="mode-grid">
+          <button id="modeShelterBtn" class="mode-card selected" type="button">
+            <div class="mode-card-title">🏠 4-MILE SHELTER RUN</div>
+            <div class="mode-card-desc">4 escalating storm phases from dusk to supercell core. Reach the bunker.</div>
+          </button>
+          <button id="modeEndlessBtn" class="mode-card" type="button">
+            <div class="mode-card-title">🌪️ ENDLESS STORM</div>
+            <div class="mode-card-desc">Storm speed climbs relentlessly. Survive as far as you can for high score.</div>
+          </button>
+        </div>
+
+        <div class="cta-row">
+          <button id="btnStart" class="btn-primary" type="button">START ENGINE &amp; RUN</button>
+          <button id="btnStartGuide" class="btn-ghost" type="button">📖 GUIDE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         GLOVEBOX FIELD GUIDE, CONTROLS & TILT SENSOR DIAGNOSTICS MODAL
+         ===================================================================== -->
+    <div id="guideModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="mono" style="font-size:9.5px; color:#fbbf24; font-weight:800; letter-spacing:0.06em;">GLOVEBOX REFERENCE &amp; CONTROLS</div>
+            <h2 id="guideHeading" style="margin:2px 0 0; font-size:17px; color:#fff;">WEATHER FIELD GUIDE</h2>
+          </div>
+          <button id="btnCloseGuide" class="btn-primary" style="flex:0 0 auto; padding:8px 14px; font-size:12px;" type="button">RESUME</button>
+        </div>
+
+        <!-- Controls & Tilt Sensor Status / Recalibrate Panel -->
+        <div class="sensor-panel mono">
+          <div class="sensor-header">
+            <span>📱 STEERING &amp; TILT SENSOR STATUS</span>
+            <span id="guideSensorStatus" style="color:#94a3b8;">PROBING...</span>
+          </div>
+          <div class="sensor-readout-row">
+            <span id="guideSensorSource">Source: None detected</span>
+            <span id="guideSensorAngle">Tilt: 0.0° (Zero: 0.0°)</span>
+          </div>
+          <div style="font-family:var(--font-sans); font-size:10.5px; color:#94a3b8; line-height:1.3;">
+            <strong>Tap Road:</strong> Tap/hold left or right of car to steer toward tap (nudge or hold). <strong>Keyboard:</strong> A/D or ←/→ steer, W/S or ↑/↓ pedals, Space = 0°, 1–4 switches, T = Tilt, P = Pause, M = Mute.
+          </div>
+          <div class="sensor-actions">
+            <button id="btnGuideTiltToggle" class="sensor-btn" type="button">TILT: OFF</button>
+            <button id="btnGuideCalibrate" class="sensor-btn" type="button">RECALIBRATE 0°</button>
+          </div>
+        </div>
+
+        <!-- All 7 Meteorological Broadcast Terms -->
+        <div class="guide-list">
+          <div class="guide-item">
+            <div class="guide-term" style="color:#34d399;">☁️ 1. VIRGA (Dry Fake-Out)</div>
+            <div>Ominous dark clouds on radar, but dry air evaporates the rain aloft. Road stays completely dry.</div>
+            <div class="guide-action">PROACTIVE READ: Don't panic-brake! Hold ≥ 60 MPH to pull away from the chasing storm.</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-term" style="color:#e2e8f0;">🌫️ 2. ADVECTION FOG</div>
+            <div>Sightlines collapse; <strong>HIGH beams reflect back into blinding white glare!</strong></div>
+            <div class="guide-action">PROACTIVE READ: Switch Lights to FOG (or LOW) &amp; track the bright right-side fog line.</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-term" style="color:#38bdf8;">🌧️ 3. CONVECTIVE DOWNPOUR</div>
+            <div>Heavy rain &amp; dark standing-water puddles in lane ruts trigger hydroplaning at speed.</div>
+            <div class="guide-action">PROACTIVE READ: Set Wipers to HI &amp; steer around dark puddles and semi water spray.</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-term" style="color:#93c5fd;">🧊 4. FREEZING RAIN / GLAZE</div>
+            <div>Wet-looking black ice (concrete bridges freeze first!) + frost that jams wipers if cold.</div>
+            <div class="guide-action">PROACTIVE READ: Turn DEFROST ON &amp; ease speed before bridges and curves.</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-term" style="color:#67e8f9;">💨 5. MICROBURST / WIND SHEAR</div>
+            <div>Violent lateral crosswind gusts shove your car sideways &amp; sway semi-trucks.</div>
+            <div class="guide-action">PROACTIVE READ: Shift into the UPWIND lane &amp; angle slightly into the wind.</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-term" style="color:#c084fc;">⛈️ 6. SQUALL LINE / DERECHO</div>
+            <div>Driving rain, severe gusts &amp; snapping roadside branches falling into outer lanes.</div>
+            <div class="guide-action">PROACTIVE READ: Set Wipers HI &amp; hold the CENTER lane clear of shoulders.</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-term" style="color:#ffffff;">❄️ 7. LAKE-EFFECT WHITEOUT</div>
+            <div>Near-zero visibility snow squall; blind rear traffic closes fast behind your bumper!</div>
+            <div class="guide-action">PROACTIVE READ: Turn HAZARDS ON + FOG lights &amp; slow down (≤ 58 MPH) so cars swerve around you.</div>
+          </div>
+        </div>
+
+        <div class="cta-row" style="margin-top:2px;">
+          <button id="btnQuitTitle" class="btn-ghost hidden" style="flex:1;" type="button">QUIT TO TITLE</button>
+          <button id="btnCloseGuideBottom" class="btn-primary" style="flex:1;" type="button">BACK TO ROAD</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         END-OF-RUN SUMMARY MODAL
+         ===================================================================== -->
+    <div id="endModal" class="modal-backdrop hidden">
+      <div class="modal-card" style="text-align:center;">
+        <div id="endBadge" class="badge-pill mono">RUN COMPLETE</div>
+        <h2 id="endTitle" style="margin:0; font-size:24px; font-weight:900; font-style:italic; color:#fff;">SHELTER REACHED!</h2>
+        <p id="endSubtitle" style="margin:0; font-size:12px; color:#cbd5e1; line-height:1.4;">You outran the squall line!</p>
+
+        <div class="end-stats mono">
+          <div>
+            <div class="end-stat-label">FINAL SCORE</div>
+            <div id="endScore" class="end-stat-val" style="color:#fbbf24;">0</div>
+          </div>
+          <div>
+            <div class="end-stat-label">DISTANCE</div>
+            <div id="endDist" class="end-stat-val">4.00 mi</div>
+          </div>
+          <div>
+            <div class="end-stat-label">CLEAN READS</div>
+            <div id="endClean" class="end-stat-val" style="color:#34d399;">0 / 0</div>
+          </div>
+          <div>
+            <div class="end-stat-label">TOP SPEED</div>
+            <div id="endTopMph" class="end-stat-val" style="color:#38bdf8;">82 MPH</div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button id="btnPlayAgain" class="btn-primary" type="button">PLAY AGAIN</button>
+          <button id="btnPlayEndless" class="btn-ghost" type="button">ENDLESS STORM</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       DEDICATED BOTTOM CONTROL DECK (100% BELOW ROAD CANVAS, MULTI-TOUCH)
+       ======================================================================= -->
+  <section class="control-deck" aria-label="Vehicle Dashboard and Driving Controls">
+    <div class="deck-inner">
+
+      <!-- ROW 1: 4 Large Backlit Dashboard Switches -->
+      <div class="switch-strip">
+        <button id="swLights" class="dash-btn state-white" type="button">
+          <div class="dash-btn-top"><span>💡 LIGHTS</span><span class="key-hint">[1]</span></div>
+          <div class="dash-btn-val"><span class="sw-led"></span><span id="valLights">LOW</span></div>
+        </button>
+
+        <button id="swWipers" class="dash-btn" type="button">
+          <div class="dash-btn-top"><span>🌧️ WIPERS</span><span class="key-hint">[2]</span></div>
+          <div class="dash-btn-val"><span class="sw-led"></span><span id="valWipers">OFF</span></div>
+        </button>
+
+        <button id="swDefrost" class="dash-btn" type="button">
+          <div class="dash-btn-top"><span>♨️ DEFROST</span><span class="key-hint">[3]</span></div>
+          <div class="dash-btn-val"><span class="sw-led"></span><span id="valDefrost">OFF</span></div>
+        </button>
+
+        <button id="swHazards" class="dash-btn" type="button">
+          <div class="dash-btn-top"><span>⚠️ HAZARDS</span><span class="key-hint">[4]</span></div>
+          <div class="dash-btn-val"><span class="sw-led"></span><span id="valHazards">OFF</span></div>
+        </button>
+      </div>
+
+      <!-- ROW 2: Two-Thumb Steering Zone + Gas/Brake Pedals -->
+      <div class="drive-strip">
+
+        <!-- LEFT (~58%): Heading-Hold Steering Zone with Live Heading + Tilt Markers -->
+        <div class="steer-zone">
+          <div class="angle-gauge-row mono">
+            <span style="font-size:9px; color:#64748b; font-weight:700;">L</span>
+            <div class="angle-track">
+              <div class="angle-zero-tick"></div>
+              <div id="tiltNeedle" class="tilt-needle hidden" style="left:50%;" title="Tilt Sensor Position"></div>
+              <div id="angleNeedle" class="angle-needle" style="left:50%;" title="Current Car Heading"></div>
+            </div>
+            <span style="font-size:9px; color:#64748b; font-weight:700;">R</span>
+            <span id="angleReadout" class="angle-readout">0°</span>
+          </div>
+
+          <div class="steer-buttons-row">
+            <button id="btnSteerLeft" class="steer-btn" type="button" aria-label="Steer Left">◀</button>
+            <div id="steerPad" class="steer-pad" role="slider" aria-label="Slide to aim angle or tap to straighten and calibrate 0 degrees" aria-valuemin="-38" aria-valuemax="38" aria-valuenow="0">
+              <span id="steerPadTitle" class="steer-pad-center-badge mono">▲ 0°</span>
+              <span id="steerPadSub" class="steer-pad-sub">SLIDE / TAP</span>
+            </div>
+            <button id="btnSteerRight" class="steer-btn" type="button" aria-label="Steer Right">▶</button>
+          </div>
+        </div>
+
+        <!-- RIGHT (~42%): Generous BRAKE & GAS Pedals -->
+        <div class="pedal-zone">
+          <button id="btnBrake" class="pedal-btn pedal-brake" type="button" aria-label="Brake">
+            <span class="pedal-label">BRAKE</span>
+            <span class="pedal-sub mono">SLOW</span>
+          </button>
+          <button id="btnGas" class="pedal-btn pedal-gas" type="button" aria-label="Gas">
+            <span class="pedal-label">GAS</span>
+            <span class="pedal-sub mono">BOOST</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       COMPLETE GAME ENGINE: PHYSICS, 4-WAY STEERING, TILT SENSOR, AUDIO, GFX
+       ======================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* Safe Rounded Rectangle Helper for maximum cross-browser compatibility */
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      /* =====================================================================
+         1. PROCEDURAL WEB AUDIO ENGINE (ZERO EXTERNAL ASSETS)
+         ===================================================================== */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.ready = false;
+          this.master = null;
+          this.noiseBuf = null;
+          this.engineOscA = null;
+          this.engineOscB = null;
+          this.engineFilter = null;
+          this.engineGain = null;
+          this.rainFilter = null;
+          this.rainGain = null;
+          this.windFilter = null;
+          this.windGain = null;
+          this.stormGain = null;
+          this.skidGain = null;
+        }
+
+        unlock() {
+          if (this.ready) {
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return;
+          }
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.muted ? 0 : 0.42;
+            this.master.connect(this.ctx.destination);
+
+            // 2-second white noise buffer for rain, wind, thunder, wipers & skids
+            const sr = this.ctx.sampleRate;
+            this.noiseBuf = this.ctx.createBuffer(1, sr * 2, sr);
+            const ch = this.noiseBuf.getChannelData(0);
+            for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+
+            // Engine Hum
+            this.engineOscA = this.ctx.createOscillator();
+            this.engineOscB = this.ctx.createOscillator();
+            this.engineOscA.type = 'sawtooth';
+            this.engineOscB.type = 'triangle';
+            this.engineOscA.frequency.value = 50;
+            this.engineOscB.frequency.value = 100.5;
+            this.engineFilter = this.ctx.createBiquadFilter();
+            this.engineFilter.type = 'lowpass';
+            this.engineFilter.frequency.value = 175;
+            this.engineGain = this.ctx.createGain();
+            this.engineGain.gain.value = 0;
+            this.engineOscA.connect(this.engineFilter);
+            this.engineOscB.connect(this.engineFilter);
+            this.engineFilter.connect(this.engineGain);
+            this.engineGain.connect(this.master);
+            this.engineOscA.start();
+            this.engineOscB.start();
+
+            // Rain Noise
+            const rainSrc = this.ctx.createBufferSource();
+            rainSrc.buffer = this.noiseBuf;
+            rainSrc.loop = true;
+            this.rainFilter = this.ctx.createBiquadFilter();
+            this.rainFilter.type = 'bandpass';
+            this.rainFilter.frequency.value = 1400;
+            this.rainFilter.Q.value = 0.7;
+            this.rainGain = this.ctx.createGain();
+            this.rainGain.gain.value = 0;
+            rainSrc.connect(this.rainFilter);
+            this.rainFilter.connect(this.rainGain);
+            this.rainGain.connect(this.master);
+            rainSrc.start();
+
+            // Crosswind Howl
+            const windSrc = this.ctx.createBufferSource();
+            windSrc.buffer = this.noiseBuf;
+            windSrc.loop = true;
+            this.windFilter = this.ctx.createBiquadFilter();
+            this.windFilter.type = 'bandpass';
+            this.windFilter.frequency.value = 340;
+            this.windFilter.Q.value = 3.2;
+            this.windGain = this.ctx.createGain();
+            this.windGain.gain.value = 0;
+            windSrc.connect(this.windFilter);
+            this.windFilter.connect(this.windGain);
+            this.windGain.connect(this.master);
+            windSrc.start();
+
+            // Supercell Low Rumble
+            const stormSrc = this.ctx.createBufferSource();
+            stormSrc.buffer = this.noiseBuf;
+            stormSrc.loop = true;
+            const stormFilter = this.ctx.createBiquadFilter();
+            stormFilter.type = 'lowpass';
+            stormFilter.frequency.value = 115;
+            this.stormGain = this.ctx.createGain();
+            this.stormGain.gain.value = 0;
+            stormSrc.connect(stormFilter);
+            stormFilter.connect(this.stormGain);
+            this.stormGain.connect(this.master);
+            stormSrc.start();
+
+            // Tire Skid / Guardrail Scrape
+            const skidSrc = this.ctx.createBufferSource();
+            skidSrc.buffer = this.noiseBuf;
+            skidSrc.loop = true;
+            const skidFilter = this.ctx.createBiquadFilter();
+            skidFilter.type = 'bandpass';
+            skidFilter.frequency.value = 1750;
+            skidFilter.Q.value = 4.5;
+            this.skidGain = this.ctx.createGain();
+            this.skidGain.gain.value = 0;
+            skidSrc.connect(skidFilter);
+            skidFilter.connect(this.skidGain);
+            this.skidGain.connect(this.master);
+            skidSrc.start();
+
+            this.ready = true;
+          } catch (err) {
+            this.ready = false;
+          }
+        }
+
+        setMuted(muted) {
+          this.muted = muted;
+          if (this.ready && this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(muted ? 0 : 0.42, this.ctx.currentTime, 0.04);
+          }
+        }
+
+        updateLoop(active, mph, rain, wind, skid, stormNearness) {
+          if (!this.ready || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (!active) {
+            this.engineGain.gain.setTargetAtTime(0, now, 0.08);
+            this.rainGain.gain.setTargetAtTime(0, now, 0.1);
+            this.windGain.gain.setTargetAtTime(0, now, 0.1);
+            this.stormGain.gain.setTargetAtTime(0, now, 0.1);
+            this.skidGain.gain.setTargetAtTime(0, now, 0.06);
+            return;
+          }
+
+          const freq = 40 + (mph / 98) * 72;
+          this.engineOscA.frequency.setTargetAtTime(freq, now, 0.05);
+          this.engineOscB.frequency.setTargetAtTime(freq * 2.01, now, 0.05);
+          this.engineFilter.frequency.setTargetAtTime(135 + mph * 2.4, now, 0.07);
+          this.engineGain.gain.setTargetAtTime(0.08 + (mph / 98) * 0.05, now, 0.08);
+
+          this.rainGain.gain.setTargetAtTime(rain * 0.24, now, 0.18);
+          this.rainFilter.frequency.setTargetAtTime(1050 + rain * 850, now, 0.18);
+
+          this.windGain.gain.setTargetAtTime(wind * 0.28, now, 0.16);
+          this.windFilter.frequency.setTargetAtTime(260 + wind * 360 + Math.sin(now * 2.1) * 48, now, 0.12);
+
+          this.stormGain.gain.setTargetAtTime(0.03 + stormNearness * 0.34, now, 0.18);
+          this.skidGain.gain.setTargetAtTime(Math.min(0.18, skid * 0.18), now, 0.05);
+        }
+
+        playClick(pitch = 620) {
+          if (!this.ready || this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(pitch, now);
+            osc.frequency.exponentialRampToValueAtTime(180, now + 0.032);
+            g.gain.setValueAtTime(0.18, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+            osc.connect(g); g.connect(this.master);
+            osc.start(now); osc.stop(now + 0.042);
+          } catch (e) {}
+        }
+
+        playWiper() {
+          if (!this.ready || this.muted || !this.ctx || !this.noiseBuf) return;
+          try {
+            const now = this.ctx.currentTime;
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const f = this.ctx.createBiquadFilter();
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(520, now);
+            f.frequency.exponentialRampToValueAtTime(1050, now + 0.1);
+            f.Q.value = 2.0;
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.05, now + 0.035);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            src.connect(f); f.connect(g); g.connect(this.master);
+            src.start(now); src.stop(now + 0.14);
+          } catch (e) {}
+        }
+
+        playHazardTick(on) {
+          if (!this.ready || this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(on ? 860 : 620, now);
+            g.gain.setValueAtTime(0.055, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+            osc.connect(g); g.connect(this.master);
+            osc.start(now); osc.stop(now + 0.028);
+          } catch (e) {}
+        }
+
+        playRadioAlert(severe) {
+          if (!this.ready || this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            if (severe) {
+              [853, 960].forEach((freq) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, now);
+                g.gain.setValueAtTime(0.05, now);
+                g.gain.setValueAtTime(0.05, now + 0.28);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                osc.connect(g); g.connect(this.master);
+                osc.start(now); osc.stop(now + 0.36);
+              });
+            } else {
+              [587.3, 880].forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                const t = now + i * 0.1;
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.12, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+                osc.connect(g); g.connect(this.master);
+                osc.start(t); osc.stop(t + 0.18);
+              });
+            }
+          } catch (e) {}
+        }
+
+        playCleanRead() {
+          if (!this.ready || this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'triangle';
+              const t = now + i * 0.055;
+              osc.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.14, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+              osc.connect(g); g.connect(this.master);
+              osc.start(t); osc.stop(t + 0.3);
+            });
+          } catch (e) {}
+        }
+
+        playImpact(heavy) {
+          if (!this.ready || this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(heavy ? 120 : 175, now);
+            osc.frequency.exponentialRampToValueAtTime(32, now + (heavy ? 0.28 : 0.16));
+            g.gain.setValueAtTime(heavy ? 0.32 : 0.18, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.3 : 0.18));
+            osc.connect(g); g.connect(this.master);
+            osc.start(now); osc.stop(now + 0.32);
+
+            if (this.noiseBuf) {
+              const src = this.ctx.createBufferSource();
+              src.buffer = this.noiseBuf;
+              const f = this.ctx.createBiquadFilter();
+              f.type = 'bandpass';
+              f.frequency.value = heavy ? 900 : 1650;
+              const ng = this.ctx.createGain();
+              ng.gain.setValueAtTime(heavy ? 0.26 : 0.14, now);
+              ng.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.25 : 0.13));
+              src.connect(f); f.connect(ng); ng.connect(this.master);
+              src.start(now); src.stop(now + 0.27);
+            }
+          } catch (e) {}
+        }
+
+        playThunder(intensity = 1) {
+          if (!this.ready || this.muted || !this.ctx || !this.noiseBuf) return;
+          try {
+            const now = this.ctx.currentTime;
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            src.loop = true;
+            const f = this.ctx.createBiquadFilter();
+            f.type = 'lowpass';
+            f.frequency.setValueAtTime(220, now);
+            f.frequency.exponentialRampToValueAtTime(55, now + 1.45);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.01, now);
+            g.gain.linearRampToValueAtTime(0.36 * intensity, now + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+            src.connect(f); f.connect(g); g.connect(this.master);
+            src.start(now); src.stop(now + 1.55);
+          } catch (e) {}
+        }
+
+        playHorn() {
+          if (!this.ready || this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            [311, 392].forEach((freq) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'sawtooth';
+              const f = this.ctx.createBiquadFilter();
+              f.type = 'lowpass';
+              f.frequency.value = 1100;
+              osc.frequency.setValueAtTime(freq, now);
+              g.gain.setValueAtTime(0.11, now);
+              g.gain.setValueAtTime(0.11, now + 0.26);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+              osc.connect(f); f.connect(g); g.connect(this.master);
+              osc.start(now); osc.stop(now + 0.36);
+            });
+          } catch (e) {}
+        }
+      }
+
+      /* =====================================================================
+         2. DEVICE ORIENTATION & ACCELEROMETER TILT STEERING CONTROLLER
+         Handles Android auto-detect, iOS 13+ requestPermission(), screen
+         orientation normalization, low-pass filtering, deadzone & calibration.
+         ===================================================================== */
+      class TiltSensorController {
+        constructor(onStatusChange) {
+          this.onStatusChange = onStatusChange;
+
+          this.hasOrientationAPI = typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
+          this.hasMotionAPI = typeof window !== 'undefined' && 'DeviceMotionEvent' in window;
+          this.needsIOSPermission =
+            (this.hasOrientationAPI && typeof DeviceOrientationEvent.requestPermission === 'function') ||
+            (this.hasMotionAPI && typeof DeviceMotionEvent.requestPermission === 'function');
+
+          this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+          this.available = false;          // True once live non-null sensor data arrives
+          this.enabled = false;            // User active toggle
+          this.userDisabled = false;       // Respect explicit OFF toggle
+          this.permissionState = this.needsIOSPermission ? 'prompt' : 'auto'; // 'prompt' | 'granted' | 'denied' | 'auto'
+          this.source = 'none';            // 'orientation' | 'accelerometer' | 'none'
+
+          this.listenersAttached = false;
+          this.orientationLive = false;
+          this.rawDeg = 0;
+          this.filteredDeg = 0;
+          this.prevFilteredDeg = 0;
+          this.zeroOffset = 0;
+          this.calibrated = false;
+
+          this.mappedAngleRad = 0;         // Output in [-MAX_STEER_RAD .. +MAX_STEER_RAD]
+          this.manualOverrideTimer = 0;    // Seconds where manual input holds exclusive priority
+          this.manualTrimRad = 0;          // Smooth offset so manual steering never fights sensor
+
+          this._onOrientation = this.handleOrientation.bind(this);
+          this._onMotion = this.handleMotion.bind(this);
+
+          // On non-iOS devices, silently attach listeners to detect real mobile sensors
+          if (!this.needsIOSPermission && (this.hasOrientationAPI || this.hasMotionAPI)) {
+            this.attachListeners();
+          }
+        }
+
+        getScreenAngle() {
+          let angle = 0;
+          if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+            angle = window.screen.orientation.angle;
+          } else if (typeof window.orientation === 'number') {
+            angle = window.orientation;
+          }
+          // Normalize to 0, 90, 180, 270
+          return ((angle % 360) + 360) % 360;
+        }
+
+        attachListeners() {
+          if (this.listenersAttached) return;
+          this.listenersAttached = true;
+          if (this.hasOrientationAPI) {
+            window.addEventListener('deviceorientation', this._onOrientation, { passive: true });
+          }
+          if (this.hasMotionAPI) {
+            window.addEventListener('devicemotion', this._onMotion, { passive: true });
+          }
+        }
+
+        /* Must be invoked directly inside a user gesture handler (click/pointerdown) for iOS 13+ Safari */
+        async requestPermissionAndEnable() {
+          if (!this.hasOrientationAPI && !this.hasMotionAPI) {
+            this.onStatusChange();
+            return false;
+          }
+
+          if (this.needsIOSPermission) {
+            let granted = false;
+            try {
+              if (this.hasOrientationAPI && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                const res = await DeviceOrientationEvent.requestPermission();
+                if (res === 'granted') granted = true;
+              }
+            } catch (e) {}
+
+            try {
+              if (!granted && this.hasMotionAPI && typeof DeviceMotionEvent.requestPermission === 'function') {
+                const resM = await DeviceMotionEvent.requestPermission();
+                if (resM === 'granted') granted = true;
+              } else if (granted && this.hasMotionAPI && typeof DeviceMotionEvent.requestPermission === 'function') {
+                // Request motion silently too as fallback
+                DeviceMotionEvent.requestPermission().catch(() => {});
+              }
+            } catch (e) {}
+
+            if (granted) {
+              this.permissionState = 'granted';
+              this.userDisabled = false;
+              this.enabled = true;
+              this.calibrated = false;
+              this.attachListeners();
+              this.onStatusChange();
+              return true;
+            } else {
+              this.permissionState = 'denied';
+              this.enabled = false;
+              this.onStatusChange();
+              return false;
+            }
+          }
+
+          // Standard Android / Non-iOS path
+          this.attachListeners();
+          if (this.available) {
+            this.userDisabled = false;
+            this.enabled = true;
+            this.calibrate();
+            this.onStatusChange();
+            return true;
+          }
+          this.onStatusChange();
+          return false;
+        }
+
+        handleOrientation(e) {
+          if (e.gamma === null || typeof e.gamma !== 'number' || Number.isNaN(e.gamma)) return;
+          const orient = this.getScreenAngle();
+          let tilt = 0;
+
+          if (orient === 0) {
+            tilt = e.gamma; // Portrait: right tilt = positive gamma
+          } else if (orient === 180) {
+            tilt = -e.gamma;
+          } else if (orient === 90) {
+            // Landscape-left: beta tilts steer right/left
+            tilt = typeof e.beta === 'number' ? e.beta : 0;
+          } else if (orient === 270) {
+            tilt = typeof e.beta === 'number' ? -e.beta : 0;
+          }
+
+          // Ignore bogus desktop 0,0,0 static events if alpha/beta/gamma are all strictly 0
+          if (!this.orientationLive && e.alpha === 0 && e.beta === 0 && e.gamma === 0) return;
+
+          this.orientationLive = true;
+          this.source = 'orientation';
+          this.ingestRawDegrees(tilt);
+        }
+
+        handleMotion(e) {
+          // Prefer deviceorientation when available; use accelerometer as seamless fallback
+          if (this.orientationLive) return;
+          const ag = e.accelerationIncludingGravity;
+          if (!ag || ag.x === null || ag.y === null) return;
+          const ax = ag.x;
+          const ay = ag.y;
+          const az = ag.z || 0;
+          if (ax === 0 && ay === 0 && az === 0) return;
+
+          const orient = this.getScreenAngle();
+          // Normalize gravity axis sign across iOS and Android
+          const sign = this.isIOS ? 1 : -1;
+          let tiltRad = 0;
+
+          if (orient === 0) {
+            tiltRad = Math.atan2(sign * ax, Math.hypot(ay, az));
+          } else if (orient === 180) {
+            tiltRad = Math.atan2(-sign * ax, Math.hypot(ay, az));
+          } else if (orient === 90) {
+            tiltRad = Math.atan2(sign * ay, Math.hypot(ax, az));
+          } else if (orient === 270) {
+            tiltRad = Math.atan2(-sign * ay, Math.hypot(ax, az));
+          }
+
+          this.source = 'accelerometer';
+          this.ingestRawDegrees((tiltRad * 180) / Math.PI);
+        }
+
+        ingestRawDegrees(deg) {
+          const clampedRaw = Math.max(-75, Math.min(75, deg));
+          const wasAvailable = this.available;
+          this.available = true;
+          this.rawDeg = clampedRaw;
+
+          if (!this.calibrated) {
+            this.filteredDeg = clampedRaw;
+            this.prevFilteredDeg = clampedRaw;
+            // Clamp initial zero calibration to +/-20° so tilting while starting doesn't lock an extreme offset
+            this.zeroOffset = Math.max(-20, Math.min(20, clampedRaw));
+            this.calibrated = true;
+          } else {
+            // Smooth low-pass filter (alpha = 0.2)
+            this.prevFilteredDeg = this.filteredDeg;
+            this.filteredDeg += (clampedRaw - this.filteredDeg) * 0.2;
+          }
+
+          // Auto-enable on mobile Android/standard browsers as soon as live readings arrive
+          if (!wasAvailable && !this.userDisabled && !this.needsIOSPermission) {
+            this.enabled = true;
+            this.onStatusChange();
+          }
+
+          this.computeMappedAngle();
+        }
+
+        computeMappedAngle() {
+          const rel = this.filteredDeg - this.zeroOffset;
+          const DEADZONE = 3.0;     // ±3° center deadzone to prevent jitter
+          const MAX_TILT = 30.0;    // ±30° reaches full ±38° heading
+
+          if (Math.abs(rel) <= DEADZONE) {
+            this.mappedAngleRad = 0;
+          } else {
+            const norm = Math.min(1, (Math.abs(rel) - DEADZONE) / (MAX_TILT - DEADZONE));
+            // Gentle quadratic response curve for fine lane precision + crisp sharp turns
+            const curved = norm * (0.42 + 0.58 * norm);
+            this.mappedAngleRad = Math.sign(rel) * curved * MAX_STEER_RAD;
+          }
+        }
+
+        calibrate() {
+          if (this.available) {
+            this.zeroOffset = Math.max(-28, Math.min(28, this.filteredDeg));
+            this.calibrated = true;
+            this.manualTrimRad = 0;
+            this.manualOverrideTimer = 0;
+            this.computeMappedAngle();
+          }
+        }
+
+        notifyManualSteer(currentCarAngle) {
+          if (!this.enabled || !this.available) return;
+          // Hold manual steering authority cleanly without fighting the tilt sensor
+          this.manualOverrideTimer = 1.15;
+          this.manualTrimRad = currentCarAngle - this.mappedAngleRad;
+        }
+
+        toggle() {
+          if (this.needsIOSPermission && this.permissionState === 'prompt') {
+            return this.requestPermissionAndEnable();
+          }
+          if (!this.available) {
+            return Promise.resolve(false);
+          }
+          this.enabled = !this.enabled;
+          this.userDisabled = !this.enabled;
+          if (this.enabled) {
+            this.calibrate();
+          }
+          this.onStatusChange();
+          return Promise.resolve(this.enabled);
+        }
+
+        step(dt, currentCarAngle, isManualActive) {
+          if (!this.enabled || !this.available) return currentCarAngle;
+
+          if (isManualActive) {
+            this.notifyManualSteer(currentCarAngle);
+            return currentCarAngle;
+          }
+
+          const tiltMotion = Math.abs(this.filteredDeg - this.prevFilteredDeg);
+
+          if (this.manualOverrideTimer > 0) {
+            // If user deliberately tilts phone strongly, release override slightly sooner
+            const decay = tiltMotion > 0.65 ? dt * 2.2 : dt;
+            this.manualOverrideTimer = Math.max(0, this.manualOverrideTimer - decay);
+            return currentCarAngle;
+          }
+
+          // Smoothly bleed away manual trim ONLY as the user actively tilts the phone
+          if (Math.abs(this.manualTrimRad) > 0.004 && (tiltMotion > 0.18 || Math.abs(this.mappedAngleRad) > 0.06)) {
+            this.manualTrimRad += (0 - this.manualTrimRad) * Math.min(1, dt * 3.8);
+          }
+
+          const desired = Math.max(-MAX_STEER_RAD, Math.min(MAX_STEER_RAD, this.mappedAngleRad + this.manualTrimRad));
+          return currentCarAngle + (desired - currentCarAngle) * Math.min(1, dt * 11.5);
+        }
+      }
+
+      /* =====================================================================
+         3. CONSTANTS, 4-PHASE PROGRESSION & 7 METEOROLOGICAL EVENTS
+         ===================================================================== */
+      const ROAD_STEP = 20;
+      const ROAD_WIDTH = 228;               // 3 lanes * 76px
+      const LANE_WIDTH = ROAD_WIDTH / 3;
+      const SHELTER_GOAL_MILES = 4.0;
+      const PIXELS_PER_MPH_SEC = 8.4;
+      const MILES_TIME_SCALE = 1.15;
+      const MAX_STEER_DEG = 38;
+      const MAX_STEER_RAD = (MAX_STEER_DEG * Math.PI) / 180;
+      const TAP_NUDGE_RAD = (6.0 * Math.PI) / 180; // Crisp ~6° feather nudge per quick canvas tap
+
+      const PHASES = [
+        { id: 1, name: 'PHASE 1 · DUSK (THE HOOK)', station: 'FM 98.5 · ROUTE 9', darkness: 0.14, curveMax: 0.24, trafficGap: 2.35 },
+        { id: 2, name: 'PHASE 2 · TWILIGHT (FIRST FRICTION)', station: 'NWS WEATHER WATCH', darkness: 0.44, curveMax: 0.32, trafficGap: 1.95 },
+        { id: 3, name: 'PHASE 3 · NIGHTFALL (COMPOUNDING)', station: 'NOAA RADIO · KEC-63', darkness: 0.76, curveMax: 0.38, trafficGap: 1.72 },
+        { id: 4, name: 'PHASE 4 · SUPERCELL CORE', station: 'EAS SEVERE ALERT', darkness: 0.89, curveMax: 0.42, trafficGap: 1.55 }
+      ];
+
+      const WEATHER_DEFS = {
+        VIRGA: {
+          id: 'VIRGA',
+          label: 'VIRGA',
+          duration: 10.5,
+          warning: 6.2,
+          severe: false,
+          msg: 'VIRGA on radar ahead — ominous dark deck, but dry air evaporates rain aloft. Hold ≥60 mph to gain distance!'
+        },
+        ADVECTION_FOG: {
+          id: 'ADVECTION_FOG',
+          label: 'ADVECTION FOG',
+          duration: 13.5,
+          warning: 6.5,
+          severe: false,
+          msg: 'Dense ADVECTION FOG ahead! High beams cause blinding glare — switch to FOG lights & hug the right white line.'
+        },
+        CONVECTIVE_DOWNPOUR: {
+          id: 'CONVECTIVE_DOWNPOUR',
+          label: 'CONVECTIVE DOWNPOUR',
+          duration: 14.0,
+          warning: 6.5,
+          severe: false,
+          msg: 'Heavy CONVECTIVE DOWNPOUR ahead! Set Wipers to HI and steer around dark standing-water puddles.'
+        },
+        FREEZING_RAIN: {
+          id: 'FREEZING_RAIN',
+          label: 'FREEZING RAIN / GLAZE',
+          duration: 14.5,
+          warning: 6.8,
+          severe: true,
+          msg: 'FREEZING RAIN & GLAZE ahead — concrete bridges freeze first! Turn DEFROST ON & ease speed before bends.'
+        },
+        MICROBURST: {
+          id: 'MICROBURST',
+          label: 'MICROBURST WIND SHEAR',
+          duration: 13.5,
+          warning: 6.5,
+          severe: true,
+          msg: 'MICROBURST WIND SHEAR pushing {DIR}! Shift to the UPWIND lane away from semis and aim into the gust.'
+        },
+        DERECHO: {
+          id: 'DERECHO',
+          label: 'SQUALL LINE / DERECHO',
+          duration: 15.0,
+          warning: 6.5,
+          severe: true,
+          msg: 'DERECHO GUST FRONT ahead! Blinding rain & falling branches in outer lanes — Wipers HI + CENTER lane!'
+        },
+        WHITEOUT: {
+          id: 'WHITEOUT',
+          label: 'LAKE-EFFECT WHITEOUT',
+          duration: 12.5,
+          warning: 6.8,
+          severe: true,
+          msg: 'LAKE-EFFECT WHITEOUT squall ahead! Turn HAZARDS ON + FOG lights and slow down so rear traffic sees you!'
+        }
+      };
+
+      /* =====================================================================
+         4. PROCEDURAL CURVED HIGHWAY GENERATOR (1:1 Heading-to-Slope Match)
+         ===================================================================== */
+      class RoadManager {
+        constructor() {
+          this.nodes = [];
+          this.props = [];
+          this.puddles = [];
+          this.debris = [];
+          this.reset();
+        }
+
+        reset() {
+          this.nodes = [];
+          this.props = [];
+          this.puddles = [];
+          this.debris = [];
+          this.curX = 0;
+          this.curHeading = 0;
+          this.targetHeading = 0;
+          this.segNodesLeft = 36;
+          this.segIsBridge = false;
+          this.bridgeCooldown = 48;
+          this.ensureAhead(4200, 1, 'CLEAR');
+        }
+
+        ensureAhead(targetWorldY, phase, activeWeatherId) {
+          const targetIdx = Math.ceil(targetWorldY / ROAD_STEP) + 85;
+          const phaseCfg = PHASES[Math.min(phase - 1, 3)];
+
+          while (this.nodes.length <= targetIdx) {
+            const idx = this.nodes.length;
+            const worldY = idx * ROAD_STEP;
+
+            if (this.segNodesLeft <= 0) {
+              this.segNodesLeft = 34 + Math.floor(Math.random() * 48);
+
+              const roll = Math.random();
+              if (roll < 0.24) {
+                this.targetHeading = 0;
+              } else {
+                const maxH = phaseCfg.curveMax;
+                let dir = Math.random() < 0.5 ? -1 : 1;
+                if (this.curX > 1100) dir = -1;
+                else if (this.curX < -1100) dir = 1;
+                this.targetHeading = dir * (0.12 + Math.random() * (maxH - 0.12));
+              }
+
+              if (this.bridgeCooldown <= 0 && phase >= 2 && Math.random() < (activeWeatherId === 'FREEZING_RAIN' ? 0.58 : 0.28)) {
+                this.segIsBridge = true;
+                this.segNodesLeft = 28 + Math.floor(Math.random() * 18);
+                this.targetHeading *= 0.45;
+                this.bridgeCooldown = 62;
+              } else {
+                this.segIsBridge = false;
+              }
+            }
+
+            this.segNodesLeft--;
+            this.bridgeCooldown--;
+
+            this.curHeading += (this.targetHeading - this.curHeading) * 0.055;
+            this.curX += Math.tan(this.curHeading) * ROAD_STEP;
+
+            const node = {
+              y: worldY,
+              x: this.curX,
+              heading: this.curHeading,
+              isBridge: this.segIsBridge
+            };
+            this.nodes.push(node);
+
+            if (!node.isBridge && idx > 14 && idx % 6 === 0) {
+              for (const side of [-1, 1]) {
+                if (Math.random() < 0.72) {
+                  const dist = ROAD_WIDTH * 0.5 + 34 + Math.random() * 68;
+                  this.props.push({
+                    y: worldY + (Math.random() - 0.5) * 16,
+                    x: node.x + side * dist,
+                    type: Math.random() < 0.24 ? 'pole' : 'tree',
+                    radius: 13 + Math.random() * 14,
+                    shade: Math.random()
+                  });
+                }
+              }
+            }
+
+            if ((activeWeatherId === 'CONVECTIVE_DOWNPOUR' || activeWeatherId === 'DERECHO') && !node.isBridge && idx % 13 === 0 && Math.random() < 0.66) {
+              const laneChoice = Math.random() < 0.45 ? -1 : (Math.random() < 0.85 ? 1 : 0);
+              const offset = laneChoice * LANE_WIDTH + (Math.random() - 0.5) * 16;
+              this.puddles.push({
+                y: worldY,
+                x: node.x + offset,
+                rx: 25 + Math.random() * 13,
+                ry: 40 + Math.random() * 22,
+                hit: false
+              });
+            }
+
+            if (activeWeatherId === 'DERECHO' && !node.isBridge && idx % 16 === 0 && Math.random() < 0.65) {
+              const side = Math.random() < 0.5 ? -1 : 1;
+              const offset = side * (ROAD_WIDTH * 0.34);
+              this.debris.push({
+                y: worldY,
+                x: node.x + offset,
+                side,
+                width: 66 + Math.random() * 14,
+                height: 22,
+                hit: false
+              });
+            }
+          }
+        }
+
+        sampleAt(worldY) {
+          if (worldY <= 0) return this.nodes[0] || { y: 0, x: 0, heading: 0, isBridge: false };
+          const fIdx = worldY / ROAD_STEP;
+          const i0 = Math.floor(fIdx);
+          const t = fIdx - i0;
+          const n0 = this.nodes[Math.min(i0, this.nodes.length - 1)];
+          const n1 = this.nodes[Math.min(i0 + 1, this.nodes.length - 1)];
+          return {
+            y: worldY,
+            x: n0.x + (n1.x - n0.x) * t,
+            heading: n0.heading + (n1.heading - n0.heading) * t,
+            isBridge: n0.isBridge
+          };
+        }
+
+        pruneBehind(minWorldY) {
+          this.props = this.props.filter((p) => p.y > minWorldY);
+          this.puddles = this.puddles.filter((p) => p.y > minWorldY);
+          this.debris = this.debris.filter((d) => d.y > minWorldY);
+        }
+      }
+
+      /* =====================================================================
+         5. MAIN SQUALL LINE GAME CONTROLLER
+         ===================================================================== */
+      class SquallLineGame {
+        constructor() {
+          this.canvas = document.getElementById('gameCanvas');
+          this.ctx = this.canvas.getContext('2d');
+          this.lightCanvas = document.createElement('canvas');
+          this.lightCtx = this.lightCanvas.getContext('2d');
+
+          this.sound = new SoundEngine();
+          this.road = new RoadManager();
+          this.tilt = new TiltSensorController(() => this.updateTiltUI());
+
+          this.width = 400;
+          this.height = 500;
+          this.dpr = 1;
+
+          this.state = 'START'; // 'START' | 'PLAYING' | 'PAUSED' | 'END'
+          this.mode = 'SHELTER'; // 'SHELTER' | 'ENDLESS'
+
+          // Keyboard & Independent Multi-Touch Pointer Slots
+          this.keys = { left: false, right: false, up: false, down: false };
+          this.ptrs = {
+            steerLeft: null,
+            steerRight: null,
+            steerPad: null,
+            steerPadStartX: 0,
+            steerPadStartTime: 0,
+            steerPadMoved: false,
+            gas: null,
+            brake: null,
+            // Active On-Canvas Tap/Hold-to-Steer pointer
+            canvasSteer: null // { id, x, y, dir, startTime }
+          };
+
+          // Diegetic Canvas Tap Ripples & Turn Arc Feedback
+          this.tapRipples = [];
+          this.turnArcDir = 0;
+          this.turnArcTimer = 0;
+
+          this.resetRunState();
+          this.bindEvents();
+          this.updateTiltUI();
+          this.resize();
+        }
+
+        resetRunState() {
+          this.road.reset();
+
+          this.player = {
+            worldY: 220,
+            worldX: 0,
+            carAngle: 0,           // HELD heading angle in radians (-38° .. +38°). NEVER auto-returns!
+            zeroDetentTimer: 0,
+            vx: 0,
+            speedMph: 66,
+            hull: 100,
+            lightLeftBroken: false,
+            lightRightBroken: false,
+            wipersFrozen: false,
+            frostLevel: 0,
+            wetGlass: 0,
+            hydroplaneTimer: 0,
+            iceSlipActive: false,
+            stabilityBoost: 0,
+            hitCooldown: 0,
+            shakeTimer: 0,
+            shakeMag: 0
+          };
+
+          this.dash = {
+            lights: 'LOW',   // 'LOW' | 'HIGH' | 'FOG'
+            wipers: 'OFF',   // 'OFF' | 'LOW' | 'HI'
+            defrost: false,
+            hazards: false
+          };
+
+          this.wiperPhase = 0;
+          this.wiperSign = 1;
+          this.hazardTimer = 0;
+          this.hazardLit = false;
+
+          this.cameraX = 0;
+          this.distanceMiles = 0;
+          this.stormGapMiles = 0.38;
+          this.stormMph = 48;
+          this.phase = 1;
+          this.score = 0;
+          this.multiplier = 1.0;
+          this.topMph = 66;
+          this.cleanHits = 0;
+          this.cleanTotal = 0;
+          this.runTime = 0;
+          this.openingAlertSent = false;
+
+          this.ptrs.canvasSteer = null;
+          this.tapRipples = [];
+          this.turnArcDir = 0;
+          this.turnArcTimer = 0;
+          this.tilt.manualTrimRad = 0;
+          this.tilt.manualOverrideTimer = 0;
+
+          this.weather = {
+            state: 'CLEAR',
+            currentId: 'CLEAR',
+            upcomingId: null,
+            timer: 6.2,
+            durationTotal: 6.2,
+            windDir: 1,
+            windStrength: 0,
+            rain: 0,
+            fog: 0,
+            whiteout: 0,
+            ice: 0,
+            virga: 0,
+            cleanChecked: false,
+            cleanGrace: 0,
+            lastId: null,
+            queueIdx: 0
+          };
+
+          this.schedule = [
+            { minMile: 0.22, id: 'VIRGA' },
+            { minMile: 0.68, id: 'ADVECTION_FOG' },
+            { minMile: 1.24, id: 'CONVECTIVE_DOWNPOUR' },
+            { minMile: 1.80, id: 'FREEZING_RAIN' },
+            { minMile: 2.36, id: 'MICROBURST' },
+            { minMile: 2.94, id: 'DERECHO' },
+            { minMile: 3.46, id: 'WHITEOUT' }
+          ];
+
+          this.lightningFlash = 0;
+          this.nextLightning = 5.0;
+
+          this.traffic = [];
+          this.trafficTimer = 1.8;
+          this.rearCarSpawned = false;
+          this.sparks = [];
+          this.callouts = [];
+
+          this.rainDrops = Array.from({ length: 105 }, () => ({
+            x: Math.random(), y: Math.random(), len: 10 + Math.random() * 16, spd: 0.85 + Math.random() * 0.7
+          }));
+          this.windStreaks = Array.from({ length: 34 }, () => ({
+            x: Math.random(), y: Math.random(), len: 48 + Math.random() * 82, spd: 0.8 + Math.random() * 0.8
+          }));
+          this.glassDrops = Array.from({ length: 58 }, () => ({
+            x: Math.random(), y: Math.random(), r: 2 + Math.random() * 4, a: 0
+          }));
+          this.stormHail = Array.from({ length: 36 }, () => ({
+            x: Math.random(), y: Math.random(), r: 1.8 + Math.random() * 2.4, vx: (Math.random() - 0.5) * 0.9, vy: -(0.3 + Math.random() * 0.6)
+          }));
+
+          this.setRadio('NOAA ROUTE 9 · STANDBY', 'Supercell tracking behind you. Hold speed and listen for weather alerts.', 'normal');
+          this.updateSwitchUI();
+          this.updateSteeringGaugeUI();
+          this.updateHUD();
+        }
+
+        /* -------------------------------------------------------------------
+           INPUT BINDINGS: CANVAS TAP/HOLD + MULTI-TOUCH DECK + TILT + KEYS
+           ------------------------------------------------------------------- */
+        bindEvents() {
+          window.addEventListener('resize', () => this.resize());
+          window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+              this.resize();
+              if (this.tilt.enabled) this.tilt.calibrate();
+            }, 180);
+          });
+
+          // 1. Desktop Keyboard Controls
+          window.addEventListener('keydown', (e) => {
+            const k = e.key.toLowerCase();
+            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+
+            if (k === 'm') { this.toggleMute(); return; }
+            if (k === 't' && !e.repeat) { this.handleTiltButtonPress(); return; }
+            if (k === 'p' || k === 'escape') {
+              if (this.state === 'PLAYING') this.openGuide(true);
+              else if (this.state === 'PAUSED' || !document.getElementById('guideModal').classList.contains('hidden')) this.closeGuide();
+              return;
+            }
+            if (this.state !== 'PLAYING') return;
+
+            this.sound.unlock();
+            if (k === 'arrowleft' || k === 'a') this.keys.left = true;
+            if (k === 'arrowright' || k === 'd') this.keys.right = true;
+            if (k === 'arrowup' || k === 'w') this.keys.up = true;
+            if (k === 'arrowdown' || k === 's') this.keys.down = true;
+
+            if (!e.repeat) {
+              if (k === ' ') this.snapCenterHeading();
+              if (k === '1' || k === 'l') this.cycleLights();
+              if (k === '2' || k === 'k') this.cycleWipers();
+              if (k === '3' || k === 'j') this.toggleDefrost();
+              if (k === '4' || k === 'h') this.toggleHazards();
+            }
+          });
+
+          window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if (k === 'arrowleft' || k === 'a') this.keys.left = false;
+            if (k === 'arrowright' || k === 'd') this.keys.right = false;
+            if (k === 'arrowup' || k === 'w') this.keys.up = false;
+            if (k === 'arrowdown' || k === 's') this.keys.down = false;
+          });
+
+          // 2. NEW: Direct On-Canvas Tap / Hold-to-Steer (Either Side of Car)
+          const canvas = this.canvas;
+          const getCanvasCoords = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            return {
+              x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * this.width,
+              y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * this.height
+            };
+          };
+
+          canvas.addEventListener('pointerdown', (e) => {
+            if (this.state !== 'PLAYING') return;
+            if (e.button && e.button !== 0) return; // Primary button / touch only
+            e.preventDefault();
+            this.sound.unlock();
+
+            const pt = getCanvasCoords(e);
+            const carScreen = this.worldToScreen(this.player.worldX, this.player.worldY);
+            const dir = pt.x < carScreen.x ? -1 : 1;
+
+            // Track active canvas tap pointer independently of bottom deck pedals!
+            this.ptrs.canvasSteer = {
+              id: e.pointerId,
+              x: pt.x,
+              y: pt.y,
+              dir,
+              startTime: performance.now()
+            };
+
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+            // Crisp immediate heading nudge (~6°) toward tapped side for responsive curve feathering
+            const nextAngle = Math.max(
+              -MAX_STEER_RAD,
+              Math.min(MAX_STEER_RAD, this.player.carAngle + dir * TAP_NUDGE_RAD)
+            );
+            this.player.carAngle = nextAngle;
+            this.tilt.notifyManualSteer(this.player.carAngle);
+            this.updateSteeringGaugeUI();
+
+            // Diegetic ripple + directional bumper turn arc feedback
+            this.tapRipples.push({ x: pt.x, y: pt.y, dir, life: 0.42, maxLife: 0.42 });
+            this.turnArcDir = dir;
+            this.turnArcTimer = 0.24;
+          });
+
+          canvas.addEventListener('pointermove', (e) => {
+            const cs = this.ptrs.canvasSteer;
+            if (!cs || cs.id !== e.pointerId || this.state !== 'PLAYING') return;
+            const pt = getCanvasCoords(e);
+            const carScreen = this.worldToScreen(this.player.worldX, this.player.worldY);
+            cs.x = pt.x;
+            cs.y = pt.y;
+            // Sliding across the car's centerline smoothly flips turn direction!
+            cs.dir = pt.x < carScreen.x ? -1 : 1;
+            this.turnArcDir = cs.dir;
+            this.turnArcTimer = 0.18;
+          });
+
+          const releaseCanvasSteer = (e) => {
+            if (this.ptrs.canvasSteer && this.ptrs.canvasSteer.id === e.pointerId) {
+              this.ptrs.canvasSteer = null;
+              // Heading stays locked at exact angle (heading-hold)!
+            }
+          };
+          canvas.addEventListener('pointerup', releaseCanvasSteer);
+          canvas.addEventListener('pointercancel', releaseCanvasSteer);
+          canvas.addEventListener('lostpointercapture', releaseCanvasSteer);
+
+          // 3. Instant Multi-Touch Dashboard Switches
+          const bindInstantBtn = (id, fn) => {
+            const el = document.getElementById(id);
+            el.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              this.sound.unlock();
+              fn();
+            });
+          };
+
+          bindInstantBtn('swLights', () => { if (this.state === 'PLAYING') this.cycleLights(); });
+          bindInstantBtn('swWipers', () => { if (this.state === 'PLAYING') this.cycleWipers(); });
+          bindInstantBtn('swDefrost', () => { if (this.state === 'PLAYING') this.toggleDefrost(); });
+          bindInstantBtn('swHazards', () => { if (this.state === 'PLAYING') this.toggleHazards(); });
+
+          // 4. Multi-Touch Hold Controls (Left, Right, Brake, Gas tracked independently via pointerId)
+          const bindHoldControl = (id, ptrSlot) => {
+            const el = document.getElementById(id);
+            el.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              this.sound.unlock();
+              if (this.ptrs[ptrSlot] !== null) return;
+              this.ptrs[ptrSlot] = e.pointerId;
+              el.classList.add('pressed');
+              try { el.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            const release = (e) => {
+              if (this.ptrs[ptrSlot] === e.pointerId) {
+                this.ptrs[ptrSlot] = null;
+                el.classList.remove('pressed');
+              }
+            };
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointercancel', release);
+            el.addEventListener('lostpointercapture', release);
+          };
+
+          bindHoldControl('btnSteerLeft', 'steerLeft');
+          bindHoldControl('btnSteerRight', 'steerRight');
+          bindHoldControl('btnGas', 'gas');
+          bindHoldControl('btnBrake', 'brake');
+
+          // 5. Interactive Slide-to-Aim / Tap 0° & Calibrate Steering Pad
+          const pad = document.getElementById('steerPad');
+          const applyPadSlide = (clientX) => {
+            const rect = pad.getBoundingClientRect();
+            const norm = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+            const clamped = Math.max(-1, Math.min(1, norm));
+            this.player.carAngle = Math.abs(clamped) < 0.05 ? 0 : clamped * MAX_STEER_RAD;
+            this.tilt.notifyManualSteer(this.player.carAngle);
+            this.updateSteeringGaugeUI();
+          };
+
+          pad.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            this.sound.unlock();
+            if (this.ptrs.steerPad !== null) return;
+            this.ptrs.steerPad = e.pointerId;
+            this.ptrs.steerPadStartX = e.clientX;
+            this.ptrs.steerPadStartTime = performance.now();
+            this.ptrs.steerPadMoved = false;
+            pad.classList.add('dragging');
+            try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+
+          pad.addEventListener('pointermove', (e) => {
+            if (this.ptrs.steerPad !== e.pointerId) return;
+            if (Math.abs(e.clientX - this.ptrs.steerPadStartX) > 7) {
+              this.ptrs.steerPadMoved = true;
+            }
+            if (this.ptrs.steerPadMoved && this.state === 'PLAYING') {
+              applyPadSlide(e.clientX);
+            }
+          });
+
+          const endPad = (e) => {
+            if (this.ptrs.steerPad !== e.pointerId) return;
+            const elapsed = performance.now() - this.ptrs.steerPadStartTime;
+            if (!this.ptrs.steerPadMoved && elapsed < 280 && this.state === 'PLAYING') {
+              this.snapCenterHeading();
+            }
+            this.ptrs.steerPad = null;
+            pad.classList.remove('dragging');
+          };
+          pad.addEventListener('pointerup', endPad);
+          pad.addEventListener('pointercancel', endPad);
+          pad.addEventListener('lostpointercapture', endPad);
+
+          // 6. Top Bar, Tilt Controls & Modal Handlers
+          const wireClick = (id, fn) => {
+            document.getElementById(id).addEventListener('click', (e) => {
+              e.currentTarget.blur();
+              this.sound.unlock();
+              fn();
+            });
+          };
+
+          wireClick('btnMute', () => this.toggleMute());
+          wireClick('btnTiltHud', () => this.handleTiltButtonPress());
+          wireClick('btnTiltTitle', () => this.handleTiltButtonPress());
+          wireClick('btnGuideTiltToggle', () => this.handleTiltButtonPress());
+          wireClick('btnGuideCalibrate', () => {
+            if (this.tilt.available) {
+              this.tilt.calibrate();
+              this.player.carAngle = 0;
+              this.sound.playClick(740);
+              this.updateSteeringGaugeUI();
+              this.updateTiltUI();
+              if (this.state === 'PLAYING') this.addCallout('TILT 0° CALIBRATED', '#38bdf8', false);
+            } else {
+              this.sound.playClick(340);
+            }
+          });
+
+          wireClick('btnGuide', () => {
+            if (this.state === 'PLAYING') this.openGuide(true);
+            else if (this.state === 'PAUSED') this.closeGuide();
+            else this.openGuide(false);
+          });
+          wireClick('btnStartGuide', () => this.openGuide(false));
+          wireClick('btnCloseGuide', () => this.closeGuide());
+          wireClick('btnCloseGuideBottom', () => this.closeGuide());
+          wireClick('btnQuitTitle', () => {
+            this.closeGuide();
+            this.state = 'START';
+            this.resetRunState();
+            document.getElementById('startModal').classList.remove('hidden');
+            document.getElementById('endModal').classList.add('hidden');
+          });
+
+          wireClick('modeShelterBtn', () => this.selectMode('SHELTER'));
+          wireClick('modeEndlessBtn', () => this.selectMode('ENDLESS'));
+
+          // Start Run button also triggers iOS 13+ sensor permission directly inside user gesture!
+          document.getElementById('btnStart').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            this.sound.unlock();
+            if (this.tilt.needsIOSPermission && this.tilt.permissionState === 'prompt' && !this.tilt.userDisabled) {
+              this.tilt.requestPermissionAndEnable();
+            }
+            this.startGame(this.mode);
+          });
+
+          wireClick('btnPlayAgain', () => this.startGame(this.mode));
+          wireClick('btnPlayEndless', () => this.startGame('ENDLESS'));
+        }
+
+        async handleTiltButtonPress() {
+          this.sound.playClick(640);
+          if (this.tilt.needsIOSPermission && this.tilt.permissionState === 'prompt') {
+            const ok = await this.tilt.requestPermissionAndEnable();
+            this.updateTiltUI();
+            if (this.state === 'PLAYING') {
+              this.addCallout(ok ? '📱 TILT STEERING ON' : 'TILT PERMISSION DENIED', ok ? '#38bdf8' : '#f87171', false);
+            }
+            return;
+          }
+
+          if (!this.tilt.available) {
+            this.updateTiltUI();
+            if (this.state === 'PLAYING') {
+              this.addCallout('NO TILT SENSOR DETECTED', '#94a3b8', false);
+            }
+            return;
+          }
+
+          const nowOn = await this.tilt.toggle();
+          this.updateTiltUI();
+          if (this.state === 'PLAYING') {
+            this.addCallout(nowOn ? '📱 TILT STEERING ON (0° SET)' : '📱 TILT STEERING OFF', nowOn ? '#38bdf8' : '#cbd5e1', false);
+          }
+        }
+
+        updateTiltUI() {
+          const hudBtn = document.getElementById('btnTiltHud');
+          const titleBtn = document.getElementById('btnTiltTitle');
+          const guideStatus = document.getElementById('guideSensorStatus');
+          const guideSource = document.getElementById('guideSensorSource');
+          const guideToggle = document.getElementById('btnGuideTiltToggle');
+          const padTitle = document.getElementById('steerPadTitle');
+          const padSub = document.getElementById('steerPadSub');
+          const tiltNeedle = document.getElementById('tiltNeedle');
+
+          hudBtn.classList.remove('tilt-on', 'tilt-off', 'tilt-prompt', 'tilt-na');
+          titleBtn.classList.remove('tilt-on', 'tilt-prompt');
+          guideToggle.classList.remove('active');
+
+          if (this.tilt.enabled && this.tilt.available) {
+            hudBtn.textContent = '📱TILT:ON';
+            hudBtn.classList.add('tilt-on');
+            titleBtn.textContent = '📱 Tilt Phone: ON';
+            titleBtn.classList.add('tilt-on');
+            guideStatus.textContent = 'ACTIVE';
+            guideStatus.style.color = '#38bdf8';
+            guideSource.textContent = `Source: ${this.tilt.source === 'orientation' ? 'Gyro / Orientation' : 'Accelerometer'}`;
+            guideToggle.textContent = 'TILT: ON (TURN OFF)';
+            guideToggle.classList.add('active');
+            padTitle.textContent = '▲ 0° · CAL';
+            padSub.textContent = 'TAP ZERO / SLIDE';
+            tiltNeedle.classList.remove('hidden');
+          } else if (this.tilt.needsIOSPermission && this.tilt.permissionState === 'prompt') {
+            hudBtn.textContent = '📱TILT:TAP';
+            hudBtn.classList.add('tilt-prompt');
+            titleBtn.textContent = '📱 Enable Tilt';
+            titleBtn.classList.add('tilt-prompt');
+            guideStatus.textContent = 'TAP TO ENABLE (iOS)';
+            guideStatus.style.color = '#fbbf24';
+            guideSource.textContent = 'Source: iOS Sensor Permission Ready';
+            guideToggle.textContent = 'ENABLE TILT SENSOR';
+            padTitle.textContent = '▲ 0°';
+            padSub.textContent = 'SLIDE / TAP';
+            tiltNeedle.classList.add('hidden');
+          } else if (this.tilt.available) {
+            hudBtn.textContent = '📱TILT:OFF';
+            hudBtn.classList.add('tilt-off');
+            titleBtn.textContent = '📱 Tilt Phone: OFF';
+            guideStatus.textContent = 'READY (OFF)';
+            guideStatus.style.color = '#cbd5e1';
+            guideSource.textContent = `Source: ${this.tilt.source === 'orientation' ? 'Gyro / Orientation' : 'Accelerometer'}`;
+            guideToggle.textContent = 'TILT: OFF (TURN ON)';
+            padTitle.textContent = '▲ 0°';
+            padSub.textContent = 'SLIDE / TAP';
+            tiltNeedle.classList.add('hidden');
+          } else {
+            hudBtn.textContent = 'TILT: N/A';
+            hudBtn.classList.add('tilt-na');
+            titleBtn.textContent = '📱 Tilt: N/A';
+            guideStatus.textContent = this.tilt.permissionState === 'denied' ? 'PERMISSION DENIED' : 'NOT EQUIPPED';
+            guideStatus.style.color = '#64748b';
+            guideSource.textContent = 'Source: Desktop / No Live Sensor';
+            guideToggle.textContent = 'TILT: N/A';
+            padTitle.textContent = '▲ 0°';
+            padSub.textContent = 'SLIDE / TAP';
+            tiltNeedle.classList.add('hidden');
+          }
+        }
+
+        selectMode(mode) {
+          this.mode = mode;
+          document.getElementById('modeShelterBtn').classList.toggle('selected', mode === 'SHELTER');
+          document.getElementById('modeEndlessBtn').classList.toggle('selected', mode === 'ENDLESS');
+          this.sound.playClick(540);
+        }
+
+        startGame(mode) {
+          this.mode = mode;
+          this.sound.unlock();
+          this.sound.playClick(760);
+          this.resetRunState();
+          if (this.tilt.enabled && this.tilt.available) {
+            this.tilt.calibrate();
+          }
+          this.state = 'PLAYING';
+          document.getElementById('startModal').classList.add('hidden');
+          document.getElementById('endModal').classList.add('hidden');
+          document.getElementById('guideModal').classList.add('hidden');
+          document.getElementById('chaseGoalIcon').textContent = mode === 'SHELTER' ? '🏠' : '🌪️';
+        }
+
+        openGuide(pauseGame) {
+          const quitBtn = document.getElementById('btnQuitTitle');
+          const closeTop = document.getElementById('btnCloseGuide');
+          if (pauseGame && this.state === 'PLAYING') {
+            this.state = 'PAUSED';
+            quitBtn.classList.remove('hidden');
+            closeTop.textContent = 'RESUME';
+            document.getElementById('guideHeading').textContent = 'PAUSED · FIELD GUIDE';
+          } else {
+            quitBtn.classList.add('hidden');
+            closeTop.textContent = 'CLOSE';
+            document.getElementById('guideHeading').textContent = 'WEATHER FIELD GUIDE';
+          }
+          this.updateTiltUI();
+          document.getElementById('guideModal').classList.remove('hidden');
+        }
+
+        closeGuide() {
+          document.getElementById('guideModal').classList.add('hidden');
+          if (this.state === 'PAUSED') this.state = 'PLAYING';
+        }
+
+        toggleMute() {
+          this.sound.unlock();
+          const next = !this.sound.muted;
+          this.sound.setMuted(next);
+          document.getElementById('btnMute').textContent = next ? '🔇' : '🔊';
+        }
+
+        snapCenterHeading() {
+          this.player.carAngle = 0;
+          this.player.zeroDetentTimer = 0;
+          if (this.tilt.enabled && this.tilt.available) {
+            this.tilt.calibrate();
+            this.addCallout('0° STRAIGHT · TILT ZEROED', '#38bdf8', false);
+          }
+          this.sound.playClick(720);
+          this.updateSteeringGaugeUI();
+        }
+
+        cycleLights() {
+          const order = ['LOW', 'HIGH', 'FOG'];
+          this.dash.lights = order[(order.indexOf(this.dash.lights) + 1) % 3];
+          this.sound.playClick(this.dash.lights === 'FOG' ? 500 : this.dash.lights === 'HIGH' ? 780 : 620);
+          this.updateSwitchUI();
+        }
+
+        cycleWipers() {
+          const order = ['OFF', 'LOW', 'HI'];
+          this.dash.wipers = order[(order.indexOf(this.dash.wipers) + 1) % 3];
+          this.sound.playClick(this.dash.wipers === 'HI' ? 780 : 580);
+          this.updateSwitchUI();
+        }
+
+        toggleDefrost() {
+          this.dash.defrost = !this.dash.defrost;
+          this.sound.playClick(this.dash.defrost ? 690 : 480);
+          if (this.dash.defrost && this.player.wipersFrozen) {
+            this.player.wipersFrozen = false;
+            this.addCallout('WIPERS THAWED!', '#38bdf8', false);
+          }
+          this.updateSwitchUI();
+        }
+
+        toggleHazards() {
+          this.dash.hazards = !this.dash.hazards;
+          this.hazardTimer = 0;
+          this.hazardLit = this.dash.hazards;
+          this.sound.playClick(this.dash.hazards ? 540 : 440);
+          this.updateSwitchUI();
+        }
+
+        updateSwitchUI() {
+          const swL = document.getElementById('swLights');
+          document.getElementById('valLights').textContent = this.dash.lights;
+          swL.className = 'dash-btn ' + (this.dash.lights === 'FOG' ? 'state-amber' : this.dash.lights === 'HIGH' ? 'state-blue' : 'state-white');
+
+          const swW = document.getElementById('swWipers');
+          document.getElementById('valWipers').textContent = this.player.wipersFrozen ? 'FROZEN' : this.dash.wipers;
+          swW.className = 'dash-btn ' + (this.player.wipersFrozen ? 'state-frozen' : this.dash.wipers !== 'OFF' ? 'state-blue' : '');
+
+          const swD = document.getElementById('swDefrost');
+          document.getElementById('valDefrost').textContent = this.dash.defrost ? 'ON' : 'OFF';
+          swD.className = 'dash-btn ' + (this.dash.defrost ? 'state-orange' : '');
+
+          const swH = document.getElementById('swHazards');
+          document.getElementById('valHazards').textContent = this.dash.hazards ? 'ON' : 'OFF';
+          swH.className = 'dash-btn ' + (this.dash.hazards ? 'state-red' : '');
+        }
+
+        updateSteeringGaugeUI() {
+          const deg = Math.round((this.player.carAngle * 180) / Math.PI);
+          const pct = 50 + (this.player.carAngle / MAX_STEER_RAD) * 44;
+          document.getElementById('angleNeedle').style.left = `${pct.toFixed(1)}%`;
+          document.getElementById('angleReadout').textContent = deg > 0 ? `+${deg}°` : `${deg}°`;
+          document.getElementById('steerPad').setAttribute('aria-valuenow', String(deg));
+
+          // Update live Cyan Tilt Sensor Marker if Tilt is active
+          if (this.tilt.enabled && this.tilt.available) {
+            const tPct = 50 + (this.tilt.mappedAngleRad / MAX_STEER_RAD) * 44;
+            document.getElementById('tiltNeedle').style.left = `${tPct.toFixed(1)}%`;
+          }
+        }
+
+        setRadio(station, msg, level = 'normal') {
+          const banner = document.getElementById('radioBanner');
+          const led = document.getElementById('radioLed');
+          document.getElementById('radioStation').textContent = station;
+          document.getElementById('radioMsg').textContent = msg;
+          banner.classList.remove('warning', 'severe');
+          led.className = 'radio-led';
+          if (level === 'severe') {
+            banner.classList.add('severe');
+            led.classList.add('red');
+          } else if (level === 'warning') {
+            banner.classList.add('warning');
+            led.classList.add('amber');
+          }
+        }
+
+        resize() {
+          const vp = document.getElementById('viewport');
+          const rect = vp.getBoundingClientRect();
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.width = Math.max(300, Math.floor(rect.width));
+          this.height = Math.max(200, Math.floor(rect.height));
+          this.canvas.width = Math.floor(this.width * this.dpr);
+          this.canvas.height = Math.floor(this.height * this.dpr);
+          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          this.lightCanvas.width = this.width;
+          this.lightCanvas.height = this.height;
+        }
+
+        addCallout(text, color = '#fbbf24', big = false) {
+          this.callouts.push({
+            text,
+            color,
+            big,
+            y: this.height * 0.44 - Math.min(this.callouts.length * 24, 72),
+            life: 2.35
+          });
+        }
+
+        /* -------------------------------------------------------------------
+           SIMULATION UPDATE
+           ------------------------------------------------------------------- */
+        update(dt) {
+          // Keep Field Guide live tilt angle updated even while paused
+          if (!document.getElementById('guideModal').classList.contains('hidden')) {
+            const rel = (this.tilt.filteredDeg - this.tilt.zeroOffset).toFixed(1);
+            const zero = this.tilt.zeroOffset.toFixed(1);
+            document.getElementById('guideSensorAngle').textContent = `Tilt: ${rel}° (Zero: ${zero}°)`;
+          }
+
+          if (this.state === 'START') {
+            this.player.worldY += 400 * dt;
+            this.road.ensureAhead(this.player.worldY + this.height * 1.5, 1, 'CLEAR');
+            const s = this.road.sampleAt(this.player.worldY);
+            this.player.worldX = s.x;
+            this.player.carAngle = s.heading;
+            this.cameraX += (this.road.sampleAt(this.player.worldY + 110).x - this.cameraX) * 0.08;
+            this.road.pruneBehind(this.player.worldY - 500);
+            this.sound.updateLoop(false, 0, 0, 0, 0, 0);
+            return;
+          }
+
+          if (this.state !== 'PLAYING') {
+            this.sound.updateLoop(false, 0, 0, 0, 0, 0);
+            return;
+          }
+
+          this.runTime += dt;
+
+          // Opening 0:01 Emergency Chase Alert
+          if (!this.openingAlertSent && this.runTime >= 0.9) {
+            this.openingAlertSent = true;
+            const alertText = this.mode === 'SHELTER'
+              ? 'SUPERCELL ON YOUR TAIL — HOLD SPEED TO REACH SHELTER 4.0 MI AHEAD!'
+              : 'SUPERCELL ON YOUR TAIL — OUTRUN THE CORE AS FAR AS YOU CAN!';
+            this.setRadio('EAS EMERGENCY · ROUTE 9', alertText, 'severe');
+            this.sound.playRadioAlert(true);
+            this.addCallout('OUTRUN THE SUPERCELL!', '#c084fc', true);
+          }
+
+          // 1. Phase & Storm Speed Escalation
+          this.updatePhaseAndStormSpeed();
+
+          // 2. Meteorological Broadcast Scheduler & Clean Reads
+          this.updateWeather(dt);
+
+          // 3. 4-Way Heading-Hold Steering & Wind-Only Drift Physics
+          const { skidIntensity, vyPx } = this.updatePlayerPhysics(dt);
+
+          // 4. Advance Distance, Score & Storm Chase Gap
+          const forwardMphAlongRoad = vyPx / PIXELS_PER_MPH_SEC;
+          const milesDelta = (forwardMphAlongRoad / 3600) * dt * MILES_TIME_SCALE;
+          this.distanceMiles += milesDelta;
+          this.score += milesDelta * 640 * this.multiplier;
+          if (this.player.speedMph > this.topMph) this.topMph = this.player.speedMph;
+
+          const stormDeltaMiles = (this.stormMph / 3600) * dt * MILES_TIME_SCALE;
+          this.stormGapMiles = Math.min(0.68, this.stormGapMiles + (milesDelta - stormDeltaMiles));
+
+          this.road.ensureAhead(
+            this.player.worldY + this.height * 1.85,
+            this.phase,
+            this.weather.state === 'ACTIVE' ? this.weather.currentId : 'CLEAR'
+          );
+          this.road.pruneBehind(this.player.worldY - 600);
+
+          // 5. Traffic, Puddles, Derecho Debris
+          this.updateTraffic(dt);
+          this.updateRoadHazards(dt);
+
+          // 6. Windshield, Wipers, Hazards, Lightning & Particles
+          this.updateAtmosphere(dt);
+          this.updateParticles(dt);
+
+          // 7. Procedural Web Audio
+          const stormNear = Math.max(0, 1 - this.stormGapMiles / 0.40);
+          this.sound.updateLoop(true, this.player.speedMph, this.weather.rain, this.weather.windStrength, skidIntensity, stormNear);
+
+          // 8. Check Win / Loss Conditions
+          if (this.mode === 'SHELTER' && this.distanceMiles >= SHELTER_GOAL_MILES) {
+            this.finishRun('VICTORY');
+            return;
+          }
+          if (this.stormGapMiles <= 0) {
+            this.stormGapMiles = 0;
+            this.finishRun('STORM');
+            return;
+          }
+          if (this.player.hull <= 0) {
+            this.player.hull = 0;
+            this.finishRun('WRECKED');
+            return;
+          }
+
+          // 9. Refresh HUD & Steering Gauge
+          this.updateSteeringGaugeUI();
+          this.updateHUD();
+        }
+
+        updatePhaseAndStormSpeed() {
+          let p = 1;
+          if (this.distanceMiles >= 3.0) p = 4;
+          else if (this.distanceMiles >= 2.0) p = 3;
+          else if (this.distanceMiles >= 1.0) p = 2;
+
+          if (p !== this.phase) {
+            this.phase = p;
+            this.addCallout(PHASES[p - 1].name, '#38bdf8', true);
+          }
+
+          if (this.mode === 'SHELTER') {
+            this.stormMph = 48 + Math.min(1, this.distanceMiles / SHELTER_GOAL_MILES) * 24;
+          } else {
+            this.stormMph = Math.min(84, 48 + this.distanceMiles * 5.6);
+          }
+        }
+
+        /* -------------------------------------------------------------------
+           4-WAY HEADING-HOLD STEERING & WIND-ONLY DRIFT PHYSICS
+           ------------------------------------------------------------------- */
+        updatePlayerPhysics(dt) {
+          const p = this.player;
+
+          // Combine Deck Buttons + Keyboard steering
+          let steerDir =
+            ((this.keys.right || this.ptrs.steerRight !== null) ? 1 : 0) -
+            ((this.keys.left || this.ptrs.steerLeft !== null) ? 1 : 0);
+
+          // Add On-Canvas Hold-to-Steer (after brief 0.11s tap nudge window so quick taps stay crisp)
+          const cs = this.ptrs.canvasSteer;
+          let canvasHoldActive = false;
+          if (cs) {
+            const carScreen = this.worldToScreen(p.worldX, p.worldY);
+            cs.dir = cs.x < carScreen.x ? -1 : 1;
+            const heldMs = performance.now() - cs.startTime;
+            if (heldMs > 110) {
+              steerDir = cs.dir;
+              canvasHoldActive = true;
+              this.turnArcDir = cs.dir;
+              this.turnArcTimer = 0.12;
+            }
+          }
+
+          const gasHeld = this.keys.up || this.ptrs.gas !== null;
+          const brakeHeld = this.keys.down || this.ptrs.brake !== null;
+          const isManualSteer = steerDir !== 0 || this.ptrs.steerPad !== null || cs !== null;
+
+          // 1. Manual Heading-Hold Angle Update (NEVER auto-centers on release!)
+          if (steerDir !== 0 && this.ptrs.steerPad === null) {
+            const steerRate = canvasHoldActive ? 1.38 : 1.48;
+            const prevAngle = p.carAngle;
+
+            if (p.zeroDetentTimer > 0) {
+              p.zeroDetentTimer -= dt;
+            } else {
+              let nextAngle = prevAngle + steerDir * steerRate * dt;
+              if ((prevAngle < 0 && nextAngle >= 0) || (prevAngle > 0 && nextAngle <= 0)) {
+                nextAngle = 0;
+                p.zeroDetentTimer = 0.08;
+              }
+              p.carAngle = Math.max(-MAX_STEER_RAD, Math.min(MAX_STEER_RAD, nextAngle));
+            }
+            this.tilt.notifyManualSteer(p.carAngle);
+          } else {
+            p.zeroDetentTimer = 0;
+          }
+
+          // 2. Device Orientation / Accelerometer Tilt Steering (coexists cleanly with manual controls)
+          if (this.tilt.enabled && this.tilt.available) {
+            p.carAngle = this.tilt.step(dt, p.carAngle, isManualSteer);
+          }
+
+          // Decay diegetic turn arc timer
+          if (this.turnArcTimer > 0) this.turnArcTimer = Math.max(0, this.turnArcTimer - dt);
+
+          // 3. Smart Cruise Assist + Gas / Brake Pedals
+          const curSample = this.road.sampleAt(p.worldY);
+          const onBridge = curSample.isBridge;
+          const isIcy = this.weather.ice > 0.22;
+
+          if (gasHeld) {
+            const accel = isIcy ? 19 : 30;
+            p.speedMph = Math.min(98, p.speedMph + accel * dt);
+          } else if (brakeHeld) {
+            const decel = isIcy ? 23 : 48;
+            p.speedMph = Math.max(18, p.speedMph - decel * dt);
+          } else {
+            if (p.speedMph > 84) p.speedMph -= 1.8 * dt;
+          }
+
+          // 4. Exact Heading-Vector Motion (vx = speed * sin(carAngle), vy = speed * cos(carAngle))
+          const speedPx = p.speedMph * PIXELS_PER_MPH_SEC;
+          const desiredVx = speedPx * Math.sin(p.carAngle);
+          const vyPx = speedPx * Math.cos(p.carAngle);
+
+          let understeerActive = false;
+          let grip = 1.0;
+
+          if (isIcy) {
+            grip = onBridge ? 0.16 : 0.30;
+            if (brakeHeld && p.speedMph > 44) grip *= 0.5;
+            understeerActive = true;
+          }
+          if (p.hydroplaneTimer > 0) {
+            p.hydroplaneTimer -= dt;
+            grip = Math.min(grip, 0.15);
+            understeerActive = true;
+          }
+          if (p.stabilityBoost > 0) {
+            p.stabilityBoost -= dt;
+            grip = Math.min(1.0, grip + 0.3);
+          }
+
+          if (!understeerActive) {
+            // Calm/Dry/Normal Road: Car tracks its nose strictly with ZERO unwanted drift!
+            p.vx = desiredVx;
+          } else {
+            const lagRate = 1.6 + grip * 7.5;
+            p.vx += (desiredVx - p.vx) * Math.min(1, lagRate * dt);
+          }
+
+          p.iceSlipActive = isIcy && (Math.abs(p.vx - desiredVx) > 28 || onBridge);
+
+          // 5. Lateral Crosswind Drift — STRICTLY ONLY WHEN IT IS WINDY!
+          let windDriftVx = 0;
+          if (this.weather.windStrength > 0.08) {
+            const gustPulse = 0.78 + 0.38 * Math.sin(this.runTime * 3.9) + 0.2 * Math.sin(this.runTime * 8.4);
+            windDriftVx = this.weather.windDir * this.weather.windStrength * 145 * gustPulse;
+          }
+
+          p.worldX += (p.vx + windDriftVx) * dt;
+          p.worldY += vyPx * dt;
+
+          // 6. Guardrail Boundary Collisions
+          const newSample = this.road.sampleAt(p.worldY);
+          const halfRoad = ROAD_WIDTH * 0.5 - 16;
+          const offset = p.worldX - newSample.x;
+
+          if (p.hitCooldown > 0) p.hitCooldown -= dt;
+          if (p.shakeTimer > 0) p.shakeTimer -= dt;
+
+          let scraping = false;
+          if (Math.abs(offset) > halfRoad) {
+            const side = Math.sign(offset);
+            const relLatSpeed = Math.abs((p.vx + windDriftVx) - Math.tan(newSample.heading) * vyPx);
+            p.worldX = newSample.x + side * halfRoad;
+            p.vx = Math.tan(newSample.heading) * vyPx - side * 45;
+            scraping = true;
+
+            if ((side > 0 && p.carAngle > newSample.heading) || (side < 0 && p.carAngle < newSample.heading)) {
+              p.carAngle = Math.max(-MAX_STEER_RAD, Math.min(MAX_STEER_RAD, newSample.heading - side * 0.06));
+              this.tilt.notifyManualSteer(p.carAngle);
+            }
+
+            this.spawnSparks(p.worldX + side * 14, p.worldY, -side);
+
+            if (p.hitCooldown <= 0) {
+              const dmg = Math.max(4, Math.min(14, Math.round(relLatSpeed * 0.045)));
+              this.applyDamage(dmg, side < 0 ? 'LEFT_RAIL' : 'RIGHT_RAIL', relLatSpeed > 125);
+              p.speedMph = Math.max(24, p.speedMph - 6);
+              p.hitCooldown = 0.55;
+            }
+          }
+
+          const camTarget = this.road.sampleAt(p.worldY + 125).x;
+          this.cameraX += (camTarget - this.cameraX) * Math.min(1, dt * 6.5);
+
+          let skidIntensity = 0;
+          if (scraping) skidIntensity = 0.9;
+          else if (understeerActive && Math.abs(p.vx - desiredVx) > 45) {
+            skidIntensity = Math.min(1, (Math.abs(p.vx - desiredVx) - 40) / 150);
+          }
+
+          return { skidIntensity, vyPx };
+        }
+
+        applyDamage(dmg, source, canCrackLamp) {
+          const p = this.player;
+          p.hull = Math.max(0, p.hull - dmg);
+          this.multiplier = 1.0;
+          p.shakeTimer = 0.26;
+          p.shakeMag = dmg > 10 ? 9 : 5;
+          this.sound.playImpact(dmg > 10);
+
+          if (canCrackLamp) {
+            if (source === 'LEFT_RAIL' && !p.lightLeftBroken) {
+              p.lightLeftBroken = true;
+              this.addCallout('LEFT HEADLIGHT CRACKED!', '#f87171', false);
+            } else if (source === 'RIGHT_RAIL' && !p.lightRightBroken) {
+              p.lightRightBroken = true;
+              this.addCallout('RIGHT HEADLIGHT CRACKED!', '#f87171', false);
+            } else if (source === 'FRONT' && (!p.lightLeftBroken || !p.lightRightBroken)) {
+              if (!p.lightLeftBroken) {
+                p.lightLeftBroken = true;
+                this.addCallout('LEFT HEADLIGHT CRACKED!', '#f87171', false);
+              } else {
+                p.lightRightBroken = true;
+                this.addCallout('RIGHT HEADLIGHT CRACKED!', '#f87171', false);
+              }
+            }
+          }
+        }
+
+        /* -------------------------------------------------------------------
+           METEOROLOGICAL BROADCASTS & +250 CLEAN READ EVALUATION
+           ------------------------------------------------------------------- */
+        updateWeather(dt) {
+          const w = this.weather;
+          w.timer -= dt;
+
+          const tRain = (w.state === 'ACTIVE' && (w.currentId === 'CONVECTIVE_DOWNPOUR' || w.currentId === 'DERECHO')) ? 1.0
+            : (w.state === 'ACTIVE' && w.currentId === 'FREEZING_RAIN') ? 0.45
+            : (this.phase >= 4 ? 0.24 : 0);
+          const tFog = (w.state === 'ACTIVE' && w.currentId === 'ADVECTION_FOG') ? 1.0 : 0;
+          const tWhite = (w.state === 'ACTIVE' && w.currentId === 'WHITEOUT') ? 1.0 : 0;
+          const tIce = (w.state === 'ACTIVE' && w.currentId === 'FREEZING_RAIN') ? 1.0 : 0;
+          const tVirga = (w.state === 'ACTIVE' && w.currentId === 'VIRGA') ? 1.0 : 0;
+          const tWind = (w.state === 'ACTIVE' && w.currentId === 'MICROBURST') ? 1.0
+            : (w.state === 'ACTIVE' && w.currentId === 'DERECHO') ? 0.78 : 0;
+
+          const blend = Math.min(1, dt * 1.5);
+          w.rain += (tRain - w.rain) * blend;
+          w.fog += (tFog - w.fog) * blend;
+          w.whiteout += (tWhite - w.whiteout) * blend;
+          w.ice += (tIce - w.ice) * blend;
+          w.virga += (tVirga - w.virga) * blend;
+          w.windStrength += (tWind - w.windStrength) * blend;
+
+          if (w.state === 'CLEAR') {
+            let nextId = null;
+            if (this.mode === 'SHELTER' && w.queueIdx < this.schedule.length) {
+              const item = this.schedule[w.queueIdx];
+              if (this.distanceMiles >= item.minMile && w.timer <= 0) {
+                nextId = item.id;
+                w.queueIdx++;
+              }
+            } else if (w.timer <= 0) {
+              nextId = this.pickRandomWeather(this.phase, w.lastId);
+            }
+
+            if (nextId) this.startWeatherWarning(nextId);
+          } else if (w.state === 'WARNING') {
+            if (w.timer <= 0) {
+              const def = WEATHER_DEFS[w.upcomingId];
+              w.state = 'ACTIVE';
+              w.currentId = def.id;
+              w.timer = def.duration;
+              w.durationTotal = def.duration;
+              w.cleanChecked = false;
+              w.cleanGrace = 2.6;
+              this.cleanTotal++;
+              this.rearCarSpawned = false;
+
+              this.addCallout(`ENTERING ${def.label}`, def.severe ? '#f87171' : '#fbbf24', true);
+              this.setRadio(PHASES[this.phase - 1].station, `IN ${def.label} ZONE — STAY ALERT!`, def.severe ? 'severe' : 'warning');
+            }
+          } else if (w.state === 'ACTIVE') {
+            if (!w.cleanChecked) {
+              if (w.currentId === 'VIRGA') {
+                if (this.player.speedMph < 58) {
+                  w.cleanChecked = true;
+                } else if (w.durationTotal - w.timer >= 3.0) {
+                  this.awardCleanRead('VIRGA (HELD SPEED)');
+                  w.cleanChecked = true;
+                }
+              } else {
+                w.cleanGrace -= dt;
+                if (this.checkCleanRead(w.currentId)) {
+                  this.awardCleanRead(WEATHER_DEFS[w.currentId].label);
+                  w.cleanChecked = true;
+                } else if (w.cleanGrace <= 0) {
+                  w.cleanChecked = true;
+                }
+              }
+            }
+
+            if (w.currentId === 'WHITEOUT' && !this.rearCarSpawned && w.timer < w.durationTotal - 2.6) {
+              this.rearCarSpawned = true;
+              this.spawnRearWhiteoutCar();
+            }
+
+            if (w.timer <= 0) {
+              w.lastId = w.currentId;
+              w.state = 'CLEAR';
+              w.currentId = 'CLEAR';
+              w.upcomingId = null;
+              w.timer = this.mode === 'ENDLESS' ? 4.4 : 2.8;
+              this.setRadio(
+                PHASES[this.phase - 1].station,
+                'Clearing that cell. Keep speed up to stay ahead of the Supercell!',
+                'normal'
+              );
+            }
+          }
+        }
+
+        pickRandomWeather(phase, lastId) {
+          let pool = ['VIRGA', 'ADVECTION_FOG', 'CONVECTIVE_DOWNPOUR'];
+          if (phase === 2) pool = ['VIRGA', 'ADVECTION_FOG', 'CONVECTIVE_DOWNPOUR', 'FREEZING_RAIN'];
+          if (phase === 3) pool = ['ADVECTION_FOG', 'CONVECTIVE_DOWNPOUR', 'FREEZING_RAIN', 'MICROBURST', 'DERECHO'];
+          if (phase >= 4) pool = ['FREEZING_RAIN', 'MICROBURST', 'DERECHO', 'WHITEOUT', 'CONVECTIVE_DOWNPOUR', 'ADVECTION_FOG'];
+          const opts = pool.filter((id) => id !== lastId);
+          return opts[Math.floor(Math.random() * opts.length)];
+        }
+
+        startWeatherWarning(id) {
+          const def = WEATHER_DEFS[id];
+          const w = this.weather;
+          w.state = 'WARNING';
+          w.upcomingId = id;
+          w.timer = def.warning;
+          w.durationTotal = def.warning;
+          w.windDir = Math.random() < 0.5 ? -1 : 1;
+
+          const dirStr = w.windDir > 0 ? 'RIGHT (→)' : 'LEFT (←)';
+          const msg = def.msg.replace('{DIR}', dirStr);
+          this.setRadio(PHASES[this.phase - 1].station, msg, def.severe ? 'severe' : 'warning');
+          this.sound.playRadioAlert(def.severe || this.phase >= 3);
+        }
+
+        checkCleanRead(id) {
+          const roadS = this.road.sampleAt(this.player.worldY);
+          const relX = (this.player.worldX - roadS.x) / (ROAD_WIDTH * 0.5);
+
+          switch (id) {
+            case 'ADVECTION_FOG':
+              return this.dash.lights === 'FOG' || (this.dash.lights === 'LOW' && relX > 0.22);
+            case 'CONVECTIVE_DOWNPOUR':
+              return this.dash.wipers === 'HI';
+            case 'FREEZING_RAIN':
+              return this.dash.defrost && this.player.speedMph <= 74;
+            case 'MICROBURST':
+              return (this.weather.windDir > 0 && relX < -0.05) || (this.weather.windDir < 0 && relX > 0.05);
+            case 'DERECHO':
+              return this.dash.wipers === 'HI' && Math.abs(relX) < 0.42;
+            case 'WHITEOUT':
+              return this.dash.hazards && this.dash.lights !== 'HIGH' && this.player.speedMph <= 58;
+            default:
+              return false;
+          }
+        }
+
+        awardCleanRead(label) {
+          this.cleanHits++;
+          this.multiplier = Math.min(4.0, +(this.multiplier + 0.5).toFixed(1));
+          const pts = Math.round(250 * this.multiplier);
+          this.score += pts;
+          this.player.stabilityBoost = 3.0;
+          this.sound.playCleanRead();
+          this.addCallout(`+${pts} CLEAN READ: ${label}`, '#34d399', true);
+        }
+
+        /* -------------------------------------------------------------------
+           TRAFFIC, PUDDLES, DEBRIS & ATMOSPHERIC EFFECTS
+           ------------------------------------------------------------------- */
+        updateTraffic(dt) {
+          const phaseCfg = PHASES[Math.min(this.phase - 1, 3)];
+          this.trafficTimer -= dt;
+
+          if (this.trafficTimer <= 0 && this.traffic.length < 6) {
+            this.trafficTimer = phaseCfg.trafficGap * (0.75 + Math.random() * 0.5);
+            const spawnY = this.player.worldY + this.height * 1.15;
+            const lane = Math.floor(Math.random() * 3) - 1;
+            const isSemi = this.phase >= 2 && Math.random() < 0.30;
+
+            if (!this.traffic.some((c) => Math.abs(c.worldY - spawnY) < 175 && c.lane === lane)) {
+              const palette = ['#cbd5e1', '#64748b', '#3b82f6', '#dc2626', '#10b981', '#eab308'];
+              this.traffic.push({
+                worldY: spawnY,
+                lane,
+                laneOffset: lane * LANE_WIDTH,
+                swayPhase: Math.random() * Math.PI * 2,
+                speedMph: isSemi ? (39 + Math.random() * 10) : (45 + Math.random() * 16),
+                isSemi,
+                isRear: false,
+                swerving: false,
+                honked: false,
+                width: isSemi ? 40 : 28,
+                length: isSemi ? 110 : 54,
+                color: isSemi ? '#e2e8f0' : palette[Math.floor(Math.random() * palette.length)],
+                hit: false
+              });
+            }
+          }
+
+          const p = this.player;
+          for (let i = this.traffic.length - 1; i >= 0; i--) {
+            const c = this.traffic[i];
+
+            if (c.isRear) {
+              const distBehind = p.worldY - c.worldY;
+              const pOffset = p.worldX - this.road.sampleAt(p.worldY).x;
+              if (this.dash.hazards && distBehind < 230 && !c.swerving) {
+                c.swerving = true;
+                c.targetOffset = pOffset > 0 ? -LANE_WIDTH : LANE_WIDTH;
+                c.speedMph = Math.max(24, p.speedMph - 8);
+                this.addCallout('HAZARDS SEEN — CAR SWERVED!', '#34d399', false);
+              }
+              if (c.swerving) {
+                c.laneOffset += (c.targetOffset - c.laneOffset) * Math.min(1, dt * 4.5);
+              } else {
+                c.laneOffset += (pOffset - c.laneOffset) * Math.min(1, dt * 3.5);
+                if (distBehind < 180 && distBehind > 140 && !c.honked) {
+                  c.honked = true;
+                  this.sound.playHorn();
+                }
+              }
+            }
+
+            c.worldY += c.speedMph * PIXELS_PER_MPH_SEC * dt;
+            const node = this.road.sampleAt(c.worldY);
+            let sway = 0;
+            if (c.isSemi && this.weather.windStrength > 0.25) {
+              c.swayPhase += dt * 4.5;
+              sway = Math.sin(c.swayPhase) * 14 * this.weather.windStrength + this.weather.windDir * 9 * this.weather.windStrength;
+            }
+            c.worldX = node.x + c.laneOffset + sway;
+            c.angle = node.heading;
+
+            if (c.isSemi && this.weather.rain > 0.35 && Math.abs(c.worldY - p.worldY) < 82 && Math.abs(c.worldX - p.worldX) < 70) {
+              p.wetGlass = Math.min(1, p.wetGlass + dt * 0.65);
+            }
+
+            if (!c.hit) {
+              const dx = Math.abs(c.worldX - p.worldX);
+              const dy = Math.abs(c.worldY - p.worldY);
+              if (dx < (c.width + 26) * 0.45 && dy < (c.length + 50) * 0.45) {
+                c.hit = true;
+                this.spawnSparks((c.worldX + p.worldX) * 0.5, (c.worldY + p.worldY) * 0.5, Math.sign(p.worldX - c.worldX) || 1);
+                if (c.isRear) {
+                  this.applyDamage(20, 'REAR', false);
+                  p.speedMph = Math.min(98, p.speedMph + 12);
+                  c.speedMph = Math.max(20, p.speedMph - 24);
+                  this.addCallout('REAR-ENDED! USE HAZARDS!', '#ef4444', true);
+                } else {
+                  this.applyDamage(16, 'FRONT', true);
+                  p.speedMph = Math.max(24, c.speedMph - 10);
+                  this.addCallout('COLLISION!', '#ef4444', false);
+                }
+              }
+            }
+
+            if (c.worldY < p.worldY - 400 || c.worldY > p.worldY + this.height * 1.55) {
+              this.traffic.splice(i, 1);
+            }
+          }
+        }
+
+        spawnRearWhiteoutCar() {
+          const p = this.player;
+          const offset = p.worldX - this.road.sampleAt(p.worldY).x;
+          this.traffic.push({
+            worldY: p.worldY - 320,
+            lane: 0,
+            laneOffset: offset,
+            targetOffset: offset,
+            swayPhase: 0,
+            speedMph: Math.max(76, p.speedMph + 22),
+            isSemi: false,
+            isRear: true,
+            swerving: false,
+            honked: false,
+            width: 28,
+            length: 54,
+            color: '#f8fafc',
+            hit: false
+          });
+        }
+
+        updateRoadHazards(dt) {
+          const p = this.player;
+
+          for (const pud of this.road.puddles) {
+            if (pud.hit) continue;
+            const dx = (p.worldX - pud.x) / pud.rx;
+            const dy = (p.worldY - pud.y) / pud.ry;
+            if (dx * dx + dy * dy < 1.0) {
+              pud.hit = true;
+              if (p.speedMph > 50) {
+                p.hydroplaneTimer = 0.9;
+                p.wetGlass = Math.min(1, p.wetGlass + 0.35);
+                this.sound.playWiper();
+                this.addCallout('HYDROPLANING!', '#38bdf8', false);
+              }
+            }
+          }
+
+          for (const deb of this.road.debris) {
+            if (deb.hit) continue;
+            if (Math.abs(p.worldX - deb.x) < deb.width * 0.46 + 12 && Math.abs(p.worldY - deb.y) < deb.height * 0.5 + 22) {
+              deb.hit = true;
+              this.applyDamage(14, 'FRONT', true);
+              p.speedMph = Math.max(24, p.speedMph - 14);
+              this.spawnSparks(deb.x, deb.y, -deb.side);
+              this.addCallout('STRUCK FALLEN BRANCH!', '#f87171', false);
+            }
+          }
+        }
+
+        updateAtmosphere(dt) {
+          const p = this.player;
+          const w = this.weather;
+
+          if (w.ice > 0.45 && this.dash.wipers !== 'OFF' && !this.dash.defrost && !p.wipersFrozen) {
+            p.wipersFrozen = true;
+            this.sound.playImpact(false);
+            this.addCallout('WIPERS FROZEN — TURN DEFROST ON!', '#67e8f9', true);
+            this.updateSwitchUI();
+          }
+
+          if (w.ice > 0.3 && !this.dash.defrost) {
+            p.frostLevel = Math.min(1, p.frostLevel + dt * 0.14);
+          } else {
+            p.frostLevel = Math.max(0, p.frostLevel - dt * (this.dash.defrost ? 0.4 : 0.15));
+          }
+
+          const fill = w.rain * 0.28 + w.whiteout * 0.12;
+          const clear = p.wipersFrozen ? 0 : (this.dash.wipers === 'HI' ? 0.56 : this.dash.wipers === 'LOW' ? 0.22 : 0);
+          p.wetGlass = Math.max(0, Math.min(1, p.wetGlass + (fill - clear) * dt));
+
+          for (const d of this.glassDrops) {
+            if (p.wetGlass > 0.05) {
+              d.a = Math.min(0.85, d.a + dt * p.wetGlass * 0.9);
+              d.y += dt * (0.04 + (p.speedMph / 98) * 0.09);
+              if (d.y > 1) { d.y = 0; d.x = Math.random(); }
+            } else {
+              d.a = Math.max(0, d.a - dt * 1.3);
+            }
+          }
+
+          if (this.dash.wipers !== 'OFF' && !p.wipersFrozen) {
+            this.wiperPhase += dt * (this.dash.wipers === 'HI' ? 7.4 : 3.8);
+            const sign = Math.sign(Math.cos(this.wiperPhase));
+            if (sign !== this.wiperSign) {
+              this.wiperSign = sign;
+              if (w.rain > 0.05 || p.wetGlass > 0.08) this.sound.playWiper();
+            }
+            const wipeX = 0.5 + Math.sin(this.wiperPhase) * 0.36;
+            for (const d of this.glassDrops) {
+              if (d.y > 0.3 && Math.abs(d.x - wipeX) < 0.09) d.a *= 0.25;
+            }
+          }
+
+          if (this.dash.hazards) {
+            this.hazardTimer += dt;
+            if (this.hazardTimer >= 0.36) {
+              this.hazardTimer = 0;
+              this.hazardLit = !this.hazardLit;
+              this.sound.playHazardTick(this.hazardLit);
+            }
+          } else {
+            this.hazardLit = false;
+          }
+
+          if (this.lightningFlash > 0) this.lightningFlash = Math.max(0, this.lightningFlash - dt * 2.8);
+          if (this.phase >= 3 || w.currentId === 'DERECHO' || w.currentId === 'CONVECTIVE_DOWNPOUR' || this.stormGapMiles < 0.22) {
+            this.nextLightning -= dt;
+            if (this.nextLightning <= 0) {
+              this.lightningFlash = 1.0;
+              this.nextLightning = this.phase >= 4 ? (3.0 + Math.random() * 3.8) : (5.8 + Math.random() * 5.0);
+              const thunderPower = Math.min(1, 0.5 + (1 - Math.min(1, this.stormGapMiles / 0.5)) * 0.5);
+              setTimeout(() => { if (this.state === 'PLAYING') this.sound.playThunder(thunderPower); }, 240);
+            }
+          }
+
+          for (const r of this.rainDrops) {
+            r.y += dt * (1.2 + (p.speedMph / 98) * 1.4) * r.spd;
+            r.x += dt * (w.windDir * w.windStrength * 0.9);
+            if (r.y > 1) { r.y = -0.04; r.x = Math.random(); }
+            if (r.x > 1.1) r.x = -0.04;
+            if (r.x < -0.1) r.x = 1.04;
+          }
+          for (const ws of this.windStreaks) {
+            ws.x += dt * w.windDir * (1.5 + w.windStrength * 2.3) * ws.spd;
+            ws.y += dt * 0.32;
+            if (ws.x > 1.2) { ws.x = -0.2; ws.y = Math.random(); }
+            if (ws.x < -0.2) { ws.x = 1.2; ws.y = Math.random(); }
+            if (ws.y > 1.1) ws.y = -0.1;
+          }
+          for (const h of this.stormHail) {
+            h.x += h.vx * dt;
+            h.y += h.vy * dt;
+            if (h.y < 0) { h.y = 1; h.x = Math.random(); }
+            if (h.x < 0) h.x = 1;
+            if (h.x > 1) h.x = 0;
+          }
+        }
+
+        spawnSparks(wx, wy, dirX) {
+          for (let i = 0; i < 10; i++) {
+            this.sparks.push({
+              x: wx, y: wy + (Math.random() - 0.5) * 16,
+              vx: dirX * (60 + Math.random() * 140) + (Math.random() - 0.5) * 40,
+              vy: -(60 + Math.random() * 150),
+              life: 0.22 + Math.random() * 0.22,
+              color: Math.random() < 0.5 ? '#fef08a' : '#fb923c'
+            });
+          }
+        }
+
+        updateParticles(dt) {
+          for (let i = this.sparks.length - 1; i >= 0; i--) {
+            const s = this.sparks[i];
+            s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+            if (s.life <= 0) this.sparks.splice(i, 1);
+          }
+          for (let i = this.callouts.length - 1; i >= 0; i--) {
+            const c = this.callouts[i];
+            c.y -= 25 * dt; c.life -= dt;
+            if (c.life <= 0) this.callouts.splice(i, 1);
+          }
+          for (let i = this.tapRipples.length - 1; i >= 0; i--) {
+            this.tapRipples[i].life -= dt;
+            if (this.tapRipples[i].life <= 0) this.tapRipples.splice(i, 1);
+          }
+        }
+
+        /* -------------------------------------------------------------------
+           HUD UPDATE (STORM CHASE TRACK, SPEED DELTA, BADGES, RADIO)
+           ------------------------------------------------------------------- */
+        updateHUD() {
+          const p = this.player;
+          const w = this.weather;
+
+          let carPct = 50;
+          let stormPct = 15;
+          if (this.mode === 'SHELTER') {
+            const carNorm = Math.min(1, this.distanceMiles / SHELTER_GOAL_MILES);
+            const stormDist = Math.max(0, this.distanceMiles - this.stormGapMiles);
+            const stormNorm = Math.min(carNorm, stormDist / SHELTER_GOAL_MILES);
+            carPct = 14 + carNorm * 80;
+            stormPct = Math.max(6, Math.min(carPct - 2, 14 + stormNorm * 80 - (this.stormGapMiles > 0 ? 4 : 0)));
+            document.getElementById('hudDistLabel').textContent = `🏠 ${this.distanceMiles.toFixed(2)}/${SHELTER_GOAL_MILES.toFixed(1)}mi`;
+          } else {
+            carPct = 76;
+            stormPct = Math.max(8, 76 - (this.stormGapMiles / 0.68) * 64);
+            document.getElementById('hudDistLabel').textContent = `🛣️ ${this.distanceMiles.toFixed(2)} mi`;
+          }
+
+          document.getElementById('chaseStormFill').style.width = `${stormPct.toFixed(1)}%`;
+          document.getElementById('chaseStormIcon').style.left = `${stormPct.toFixed(1)}%`;
+          document.getElementById('chaseCarIcon').style.left = `${carPct.toFixed(1)}%`;
+
+          const trackWrap = document.getElementById('chaseTrackWrap');
+          const gapEl = document.getElementById('hudStormGap');
+          trackWrap.classList.remove('warn-amber', 'warn-red');
+          gapEl.className = 'chase-gap-label';
+
+          if (this.stormGapMiles < 0.10) {
+            trackWrap.classList.add('warn-red');
+            gapEl.classList.add('red');
+            gapEl.textContent = `⚠️ STORM: ${Math.round(this.stormGapMiles * 5280)} ft`;
+          } else if (this.stormGapMiles < 0.20) {
+            trackWrap.classList.add('warn-amber');
+            gapEl.classList.add('amber');
+            gapEl.textContent = `⛈️ STORM: ${this.stormGapMiles.toFixed(2)} mi`;
+          } else {
+            gapEl.textContent = `⛈️ STORM: ${this.stormGapMiles.toFixed(2)} mi`;
+          }
+
+          const youMph = Math.round(p.speedMph);
+          const stMph = Math.round(this.stormMph);
+          const delta = Math.round(p.speedMph * Math.cos(p.carAngle) - this.stormMph);
+
+          document.getElementById('hudYouMph').textContent = `${youMph} MPH`;
+          document.getElementById('hudStormMph').textContent = `⛈️${stMph}`;
+          const deltaEl = document.getElementById('hudSpeedDelta');
+          if (delta >= 2) {
+            deltaEl.textContent = `+${delta} GAINING`;
+            deltaEl.className = 'spd-delta gain';
+          } else if (delta <= -2) {
+            deltaEl.textContent = `${delta} LOSING`;
+            deltaEl.className = 'spd-delta lose';
+          } else {
+            deltaEl.textContent = `±0 EVEN`;
+            deltaEl.className = 'spd-delta even';
+          }
+
+          const hullPct = Math.round(p.hull);
+          document.getElementById('hudHullPct').textContent = `${hullPct}%`;
+          document.getElementById('hudHullPct').style.color = hullPct > 55 ? '#34d399' : hullPct > 28 ? '#fbbf24' : '#f87171';
+          const hullBar = document.getElementById('hudHullBar');
+          hullBar.style.width = `${hullPct}%`;
+          hullBar.style.background = hullPct > 55 ? '#10b981' : hullPct > 28 ? '#f59e0b' : '#ef4444';
+
+          document.getElementById('hudScore').textContent = String(Math.floor(this.score)).padStart(5, '0');
+          document.getElementById('hudMult').textContent = `x${this.multiplier.toFixed(1)}`;
+
+          const pill = document.getElementById('radioTimerPill');
+          const bar = document.getElementById('radioBarFill');
+          if (w.state === 'WARNING') {
+            pill.classList.remove('hidden', 'active-zone');
+            pill.textContent = `INCOMING ${Math.max(0, w.timer).toFixed(1)}s`;
+            bar.style.width = `${Math.min(100, (1 - w.timer / w.durationTotal) * 100)}%`;
+            bar.style.background = '#f59e0b';
+          } else if (w.state === 'ACTIVE') {
+            pill.classList.remove('hidden');
+            pill.classList.add('active-zone');
+            pill.textContent = `ACTIVE · ${Math.ceil(w.timer)}s`;
+            bar.style.width = `${Math.max(0, (w.timer / w.durationTotal) * 100)}%`;
+            bar.style.background = '#ef4444';
+          } else {
+            pill.classList.add('hidden');
+            bar.style.width = '0%';
+          }
+
+          const bWind = document.getElementById('badgeWind');
+          if (w.windStrength > 0.12 || (w.state === 'WARNING' && (w.upcomingId === 'MICROBURST' || w.upcomingId === 'DERECHO'))) {
+            bWind.classList.remove('hidden');
+            const mph = Math.round(35 + Math.max(w.windStrength, 0.35) * 35);
+            bWind.textContent = w.windDir > 0 ? `WIND ${mph} MPH →` : `← WIND ${mph} MPH`;
+          } else {
+            bWind.classList.add('hidden');
+          }
+
+          document.getElementById('badgeIce').classList.toggle('hidden', !p.iceSlipActive);
+          document.getElementById('badgeHydro').classList.toggle('hidden', p.hydroplaneTimer <= 0);
+
+          const bDmg = document.getElementById('badgeDamage');
+          if (p.wipersFrozen) {
+            bDmg.classList.remove('hidden');
+            bDmg.textContent = '❄ WIPERS FROZEN';
+          } else if (p.lightLeftBroken && p.lightRightBroken) {
+            bDmg.classList.remove('hidden');
+            bDmg.textContent = '⚠ BOTH LAMPS CRACKED';
+          } else if (p.lightLeftBroken || p.lightRightBroken) {
+            bDmg.classList.remove('hidden');
+            bDmg.textContent = p.lightLeftBroken ? '⚠ L-LAMP CRACKED' : '⚠ R-LAMP CRACKED';
+          } else {
+            bDmg.classList.add('hidden');
+          }
+        }
+
+        finishRun(reason) {
+          this.state = 'END';
+          this.ptrs.canvasSteer = null;
+          this.sound.updateLoop(false, 0, 0, 0, 0, 0);
+
+          const badge = document.getElementById('endBadge');
+          const title = document.getElementById('endTitle');
+          const sub = document.getElementById('endSubtitle');
+
+          if (reason === 'VICTORY') {
+            badge.textContent = 'EVACUATION COMPLETE';
+            badge.style.background = 'rgba(16, 185, 129, 0.22)';
+            badge.style.borderColor = '#10b981';
+            badge.style.color = '#a7f3d0';
+            title.textContent = '🏠 SHELTER REACHED!';
+            sub.textContent = 'You outran the chasing supercell and pulled safely inside the highway bunker!';
+            this.score += Math.round(1000 + this.player.hull * 10);
+            this.sound.playCleanRead();
+          } else if (reason === 'STORM') {
+            badge.textContent = 'SUPERCELL IMPACT';
+            badge.style.background = 'rgba(239, 68, 68, 0.25)';
+            badge.style.borderColor = '#ef4444';
+            badge.style.color = '#fecaca';
+            title.textContent = '⛈️ OVERTAKEN BY THE SUPERCELL';
+            sub.textContent = 'The chasing storm wall swallowed your rear bumper. Hold speed on straightaways and Virga fake-outs!';
+            this.sound.playThunder(1.0);
+          } else {
+            badge.textContent = 'CHASSIS FAILURE';
+            badge.style.background = 'rgba(245, 158, 11, 0.24)';
+            badge.style.borderColor = '#f59e0b';
+            badge.style.color = '#fde68a';
+            title.textContent = 'VEHICLE DISABLED';
+            sub.textContent = 'Heavy impacts wrecked your chassis. Tap or tilt smoothly into slanted bends and dodge Derecho branches.';
+            this.sound.playImpact(true);
+          }
+
+          document.getElementById('endScore').textContent = Math.floor(this.score).toLocaleString();
+          document.getElementById('endDist').textContent = `${this.distanceMiles.toFixed(2)} mi`;
+          document.getElementById('endClean').textContent = `${this.cleanHits} / ${this.cleanTotal}`;
+          document.getElementById('endTopMph').textContent = `${Math.round(this.topMph)} MPH`;
+          document.getElementById('endModal').classList.remove('hidden');
+        }
+
+        /* =====================================================================
+           6. CANVAS RENDERING PIPELINE
+           ===================================================================== */
+        worldToScreen(wx, wy) {
+          const anchorY = this.height * 0.72;
+          const sx = this.player.shakeTimer > 0 ? (Math.random() - 0.5) * this.player.shakeMag : 0;
+          const sy = this.player.shakeTimer > 0 ? (Math.random() - 0.5) * this.player.shakeMag : 0;
+          return {
+            x: this.width * 0.5 + (wx - this.cameraX) + sx,
+            y: anchorY - (wy - this.player.worldY) + sy
+          };
+        }
+
+        render() {
+          const ctx = this.ctx;
+          const w = this.width;
+          const h = this.height;
+
+          // 1. Ground Terrain
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          if (this.phase === 1) { bg.addColorStop(0, '#182921'); bg.addColorStop(1, '#0f1b16'); }
+          else if (this.phase === 2) { bg.addColorStop(0, '#111d1d'); bg.addColorStop(1, '#0a1316'); }
+          else { bg.addColorStop(0, '#0a1019'); bg.addColorStop(1, '#060a11'); }
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // 2. Curved Highway, Bridges, Fog Line & Guardrails
+          this.renderHighway(ctx);
+
+          // 3. Puddles, Derecho Debris & Shelter Finish Gantry
+          this.renderRoadFeatures(ctx);
+
+          // 4. Roadside Trees & Poles
+          this.renderProps(ctx);
+
+          // 5. AI Traffic & Player Car (with bumper aim notch + directional turn arc)
+          this.renderTraffic(ctx);
+          this.renderPlayerCar(ctx);
+
+          // 6. Guardrail Sparks
+          this.renderSparks(ctx);
+
+          // 7. Dynamic Night Darkness + Headlight Cones + Lightning Flash
+          this.renderLighting(ctx);
+
+          // 8. Atmospheric Weather (Fog, Whiteout, High-Beam Glare, Rain, Wind)
+          this.renderWeatherEffects(ctx);
+
+          // 9. Chasing Supercell Storm Wall rising from Bottom Edge
+          this.renderChasingStormWall(ctx);
+
+          // 10. Windshield Layer (Droplets, Wipers, Creeping Edge Frost)
+          this.renderWindshield(ctx);
+
+          // 11. Diegetic Tap-to-Steer Ripples & Active Hold Chevron Indicator
+          this.renderTapSteerFeedback(ctx);
+
+          // 12. Floating Arcade Callouts
+          this.renderCallouts(ctx);
+        }
+
+        renderHighway(ctx) {
+          const minWY = this.player.worldY - this.height * 0.36;
+          const maxWY = this.player.worldY + this.height * 0.86;
+          const iStart = Math.max(0, Math.floor(minWY / ROAD_STEP));
+          const iEnd = Math.min(this.road.nodes.length - 1, Math.ceil(maxWY / ROAD_STEP));
+          const halfW = ROAD_WIDTH * 0.5;
+          const shW = halfW + 15;
+          const isIce = this.weather.ice > 0.25;
+          const isWet = this.weather.rain > 0.2 || isIce;
+
+          for (let i = iStart; i < iEnd; i++) {
+            const n0 = this.road.nodes[i];
+            const n1 = this.road.nodes[i + 1];
+            const p0 = this.worldToScreen(n0.x, n0.y);
+            const p1 = this.worldToScreen(n1.x, n1.y);
+
+            if (n0.isBridge) {
+              ctx.fillStyle = '#051424';
+              ctx.fillRect(0, p1.y, this.width, p0.y - p1.y + 1);
+            }
+
+            ctx.fillStyle = n0.isBridge ? '#475569' : '#1d232c';
+            ctx.beginPath();
+            ctx.moveTo(p0.x - shW, p0.y + 1); ctx.lineTo(p0.x + shW, p0.y + 1);
+            ctx.lineTo(p1.x + shW, p1.y); ctx.lineTo(p1.x - shW, p1.y);
+            ctx.closePath();
+            ctx.fill();
+
+            if (n0.isBridge) ctx.fillStyle = isIce ? '#5d7b99' : '#4b5563';
+            else if (isIce) ctx.fillStyle = '#233447';
+            else if (isWet) ctx.fillStyle = '#1e2836';
+            else ctx.fillStyle = (i % 2 === 0) ? '#2a3240' : '#272f3c';
+
+            ctx.beginPath();
+            ctx.moveTo(p0.x - halfW, p0.y + 1); ctx.lineTo(p0.x + halfW, p0.y + 1);
+            ctx.lineTo(p1.x + halfW, p1.y); ctx.lineTo(p1.x - halfW, p1.y);
+            ctx.closePath();
+            ctx.fill();
+
+            if (isIce && i % 4 === 0) {
+              ctx.strokeStyle = n0.isBridge ? 'rgba(186, 230, 253, 0.38)' : 'rgba(147, 197, 253, 0.18)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(p0.x - halfW * 0.62, p0.y); ctx.lineTo(p1.x - halfW * 0.54, p1.y);
+              ctx.moveTo(p0.x + halfW * 0.44, p0.y); ctx.lineTo(p1.x + halfW * 0.54, p1.y);
+              ctx.stroke();
+            }
+
+            if (n0.isBridge && i % 6 === 0) {
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(p0.x - halfW, p0.y); ctx.lineTo(p0.x + halfW, p0.y);
+              ctx.stroke();
+            }
+
+            ctx.strokeStyle = n0.isBridge ? '#94a3b8' : '#64748b';
+            ctx.lineWidth = n0.isBridge ? 5 : 3.5;
+            ctx.beginPath();
+            ctx.moveTo(p0.x - halfW - 6, p0.y); ctx.lineTo(p1.x - halfW - 6, p1.y);
+            ctx.moveTo(p0.x + halfW + 6, p0.y); ctx.lineTo(p1.x + halfW + 6, p1.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(p0.x - halfW + 5, p0.y); ctx.lineTo(p1.x - halfW + 5, p1.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = this.dash.lights === 'FOG' ? '#fef08a' : '#ffffff';
+            ctx.lineWidth = this.dash.lights === 'FOG' ? 4.2 : 3.2;
+            ctx.beginPath();
+            ctx.moveTo(p0.x + halfW - 5, p0.y); ctx.lineTo(p1.x + halfW - 5, p1.y);
+            ctx.stroke();
+
+            if (Math.floor(i / 2) % 2 === 0) {
+              ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+              ctx.lineWidth = 2.5;
+              const ld = ROAD_WIDTH / 6;
+              ctx.beginPath();
+              ctx.moveTo(p0.x - ld, p0.y); ctx.lineTo(p1.x - ld, p1.y);
+              ctx.moveTo(p0.x + ld, p0.y); ctx.lineTo(p1.x + ld, p1.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        renderRoadFeatures(ctx) {
+          for (const pud of this.road.puddles) {
+            const pos = this.worldToScreen(pud.x, pud.y);
+            if (pos.y < -80 || pos.y > this.height + 80) continue;
+            ctx.save();
+            ctx.translate(pos.x, pos.y);
+            ctx.fillStyle = 'rgba(14, 116, 144, 0.42)';
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pud.rx, pud.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (const deb of this.road.debris) {
+            const pos = this.worldToScreen(deb.x, deb.y);
+            if (pos.y < -60 || pos.y > this.height + 60) continue;
+            ctx.save();
+            ctx.translate(pos.x, pos.y);
+            ctx.rotate(deb.side * 0.18);
+            ctx.fillStyle = '#451a03';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            drawRoundRect(ctx, -deb.width * 0.5, -7, deb.width, 14, 5);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#14532d';
+            ctx.beginPath();
+            ctx.arc(-deb.width * 0.28, -4, 10, 0, Math.PI * 2);
+            ctx.arc(deb.width * 0.22, 3, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          if (this.mode === 'SHELTER' && this.distanceMiles > SHELTER_GOAL_MILES - 0.26) {
+            const leftMi = SHELTER_GOAL_MILES - this.distanceMiles;
+            const pxAhead = (leftMi / MILES_TIME_SCALE) * 3600 * PIXELS_PER_MPH_SEC;
+            const finWY = this.player.worldY + pxAhead;
+            const s = this.road.sampleAt(finWY);
+            const pos = this.worldToScreen(s.x, finWY);
+            if (pos.y > -120 && pos.y < this.height + 120) {
+              ctx.save();
+              ctx.translate(pos.x, pos.y);
+              ctx.fillStyle = '#09111f';
+              ctx.strokeStyle = '#10b981';
+              ctx.lineWidth = 3;
+              ctx.fillRect(-ROAD_WIDTH * 0.6, -19, ROAD_WIDTH * 1.2, 38);
+              ctx.strokeRect(-ROAD_WIDTH * 0.6, -19, ROAD_WIDTH * 1.2, 38);
+              ctx.fillStyle = '#34d399';
+              ctx.font = '900 13px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('🏠 HIGHWAY SHELTER EXIT 🏠', 0, 1);
+              ctx.restore();
+            }
+          }
+        }
+
+        renderProps(ctx) {
+          for (const prop of this.road.props) {
+            const pos = this.worldToScreen(prop.x, prop.y);
+            if (pos.y < -50 || pos.y > this.height + 50 || pos.x < -50 || pos.x > this.width + 50) continue;
+            if (prop.type === 'pole') {
+              ctx.fillStyle = '#64748b';
+              ctx.beginPath(); ctx.arc(pos.x, pos.y, 4, 0, Math.PI * 2); ctx.fill();
+            } else {
+              const bend = this.weather.windDir * this.weather.windStrength * 8;
+              ctx.fillStyle = prop.shade > 0.5 ? '#0f2f20' : '#143b28';
+              ctx.beginPath(); ctx.arc(pos.x + bend, pos.y, prop.radius, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#1b4f35';
+              ctx.beginPath(); ctx.arc(pos.x + bend * 1.3 - 2, pos.y - 2, prop.radius * 0.6, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+
+        renderTraffic(ctx) {
+          for (const c of this.traffic) {
+            const pos = this.worldToScreen(c.worldX, c.worldY);
+            if (pos.y < -140 || pos.y > this.height + 140) continue;
+            ctx.save();
+            ctx.translate(pos.x, pos.y);
+            ctx.rotate(c.angle);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            drawRoundRect(ctx, -c.width * 0.5 + 4, -c.length * 0.5 + 5, c.width, c.length, 6);
+            ctx.fill();
+
+            if (c.isSemi) {
+              ctx.fillStyle = '#cbd5e1';
+              ctx.strokeStyle = '#64748b';
+              ctx.lineWidth = 1.5;
+              drawRoundRect(ctx, -c.width * 0.5, -c.length * 0.25, c.width, c.length * 0.75, 4);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#991b1b';
+              drawRoundRect(ctx, -c.width * 0.44, -c.length * 0.5, c.width * 0.88, c.length * 0.24, 5);
+              ctx.fill();
+              ctx.fillStyle = '#0f172a';
+              ctx.fillRect(-c.width * 0.34, -c.length * 0.44, c.width * 0.68, 9);
+            } else {
+              ctx.fillStyle = c.color;
+              drawRoundRect(ctx, -c.width * 0.5, -c.length * 0.5, c.width, c.length, 7);
+              ctx.fill();
+              ctx.fillStyle = '#0f172a';
+              drawRoundRect(ctx, -c.width * 0.38, -c.length * 0.22, c.width * 0.76, c.length * 0.48, 4);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = '#fef9c3';
+            ctx.fillRect(-c.width * 0.42, -c.length * 0.5, 6, 3);
+            ctx.fillRect(c.width * 0.42 - 6, -c.length * 0.5, 6, 3);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-c.width * 0.42, c.length * 0.5 - 3, 7, 3);
+            ctx.fillRect(c.width * 0.42 - 7, c.length * 0.5 - 3, 7, 3);
+            ctx.restore();
+          }
+        }
+
+        renderPlayerCar(ctx) {
+          const p = this.player;
+          const pos = this.worldToScreen(p.worldX, p.worldY);
+          const cw = 28;
+          const ch = 54;
+
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(p.carAngle);
+
+          // Subtle Heading Aim Notch ahead of front bumper
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.52)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(0, -ch * 0.5 - 6);
+          ctx.lineTo(0, -ch * 0.5 - 38);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.74)';
+          ctx.beginPath();
+          ctx.moveTo(0, -ch * 0.5 - 43);
+          ctx.lineTo(-4, -ch * 0.5 - 35);
+          ctx.lineTo(4, -ch * 0.5 - 35);
+          ctx.closePath();
+          ctx.fill();
+
+          // Clean Read Traction Halo
+          if (p.stabilityBoost > 0) {
+            ctx.strokeStyle = `rgba(52, 211, 153, ${Math.min(0.85, p.stabilityBoost * 0.4)})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, cw * 0.95, ch * 0.72, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Drop Shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.55)';
+          drawRoundRect(ctx, -cw * 0.5 + 4, -ch * 0.5 + 6, cw, ch, 8);
+          ctx.fill();
+
+          // Storm-Chaser Coupe Body
+          const grad = ctx.createLinearGradient(-cw * 0.5, 0, cw * 0.5, 0);
+          grad.addColorStop(0, '#0284c7');
+          grad.addColorStop(0.5, '#38bdf8');
+          grad.addColorStop(1, '#0369a1');
+          ctx.fillStyle = grad;
+          drawRoundRect(ctx, -cw * 0.5, -ch * 0.5, cw, ch, 8);
+          ctx.fill();
+
+          // Center Stripe & Cabin
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+          ctx.fillRect(-3.5, -ch * 0.48, 7, ch * 0.96);
+          ctx.fillStyle = '#090f1a';
+          drawRoundRect(ctx, -cw * 0.38, -ch * 0.22, cw * 0.76, ch * 0.46, 5);
+          ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          drawRoundRect(ctx, -cw * 0.30, -ch * 0.06, cw * 0.60, ch * 0.22, 3);
+          ctx.fill();
+
+          // Headlights
+          const lampCol = this.dash.lights === 'FOG' ? '#fbbf24' : '#fef9c3';
+          if (!p.lightLeftBroken || Math.random() < 0.35) {
+            ctx.fillStyle = lampCol;
+            ctx.fillRect(-cw * 0.43, -ch * 0.5, 7, 3.5);
+          }
+          if (!p.lightRightBroken || Math.random() < 0.35) {
+            ctx.fillStyle = lampCol;
+            ctx.fillRect(cw * 0.43 - 7, -ch * 0.5, 7, 3.5);
+          }
+
+          // Taillights / Brake Lights
+          const braking = this.keys.down || this.ptrs.brake !== null;
+          ctx.fillStyle = braking ? '#ff2a2a' : '#dc2626';
+          ctx.fillRect(-cw * 0.43, ch * 0.5 - 3.5, 8, 3.5);
+          ctx.fillRect(cw * 0.43 - 8, ch * 0.5 - 3.5, 8, 3.5);
+
+          // Blinking Amber Hazard Lights
+          if (this.hazardLit) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.shadowColor = '#f59e0b';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(-cw * 0.48, -ch * 0.42, 3.5, 0, Math.PI * 2);
+            ctx.arc(cw * 0.48, -ch * 0.42, 3.5, 0, Math.PI * 2);
+            ctx.arc(-cw * 0.48, ch * 0.44, 4, 0, Math.PI * 2);
+            ctx.arc(cw * 0.48, ch * 0.44, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+
+          ctx.restore();
+        }
+
+        /* Diegetic On-Canvas Tap/Hold-to-Steer Ripples & Bumper Directional Arc */
+        renderTapSteerFeedback(ctx) {
+          if (this.state !== 'PLAYING') return;
+
+          // 1. Expanding Tap Ripples with Direction Chevrons
+          for (const rp of this.tapRipples) {
+            const prog = 1 - rp.life / rp.maxLife;
+            const alpha = Math.max(0, 1 - prog);
+            const radius = 14 + prog * 34;
+
+            ctx.save();
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.85})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(125, 211, 252, ${alpha * 0.9})`;
+            ctx.font = '900 15px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(rp.dir < 0 ? '◄' : '►', rp.x + rp.dir * (6 + prog * 8), rp.y);
+            ctx.restore();
+          }
+
+          // 2. Persistent Soft Glow Ring while Holding on Canvas
+          const cs = this.ptrs.canvasSteer;
+          if (cs) {
+            const pulse = 22 + Math.sin(this.runTime * 16) * 3;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cs.x, cs.y, pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = '900 16px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(cs.dir < 0 ? '◄' : '►', cs.x, cs.y);
+            ctx.restore();
+          }
+
+          // 3. Directional Turn Arc (◄ / ►) beside Car Front Bumper during Tap/Hold
+          if (this.turnArcTimer > 0 && this.turnArcDir !== 0) {
+            const pPos = this.worldToScreen(this.player.worldX, this.player.worldY);
+            const alpha = Math.min(1, this.turnArcTimer / 0.18);
+            const dir = this.turnArcDir;
+
+            ctx.save();
+            ctx.translate(pPos.x, pPos.y);
+            ctx.rotate(this.player.carAngle);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.9})`;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            if (dir < 0) {
+              ctx.arc(0, -14, 34, -Math.PI * 0.92, -Math.PI * 0.56);
+            } else {
+              ctx.arc(0, -14, 34, -Math.PI * 0.44, -Math.PI * 0.08);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(125, 211, 252, ${alpha})`;
+            ctx.font = '900 14px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(dir < 0 ? '◄' : '►', dir * 32, -26);
+            ctx.restore();
+          }
+        }
+
+        renderSparks(ctx) {
+          for (const s of this.sparks) {
+            const pos = this.worldToScreen(s.x, s.y);
+            ctx.fillStyle = s.color;
+            ctx.fillRect(pos.x - 2, pos.y - 2, 4, 4);
+          }
+        }
+
+        renderLighting(ctx) {
+          const phaseCfg = PHASES[Math.min(this.phase - 1, 3)];
+          const baseDark = phaseCfg.darkness + this.weather.virga * 0.26 + this.weather.rain * 0.08;
+          const darkness = Math.max(0.05, Math.min(0.92, baseDark - this.lightningFlash * 0.85));
+
+          const lctx = this.lightCtx;
+          lctx.globalCompositeOperation = 'source-over';
+          lctx.clearRect(0, 0, this.width, this.height);
+          lctx.fillStyle = `rgba(4, 8, 17, ${darkness.toFixed(3)})`;
+          lctx.fillRect(0, 0, this.width, this.height);
+
+          lctx.globalCompositeOperation = 'destination-out';
+          const p = this.player;
+          const pPos = this.worldToScreen(p.worldX, p.worldY);
+
+          let beamLen = 285;
+          let spread = 0.25;
+          if (this.dash.lights === 'HIGH') {
+            beamLen = Math.max(430, this.height * 0.78);
+            spread = 0.20;
+          } else if (this.dash.lights === 'FOG') {
+            beamLen = 215;
+            spread = 0.46;
+          }
+
+          const punchCone = (offsetX, broken) => {
+            let len = beamLen;
+            let alpha = 0.96;
+            if (broken) {
+              len *= 0.44;
+              alpha = Math.sin(this.runTime * 42) > -0.3 ? 0.56 : 0.16;
+            }
+            lctx.save();
+            lctx.translate(pPos.x, pPos.y);
+            lctx.rotate(p.carAngle);
+            lctx.translate(offsetX, -24);
+            const g = lctx.createRadialGradient(0, 0, 8, 0, -len * 0.45, len);
+            g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+            g.addColorStop(0.75, `rgba(255,255,255,${alpha * 0.65})`);
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            lctx.fillStyle = g;
+            lctx.beginPath();
+            lctx.moveTo(0, 0);
+            lctx.lineTo(-Math.sin(spread) * len - 14, -len);
+            lctx.lineTo(Math.sin(spread) * len + 14, -len);
+            lctx.closePath();
+            lctx.fill();
+            lctx.restore();
+          };
+
+          punchCone(-9, p.lightLeftBroken);
+          punchCone(9, p.lightRightBroken);
+
+          const selfG = lctx.createRadialGradient(pPos.x, pPos.y, 12, pPos.x, pPos.y, 70);
+          selfG.addColorStop(0, 'rgba(255,255,255,0.85)');
+          selfG.addColorStop(1, 'rgba(255,255,255,0)');
+          lctx.fillStyle = selfG;
+          lctx.beginPath(); lctx.arc(pPos.x, pPos.y, 70, 0, Math.PI * 2); lctx.fill();
+
+          for (const c of this.traffic) {
+            const cPos = this.worldToScreen(c.worldX, c.worldY);
+            if (cPos.y < -180 || cPos.y > this.height + 180) continue;
+            lctx.save();
+            lctx.translate(cPos.x, cPos.y);
+            lctx.rotate(c.angle);
+            const tLen = c.isRear ? 240 : 140;
+            const tg = lctx.createRadialGradient(0, -c.length * 0.5, 4, 0, -c.length * 0.5 - tLen * 0.4, tLen);
+            tg.addColorStop(0, 'rgba(255,255,255,0.85)');
+            tg.addColorStop(1, 'rgba(255,255,255,0)');
+            lctx.fillStyle = tg;
+            lctx.beginPath();
+            lctx.moveTo(-9, -c.length * 0.5);
+            lctx.lineTo(-40, -c.length * 0.5 - tLen);
+            lctx.lineTo(40, -c.length * 0.5 - tLen);
+            lctx.lineTo(9, -c.length * 0.5);
+            lctx.closePath();
+            lctx.fill();
+
+            const rg = lctx.createRadialGradient(0, c.length * 0.5, 2, 0, c.length * 0.5, 38);
+            rg.addColorStop(0, 'rgba(255,255,255,0.75)');
+            rg.addColorStop(1, 'rgba(255,255,255,0)');
+            lctx.fillStyle = rg;
+            lctx.beginPath(); lctx.arc(0, c.length * 0.5, 38, 0, Math.PI * 2); lctx.fill();
+            lctx.restore();
+          }
+
+          ctx.drawImage(this.lightCanvas, 0, 0);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.translate(pPos.x, pPos.y);
+          ctx.rotate(p.carAngle);
+          const col = this.dash.lights === 'FOG' ? 'rgba(245, 158, 11, 0.22)'
+            : this.dash.lights === 'HIGH' ? 'rgba(186, 230, 253, 0.16)'
+            : 'rgba(254, 249, 195, 0.12)';
+          const tg = ctx.createLinearGradient(0, -22, 0, -beamLen * 0.9);
+          tg.addColorStop(0, col); tg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = tg;
+          ctx.beginPath();
+          ctx.moveTo(-13, -24);
+          ctx.lineTo(-Math.sin(spread) * beamLen - 20, -beamLen);
+          ctx.lineTo(Math.sin(spread) * beamLen + 20, -beamLen);
+          ctx.lineTo(13, -24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const c of this.traffic) {
+            const cPos = this.worldToScreen(c.worldX, c.worldY);
+            if (cPos.y < -80 || cPos.y > this.height + 80) continue;
+            const rg = ctx.createRadialGradient(cPos.x, cPos.y + c.length * 0.45, 2, cPos.x, cPos.y + c.length * 0.45, 34);
+            rg.addColorStop(0, 'rgba(239, 68, 68, 0.45)');
+            rg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(cPos.x, cPos.y + c.length * 0.45, 34, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          if (this.lightningFlash > 0.05) {
+            ctx.fillStyle = `rgba(224, 242, 254, ${this.lightningFlash * 0.30})`;
+            ctx.fillRect(0, 0, this.width, this.height);
+          }
+        }
+
+        renderWeatherEffects(ctx) {
+          const w = this.weather;
+          const pPos = this.worldToScreen(this.player.worldX, this.player.worldY);
+
+          if (w.fog > 0.02) {
+            const fg = ctx.createRadialGradient(
+              pPos.x, pPos.y - 32, this.dash.lights === 'FOG' ? 84 : 52,
+              pPos.x, pPos.y - 32, this.dash.lights === 'FOG' ? 270 : 185
+            );
+            fg.addColorStop(0, `rgba(186, 198, 212, ${w.fog * 0.08})`);
+            fg.addColorStop(0.65, `rgba(186, 198, 212, ${w.fog * 0.72})`);
+            fg.addColorStop(1, `rgba(176, 190, 206, ${w.fog * 0.94})`);
+            ctx.fillStyle = fg;
+            ctx.fillRect(0, 0, this.width, this.height);
+          }
+
+          if (w.whiteout > 0.02) {
+            const wg = ctx.createRadialGradient(
+              pPos.x, pPos.y - 25, this.dash.lights === 'FOG' ? 74 : 42,
+              pPos.x, pPos.y - 25, this.dash.lights === 'FOG' ? 225 : 158
+            );
+            wg.addColorStop(0, `rgba(241, 245, 249, ${w.whiteout * 0.16})`);
+            wg.addColorStop(0.6, `rgba(241, 245, 249, ${w.whiteout * 0.78})`);
+            wg.addColorStop(1, `rgba(226, 232, 240, ${w.whiteout * 0.95})`);
+            ctx.fillStyle = wg;
+            ctx.fillRect(0, 0, this.width, this.height);
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${w.whiteout * 0.85})`;
+            for (let i = 0; i < 60; i++) {
+              const r = this.rainDrops[i];
+              ctx.beginPath(); ctx.arc(r.x * this.width, r.y * this.height, 2.2, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          const glare = Math.max(w.fog, w.whiteout);
+          if (this.dash.lights === 'HIGH' && glare > 0.15) {
+            ctx.save();
+            ctx.translate(pPos.x, pPos.y);
+            ctx.rotate(this.player.carAngle);
+            const gg = ctx.createRadialGradient(0, -95, 15, 0, -135, 265);
+            gg.addColorStop(0, `rgba(255, 255, 255, ${glare * 0.96})`);
+            gg.addColorStop(0.55, `rgba(241, 245, 249, ${glare * 0.85})`);
+            gg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = gg;
+            ctx.beginPath();
+            ctx.moveTo(-24, -18); ctx.lineTo(-210, -370); ctx.lineTo(210, -370); ctx.lineTo(24, -18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            if (glare > 0.45) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+              ctx.font = '900 11px ui-monospace, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('▲ HIGH BEAM GLARE — SWITCH TO FOG ▲', pPos.x, pPos.y - 88);
+              ctx.restore();
+            }
+          }
+
+          if (w.rain > 0.05) {
+            const count = Math.floor(this.rainDrops.length * w.rain);
+            ctx.strokeStyle = `rgba(186, 230, 253, ${0.24 + w.rain * 0.34})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            for (let i = 0; i < count; i++) {
+              const r = this.rainDrops[i];
+              const rx = r.x * this.width;
+              const ry = r.y * this.height;
+              ctx.moveTo(rx, ry);
+              ctx.lineTo(rx + w.windDir * w.windStrength * 16, ry + r.len);
+            }
+            ctx.stroke();
+          }
+
+          if (w.windStrength > 0.14) {
+            ctx.strokeStyle = `rgba(165, 243, 252, ${w.windStrength * 0.38})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (const ws of this.windStreaks) {
+              const wx = ws.x * this.width;
+              const wy = ws.y * this.height;
+              ctx.moveTo(wx, wy);
+              ctx.lineTo(wx + w.windDir * ws.len, wy + 5);
+            }
+            ctx.stroke();
+          }
+        }
+
+        renderChasingStormWall(ctx) {
+          if (this.state === 'START') return;
+
+          const closeness = Math.max(0.08, Math.min(1, 1 - this.stormGapMiles / 0.48));
+          const maxWallH = this.height * 0.31;
+          const wallH = closeness * maxWallH;
+
+          const grad = ctx.createLinearGradient(0, this.height - wallH - 42, 0, this.height);
+          grad.addColorStop(0, 'rgba(30, 10, 48, 0)');
+          grad.addColorStop(0.32, `rgba(139, 92, 246, ${0.14 + closeness * 0.24})`);
+          grad.addColorStop(0.55, `rgba(38, 12, 58, ${0.45 + closeness * 0.45})`);
+          grad.addColorStop(1, `rgba(12, 5, 22, ${Math.min(0.98, 0.72 + closeness * 0.35)})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, this.height - wallH - 42, this.width, wallH + 42);
+
+          ctx.save();
+          const puffCount = 9;
+          for (let i = 0; i < puffCount; i++) {
+            const cx = (i / (puffCount - 1)) * this.width + Math.sin(this.runTime * 2.4 + i * 1.3) * 28;
+            const cy = this.height - wallH * 0.6 + Math.cos(this.runTime * 3.1 + i * 2.1) * 10;
+            const rad = 36 + closeness * 52;
+            const flash = Math.sin(this.runTime * 21 + i * 7.3) > 0.84 ? 0.52 : 0.14;
+            const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+            cg.addColorStop(0, `rgba(217, 70, 239, ${flash * closeness})`);
+            cg.addColorStop(0.5, `rgba(126, 34, 206, ${0.22 * closeness})`);
+            cg.addColorStop(1, 'rgba(15, 5, 28, 0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = `rgba(233, 213, 255, ${0.35 + closeness * 0.5})`;
+          for (const h of this.stormHail) {
+            const hx = h.x * this.width;
+            const hy = this.height - h.y * (wallH + 18);
+            ctx.beginPath();
+            ctx.arc(hx, hy, h.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (this.stormGapMiles < 0.32) {
+            const feet = Math.max(0, Math.round(this.stormGapMiles * 5280));
+            const labelY = Math.min(this.height - 14, this.height - wallH - 6);
+            const urgent = this.stormGapMiles < 0.12;
+            const text = urgent ? `▲ STORM FRONT: ${feet} FT — STEP ON IT! ▲` : `▲ STORM FRONT: ${feet} FT ▲`;
+
+            ctx.font = '900 10.5px ui-monospace, monospace';
+            const tw = ctx.measureText(text).width + 18;
+            ctx.fillStyle = urgent ? 'rgba(153, 27, 27, 0.90)' : 'rgba(59, 7, 100, 0.86)';
+            ctx.strokeStyle = urgent ? '#f87171' : '#c084fc';
+            ctx.lineWidth = 1.5;
+            drawRoundRect(ctx, this.width * 0.5 - tw * 0.5, labelY - 11, tw, 20, 6);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = urgent ? '#fef2f2' : '#f3e8ff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, this.width * 0.5, labelY - 1);
+          }
+          ctx.restore();
+        }
+
+        renderWindshield(ctx) {
+          const p = this.player;
+
+          if (p.wetGlass > 0.06) {
+            ctx.save();
+            if (p.wetGlass > 0.35) {
+              ctx.fillStyle = `rgba(148, 184, 212, ${(p.wetGlass - 0.35) * 0.24})`;
+              ctx.fillRect(0, 0, this.width, this.height);
+            }
+            for (const d of this.glassDrops) {
+              if (d.a <= 0.05) continue;
+              ctx.fillStyle = `rgba(224, 242, 254, ${d.a * 0.3})`;
+              ctx.strokeStyle = `rgba(255, 255, 255, ${d.a * 0.42})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.ellipse(d.x * this.width, d.y * this.height, d.r, d.r * 1.4, 0, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          if (p.wipersFrozen) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+            ctx.lineWidth = 30;
+            ctx.beginPath();
+            ctx.arc(this.width * 0.5, this.height * 1.05, this.height * 0.52, -Math.PI * 0.72, -Math.PI * 0.28);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (this.dash.wipers !== 'OFF' && !p.wipersFrozen) {
+            const ang = -Math.PI * 0.5 + Math.sin(this.wiperPhase) * 0.78;
+            const py = this.height + 14;
+            const len = Math.min(this.height * 0.62, 320);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            for (const px of [this.width * 0.34, this.width * 0.66]) {
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          if (p.frostLevel > 0.02) {
+            const fg = ctx.createRadialGradient(
+              this.width * 0.5, this.height * 0.5, this.width * (0.46 - p.frostLevel * 0.27),
+              this.width * 0.5, this.height * 0.5, this.width * 0.66
+            );
+            fg.addColorStop(0, 'rgba(186, 230, 253, 0)');
+            fg.addColorStop(0.65, `rgba(186, 230, 253, ${p.frostLevel * 0.4})`);
+            fg.addColorStop(1, `rgba(224, 242, 254, ${p.frostLevel * 0.85})`);
+            ctx.fillStyle = fg;
+            ctx.fillRect(0, 0, this.width, this.height);
+          }
+        }
+
+        renderCallouts(ctx) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (const c of this.callouts) {
+            ctx.globalAlpha = Math.min(1, c.life / 0.55);
+            ctx.font = c.big ? '900 17px system-ui, sans-serif' : '800 12.5px ui-monospace, monospace';
+            ctx.fillStyle = 'rgba(5, 9, 18, 0.88)';
+            ctx.fillText(c.text, this.width * 0.5 + 1.5, c.y + 1.5);
+            ctx.fillStyle = c.color;
+            ctx.fillText(c.text, this.width * 0.5, c.y);
+          }
+          ctx.restore();
+        }
+      }
+
+      /* =====================================================================
+         7. BOOTSTRAP GAME LOOP ON WINDOW LOAD
+         ===================================================================== */
+      window.onload = function () {
+        const game = new SquallLineGame();
+        let lastTs = performance.now();
+
+        function tick(now) {
+          const dt = Math.min(0.05, (now - lastTs) / 1000);
+          lastTs = now;
+          game.update(dt);
+          game.render();
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>
