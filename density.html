@@ -874,6 +874,12 @@
       opacity: 1;
     }
 
+    .restock-stamp.singed {
+      border-color: #ef4444;
+      color: #fecaca;
+      background: rgba(69, 10, 10, 0.94);
+    }
+
     /* =========================================================================
        6. SELECTION BUTTONS DOCK & IN-PLACE RESULT STRIP (DIRECTLY UNDER CANVAS)
        ========================================================================= */
@@ -943,12 +949,65 @@
       box-shadow: 0 7px 18px -6px rgba(56, 189, 248, 0.62);
     }
 
-    .btn-goggles {
+    .goggles-toggle-bar {
       width: 100%;
-      padding: 10px 10px;
-      font-size: 12px;
-      background: linear-gradient(135deg, #b45309, #f59e0b 52%, #dc2626);
-      box-shadow: 0 7px 18px -6px rgba(245, 158, 11, 0.54);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .goggles-toggle-bar:hover {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(24, 34, 56, 0.94);
+    }
+
+    .goggles-toggle-bar.is-checked {
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.28), rgba(245, 158, 11, 0.18));
+      border-color: rgba(245, 158, 11, 0.88);
+      box-shadow: 0 0 14px -4px rgba(245, 158, 11, 0.48);
+    }
+
+    .goggles-toggle-bar.is-disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .goggles-check-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.2px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .goggles-checkbox {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #f59e0b;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .goggles-stakes-hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .goggles-toggle-bar.is-checked .goggles-stakes-hint {
+      color: #fde68a;
     }
 
     .btn-next {
@@ -1181,6 +1240,13 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 8px;
       padding: 5px 9px;
+    }
+
+    .restock-banner.singed {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.62);
+      font-weight: 800;
     }
 
     /* Compact Spoiler-Free Share Preview Box */
@@ -1515,14 +1581,14 @@
 
         <!-- Blast-Shield Tactical Safety Visor -->
         <div id="gogglesVisor" class="goggles-visor">
-          <span class="visor-tag">🥽 BLAST SHIELD VISOR ENGAGED</span>
-          <span class="visor-bottom">STAND BACK · REMOTE TONGS ACTIVE</span>
+          <span class="visor-tag">🥽 SAFETY GOGGLES ENGAGED</span>
+          <span class="visor-bottom">EYES PROTECTED · BLAST SHIELD ACTIVE</span>
         </div>
 
         <!-- Lab Alarm Flash Overlay (reactive hazard without goggles) -->
         <div id="alarmOverlay" class="alarm-overlay"></div>
 
-        <!-- Comedic Restock Stamp (goggles on safe pairing) -->
+        <!-- Comedic Restock / Singed Stamp on Canvas -->
         <div id="restockStamp" class="restock-stamp">
           ⚠️ SAFETY GEAR:<br />RESTOCK NEEDED!
         </div>
@@ -1530,8 +1596,15 @@
 
       <!-- SELECTION BUTTONS DOCK DIRECTLY BENEATH BEAKER (SWAPS IN-PLACE) -->
       <section class="glass-panel dock-panel" aria-label="Trial Action Controls">
-        <!-- Active Choice Buttons -->
+        <!-- Active Choice Controls -->
         <div id="choiceDock" class="choice-dock">
+          <label id="gogglesToggleLabel" class="goggles-toggle-bar" for="chkGoggles">
+            <span class="goggles-check-left">
+              <input id="chkGoggles" type="checkbox" class="goggles-checkbox" />
+              <span>🥽 Put on Safety Goggles</span>
+            </span>
+            <span class="goggles-stakes-hint">Only if explosive!</span>
+          </label>
           <div class="primary-btn-row">
             <button id="btnFloat" type="button" class="btn-arcade btn-float">
               <span>▲ IT FLOATS</span>
@@ -1540,9 +1613,6 @@
               <span>▼ IT SINKS</span>
             </button>
           </div>
-          <button id="btnGoggles" type="button" class="btn-arcade btn-goggles">
-            <span>🥽 PUT ON GOGGLES &amp; BACK AWAY</span>
-          </button>
         </div>
 
         <!-- In-Place Compact Round Result Strip -->
@@ -1597,10 +1667,10 @@
       <div class="report-hero">
         <div id="reportModeBadge" class="report-mode-badge">Mode: Standard 🧪</div>
         <div class="score-big"><span id="reportScoreVal" style="font-size:inherit;color:inherit;">0</span><span>/5</span></div>
-        <div id="reportBonusPill" class="bonus-pill-lg hidden">+1 Safety Bonus</div>
+        <div id="reportBonusPill" class="bonus-pill-lg hidden">🥽 Chemistry Safety Bonus</div>
         <div id="reportRankMsg" style="font-size:12px; color:#cbd5e1;"></div>
         <div id="reportRestockBanner" class="restock-banner hidden">
-          🥽 Safety Gear Restocks Needed: 1
+          ⚠️ Safety Gear Status
         </div>
       </div>
 
@@ -1652,13 +1722,13 @@
       </div>
 
       <div class="manual-box">
-        <strong>2. Compare Density (ρ = m ÷ V)</strong><br />
-        Each trial pairs a named <strong>Solid</strong> (g &amp; cm³) with a <strong>Liquid</strong> (g &amp; mL). Remember: <strong>1 mL = 1 cm³</strong>. Less dense solids float; denser solids sink. Five rounds escalate from easy warm-ups to razor-thin photo finishes.
+        <strong>2. Always Guess Float or Sink (ρ = m ÷ V)</strong><br />
+        Each trial pairs a named <strong>Solid</strong> (g &amp; cm³) with a <strong>Liquid</strong> (g &amp; mL). Remember: <strong>1 mL = 1 cm³</strong>. Even if a pairing looks explosive, guess <strong>▲ IT FLOATS</strong> or <strong>▼ IT SINKS</strong> based solely on density for <strong>+1 Density Point</strong>.
       </div>
 
       <div class="manual-box">
-        <strong>3. Spot Reactive Hazards 🥽💥</strong><br />
-        Dangerous combos (alkali metals in water/alcohol/acids, conc. sulfuric acid + sugar, conc. nitric acid + copper/brass) react violently! Tap <strong>🥽 PUT ON GOGGLES &amp; BACK AWAY</strong> for <strong>+1 base point + 1 Safety Bonus</strong>. Wearing goggles on a safe trial scores 0 and triggers <em>Safety Gear: Restock Needed!</em>
+        <strong>3. Chemistry Safety Bonus &amp; Hazards 🥽💥</strong><br />
+        Each round has a <strong>10% chance</strong> of being explosive (~every other 5-round game). Check <strong>🥽 Put on Safety Goggles</strong> before dropping <strong>ONLY</strong> if the pairing will explode to earn the <strong>Chemistry Safety Bonus</strong> in your Daily Report. Checking goggles on a safe drop wastes gear, and forgetting goggles on an explosion leaves your <em>eyebrows singed (safety training required!)</em>
       </div>
 
       <button id="manualCloseCta" type="button" class="btn-arcade btn-next">Back to the Lab Bench</button>
@@ -1680,11 +1750,8 @@
       ENABLE_LIVE_WIKIDATA_PULL: true,
       LIVE_PULL_TIMEOUT_MS: 2500,
 
-      // Probability weights for including 0–1 reactive hazard round in the daily 5-round set
-      DAILY_HAZARD_WEIGHTS: {
-        zero: 0.25, // 25% chance of 0 hazards today
-        one: 0.75   // 75% chance of 1 reactive hazard placed in Rounds 2–4
-      },
+      // 10% likelihood per round (~0.5 explosive rounds per 5-round game on avg)
+      ROUND_HAZARD_CHANCE: 0.10,
 
       // 5 progressive difficulty tiers (evenly scored: +1 base point per round)
       DIFFICULTY_CURVE: [
@@ -2098,13 +2165,14 @@
 
     function synthesizeMeasurements(liquid, solid, tierConfig, rng, isHazard) {
       const trueFloats = solid.density < liquid.density;
+      const rawGap = Math.abs(liquid.density - solid.density);
       let attempts = 0;
 
       while (attempts < 32) {
         attempts++;
         const lVol = tierConfig.liquidVolumes[Math.floor(rng() * tierConfig.liquidVolumes.length)];
         const sVol = tierConfig.solidVolumes[Math.floor(rng() * tierConfig.solidVolumes.length)];
-        const mDec = attempts > 10 ? 1 : tierConfig.massDecimals;
+        const mDec = attempts > 16 ? 2 : (attempts > 8 || (isHazard && rawGap < 0.12)) ? Math.max(1, tierConfig.massDecimals) : tierConfig.massDecimals;
 
         let lMass = mDec === 0 ? Math.round(lVol * liquid.density) : Number((lVol * liquid.density).toFixed(mDec));
         let sMass = mDec === 0 ? Math.round(sVol * solid.density) : Number((sVol * solid.density).toFixed(mDec));
@@ -2113,15 +2181,6 @@
 
         const effLiquidDensity = lMass / lVol;
         const effSolidDensity = sMass / sVol;
-
-        if (isHazard) {
-          return {
-            liquidVol: lVol, liquidMass: lMass,
-            solidVol: sVol, solidMass: sMass,
-            effLiquidDensity, effSolidDensity,
-            willFloat: effSolidDensity < effLiquidDensity
-          };
-        }
 
         if (Math.abs(effLiquidDensity - effSolidDensity) >= 0.01 && (effSolidDensity < effLiquidDensity) === trueFloats) {
           return {
@@ -2147,20 +2206,17 @@
     }
 
     function generateDailyTrial(dateKey, wdResult) {
-      const seed = hashStringToSeed(`WILL_IT_FLOAT_DAILY_${dateKey}_V5`);
+      const seed = hashStringToSeed(`WILL_IT_FLOAT_DAILY_${dateKey}_V6`);
       const rng = mulberry32(seed);
       const { liquids, solids } = buildActiveCatalog(wdResult);
       const totalRounds = GAME_CONFIG.ROUNDS_PER_DAY;
 
-      // Determine 0 or 1 reactive hazard round for today
-      const w = GAME_CONFIG.DAILY_HAZARD_WEIGHTS;
-      const hazardCount = rng() < w.zero ? 0 : 1;
-
-      const hazardSlots = [1, 2, 3]; // Rounds 2–4 only (keeps R1 warm-up & R5 photo finish pure)
+      // Each round independently has a 10% likelihood of an explosive reaction (~0.5 per 5-round game)
       const hazardIndices = new Set();
-      if (hazardCount === 1) {
-        const pick = Math.floor(rng() * hazardSlots.length);
-        hazardIndices.add(hazardSlots[pick]);
+      for (let i = 0; i < totalRounds; i++) {
+        if (rng() < GAME_CONFIG.ROUND_HAZARD_CHANCE) {
+          hazardIndices.add(i);
+        }
       }
 
       const allHazards = [];
@@ -2638,10 +2694,10 @@
         this.snakeMaxHeight = this.beakerHeight * 0.92;
       }
 
-      loadRound(roundData, preSettledChoice = null) {
+      loadRound(roundData, preSettledChoice = null, preSettledGoggles = false) {
         this.roundData = roundData;
         this.phase = "IDLE";
-        this.gogglesOn = false;
+        this.gogglesOn = Boolean(preSettledGoggles);
         this.crackedGlass = false;
         this.onSettleCallback = null;
         this.hasCalledSettle = false;
@@ -2671,7 +2727,7 @@
 
         if (preSettledChoice) {
           this.tongsOpen = 1;
-          this.gogglesOn = preSettledChoice === "goggles";
+          this.gogglesOn = Boolean(preSettledGoggles);
           if (roundData.isHazard) {
             const eff = roundData.reaction ? roundData.reaction.effectType : "explosion";
             if (eff === "carbon_snake") {
@@ -2700,9 +2756,15 @@
         }
       }
 
-      triggerDrop(choice, onSettle) {
+      setGogglesPreview(enabled) {
+        if (this.phase === "IDLE") {
+          this.gogglesOn = Boolean(enabled);
+        }
+      }
+
+      triggerDrop(choice, gogglesOn, onSettle) {
         if (!this.roundData) return;
-        this.gogglesOn = choice === "goggles";
+        this.gogglesOn = Boolean(gogglesOn);
         this.onSettleCallback = onSettle;
         this.hasCalledSettle = false;
         this.playedFloorThud = false;
@@ -3530,9 +3592,10 @@
       restockStamp: document.getElementById("restockStamp"),
 
       choiceDock: document.getElementById("choiceDock"),
+      gogglesToggleLabel: document.getElementById("gogglesToggleLabel"),
+      chkGoggles: document.getElementById("chkGoggles"),
       btnFloat: document.getElementById("btnFloat"),
       btnSink: document.getElementById("btnSink"),
-      btnGoggles: document.getElementById("btnGoggles"),
 
       resultStrip: document.getElementById("resultStrip"),
       verdictRow: document.getElementById("verdictRow"),
@@ -3572,7 +3635,7 @@
     };
 
     const appState = {
-      schemaVersion: 5,
+      schemaVersion: 7,
       dateKey: getLocalDateKey(),
       storageKey: "",
       mode: null,             // null at fresh daily startup (unselected, zero preview!)
@@ -3582,8 +3645,8 @@
       currentRevealed: false,
       results: [],
       score: 0,
-      safetyBonus: 0,
       restockCount: 0,
+      singedCount: 0,
       completed: false,
       animating: false
     };
@@ -3643,8 +3706,8 @@
           currentRoundIndex: appState.currentRoundIndex,
           results: appState.results,
           score: appState.score,
-          safetyBonus: appState.safetyBonus,
           restockCount: appState.restockCount,
+          singedCount: appState.singedCount,
           completed: appState.completed
         }));
       } catch (e) {}
@@ -3658,7 +3721,7 @@
         const validMode = parsed && (parsed.mode === "standard" || parsed.mode === "chem_major");
         if (
           parsed &&
-          parsed.schemaVersion === 5 &&
+          parsed.schemaVersion === 7 &&
           parsed.dateKey === dateKey &&
           validMode &&
           parsed.trial &&
@@ -3772,67 +3835,78 @@
       }
     }
 
-    function evaluateChoice(round, choice) {
-      if (round.isHazard && choice === "goggles") {
-        return {
-          roundIndex: round.roundIndex,
-          choice,
-          type: "hazard_goggles_hit",
-          basePoints: 1,
-          bonusPoints: 1,
-          icon: "💥🥽",
-          verdictClass: "boom-win",
-          verdictTitle: `BOOM! ${round.reaction.headline}`,
-          verdictPts: "+1 & +1 🥽 BONUS",
-          reviewNote: "Hazard Dodged!",
-          note: `Smart call! ${round.reaction.explanation}`
-        };
-      }
-
-      if (round.isHazard && choice !== "goggles") {
-        return {
-          roundIndex: round.roundIndex,
-          choice,
-          type: "hazard_missed",
-          basePoints: 0,
-          bonusPoints: 0,
-          icon: "💥😱",
-          verdictClass: "bad",
-          verdictTitle: "BOOM! Should've worn goggles!",
-          verdictPts: "0 PTS",
-          reviewNote: "No Goggles!",
-          note: `Reactive hazard! ${round.reaction.explanation}`
-        };
-      }
-
-      if (!round.isHazard && choice === "goggles") {
-        const verb = round.willFloat ? "floated peacefully" : "sank quietly";
-        return {
-          roundIndex: round.roundIndex,
-          choice,
-          type: "false_alarm_goggles",
-          basePoints: 0,
-          bonusPoints: 0,
-          icon: "🥽⚠️",
-          verdictClass: "restock",
-          verdictTitle: "Safety Gear: Restock Needed!",
-          verdictPts: "0 PTS",
-          reviewNote: "Restock Gear!",
-          note: `You burned through lab goggles on a completely safe drop! ${round.solid.name} simply ${verb}.`
-        };
-      }
-
+    function evaluateChoice(round, choice, gogglesOn) {
       const guessedFloat = choice === "float";
-      const isCorrect = guessedFloat === round.willFloat;
+      const isDensityCorrect = guessedFloat === round.willFloat;
+      const basePoints = isDensityCorrect ? 1 : 0;
       const outcomeWord = round.willFloat ? "Floats" : "Sinks";
+      const denTag = basePoints > 0 ? "+1 PT" : "0 PTS";
+      const densityVerb = round.willFloat ? "floated" : "sank";
+      const densityCompareText = round.willFloat
+        ? `Because ρ_solid < ρ_liquid (1 mL = 1 cm³), ${round.solid.name} floats.`
+        : `Because ρ_solid > ρ_liquid (1 mL = 1 cm³), ${round.solid.name} sinks.`;
 
-      if (isCorrect) {
+      if (round.isHazard && gogglesOn) {
         return {
           roundIndex: round.roundIndex,
           choice,
+          gogglesOn: true,
+          type: "hazard_goggles_hit",
+          basePoints,
+          icon: isDensityCorrect ? "💥🥽" : "❌🥽",
+          verdictClass: isDensityCorrect ? "boom-win" : "restock",
+          verdictTitle: isDensityCorrect
+            ? `BOOM! Safe w/ Goggles + ${outcomeWord}!`
+            : `BOOM! Safe w/ Goggles · Actually ${outcomeWord}`,
+          verdictPts: `${denTag} · 🥽 SAFE`,
+          reviewNote: "Safe w/ Goggles!",
+          note: `Smart call wearing goggles! ${round.reaction.explanation} By density alone, it ${round.willFloat ? "floats" : "sinks"}.`
+        };
+      }
+
+      if (round.isHazard && !gogglesOn) {
+        return {
+          roundIndex: round.roundIndex,
+          choice,
+          gogglesOn: false,
+          type: "hazard_missed",
+          basePoints,
+          icon: "💥🔥",
+          verdictClass: "bad",
+          verdictTitle: isDensityCorrect
+            ? `Eyebrows Singed! (Density ✓: ${outcomeWord})`
+            : `Eyebrows Singed! (Actually ${outcomeWord})`,
+          verdictPts: `${denTag} · 🔥 SINGED`,
+          reviewNote: "Eyebrows singed!",
+          note: `No goggles on an explosive drop — safety training required! ${round.reaction.explanation} By density alone, it ${round.willFloat ? "floats" : "sinks"}.`
+        };
+      }
+
+      if (!round.isHazard && gogglesOn) {
+        return {
+          roundIndex: round.roundIndex,
+          choice,
+          gogglesOn: true,
+          type: "false_alarm_goggles",
+          basePoints,
+          icon: isDensityCorrect ? "✓🥽" : "✕🥽",
+          verdictClass: "restock",
+          verdictTitle: isDensityCorrect
+            ? `Correct (${outcomeWord}) · Restock Gear!`
+            : `Actually ${outcomeWord} · Restock Gear!`,
+          verdictPts: `${denTag} · ⚠️ RESTOCK`,
+          reviewNote: "Restock Gear!",
+          note: `No reaction occurred — goggles on a safe drop forfeit the Chemistry Safety Bonus. ${round.solid.name} simply ${densityVerb}.`
+        };
+      }
+
+      if (isDensityCorrect) {
+        return {
+          roundIndex: round.roundIndex,
+          choice,
+          gogglesOn: false,
           type: "safe_correct",
-          basePoints: 1,
-          bonusPoints: 0,
+          basePoints,
           icon: "✅",
           verdictClass: "ok",
           verdictTitle: `Correct! It ${outcomeWord}.`,
@@ -3847,24 +3921,45 @@
       return {
         roundIndex: round.roundIndex,
         choice,
+        gogglesOn: false,
         type: "safe_wrong",
-        basePoints: 0,
-        bonusPoints: 0,
+        basePoints,
         icon: "❌",
         verdictClass: "bad",
         verdictTitle: `Incorrect — It Actually ${outcomeWord}.`,
         verdictPts: "0 PTS",
         reviewNote: null,
-        note: round.willFloat
-          ? `Because ρ_solid < ρ_liquid (1 mL = 1 cm³), ${round.solid.name} floats.`
-          : `Because ρ_solid > ρ_liquid (1 mL = 1 cm³), ${round.solid.name} sinks.`
+        note: densityCompareText
       };
+    }
+
+    function getSafetySummary() {
+      let hazardCount = 0;
+      let hazardProtectedCount = 0;
+      let singedCount = 0;
+      let restockCount = 0;
+
+      if (appState.trial && Array.isArray(appState.trial.rounds)) {
+        appState.trial.rounds.forEach((round, i) => {
+          const res = appState.results[i];
+          if (!res) return;
+          if (round.isHazard) {
+            hazardCount++;
+            if (res.gogglesOn) hazardProtectedCount++;
+            else singedCount++;
+          } else if (res.gogglesOn) {
+            restockCount++;
+          }
+        });
+      }
+
+      const earnedSafetyBonus = hazardCount > 0 && hazardProtectedCount === hazardCount && restockCount === 0;
+      return { hazardCount, hazardProtectedCount, singedCount, restockCount, earnedSafetyBonus };
     }
 
     function renderSubBar() {
       renderLockedModePill();
-      const bonusStr = appState.safetyBonus > 0 ? ` +${appState.safetyBonus}🥽` : "";
-      DOM.scorePill.textContent = `${appState.score}/${GAME_CONFIG.ROUNDS_PER_DAY}${bonusStr}`;
+      DOM.scorePill.textContent = `${appState.score}/${GAME_CONFIG.ROUNDS_PER_DAY}`;
       DOM.footerReportBtn.classList.toggle("hidden", !appState.completed);
 
       DOM.roundDots.innerHTML = "";
@@ -3873,10 +3968,10 @@
         const dot = document.createElement("span");
         dot.className = "round-dot";
         if (res) {
-          if (res.type === "safe_correct") { dot.classList.add("hit"); dot.textContent = "✓"; }
-          else if (res.type === "hazard_goggles_hit") { dot.classList.add("bonus"); dot.textContent = "🥽"; }
-          else if (res.type === "false_alarm_goggles") { dot.classList.add("restock"); dot.textContent = "!"; }
-          else if (res.type === "hazard_missed") { dot.classList.add("miss"); dot.textContent = "💥"; }
+          if (res.type === "hazard_goggles_hit") { dot.classList.add("bonus"); dot.textContent = "🥽"; }
+          else if (res.type === "hazard_missed") { dot.classList.add("miss"); dot.textContent = "🔥"; }
+          else if (res.type === "false_alarm_goggles") { dot.classList.add("restock"); dot.textContent = res.basePoints > 0 ? "✓" : "!"; }
+          else if (res.basePoints > 0) { dot.classList.add("hit"); dot.textContent = "✓"; }
           else { dot.classList.add("miss"); dot.textContent = "✕"; }
         } else if (i === appState.currentRoundIndex && !appState.completed) {
           dot.classList.add("active");
@@ -3888,10 +3983,21 @@
       }
     }
 
+    function syncGogglesToggleUI() {
+      const checked = Boolean(DOM.chkGoggles.checked);
+      DOM.gogglesToggleLabel.classList.toggle("is-checked", checked);
+      if (!appState.animating && !appState.currentRevealed) {
+        DOM.gogglesVisor.classList.toggle("active", checked);
+        DOM.stageStatusPill.textContent = checked ? "🥽 GOGGLES ON · READY" : "READY TO DROP";
+        if (simulator) simulator.setGogglesPreview(checked);
+      }
+    }
+
     function setChoiceButtonsEnabled(enabled) {
       DOM.btnFloat.disabled = !enabled;
       DOM.btnSink.disabled = !enabled;
-      DOM.btnGoggles.disabled = !enabled;
+      DOM.chkGoggles.disabled = !enabled;
+      DOM.gogglesToggleLabel.classList.toggle("is-disabled", !enabled);
     }
 
     function renderCurrentRound() {
@@ -3907,17 +4013,25 @@
       renderSpecimenCards(false);
 
       DOM.alarmOverlay.classList.remove("active");
-      DOM.restockStamp.classList.remove("show");
+      DOM.restockStamp.classList.remove("show", "singed");
 
       if (existing) {
-        simulator.loadRound(round, existing.choice);
-        DOM.gogglesVisor.classList.toggle("active", existing.choice === "goggles" && round.isHazard);
+        DOM.chkGoggles.checked = Boolean(existing.gogglesOn);
+        DOM.gogglesToggleLabel.classList.toggle("is-checked", Boolean(existing.gogglesOn));
+        simulator.loadRound(round, existing.choice, Boolean(existing.gogglesOn));
+        DOM.gogglesVisor.classList.toggle("active", Boolean(existing.gogglesOn && round.isHazard));
         if (existing.type === "false_alarm_goggles") {
+          DOM.restockStamp.innerHTML = "⚠️ SAFETY GEAR:<br />RESTOCK NEEDED!";
           DOM.restockStamp.classList.add("show");
+        } else if (existing.type === "hazard_missed") {
+          DOM.restockStamp.innerHTML = "🔥 EYEBROWS SINGED!<br />SAFETY TRAINING REQ.";
+          DOM.restockStamp.classList.add("show", "singed");
         }
         showResultStrip(round, existing, false);
       } else {
-        simulator.loadRound(round, null);
+        DOM.chkGoggles.checked = false;
+        DOM.gogglesToggleLabel.classList.remove("is-checked");
+        simulator.loadRound(round, null, false);
         DOM.gogglesVisor.classList.remove("active");
         DOM.stageStatusPill.textContent = "READY TO DROP";
         DOM.choiceDock.classList.remove("hidden");
@@ -3926,11 +4040,11 @@
       }
     }
 
-    function showPendingStrip(round, choice) {
+    function showPendingStrip(round, gogglesOn) {
       DOM.choiceDock.classList.add("hidden");
       DOM.resultStrip.classList.remove("hidden");
       DOM.verdictRow.className = "verdict-row pending";
-      DOM.verdictTitle.textContent = choice === "goggles" ? "🥽 Visor Engaged — Running Remote Drop..." : "🧪 Dropping Specimen Into Beaker...";
+      DOM.verdictTitle.textContent = gogglesOn ? "🥽 Goggles Engaged — Dropping Specimen..." : "🧪 Dropping Specimen Into Beaker...";
       DOM.verdictPts.textContent = "LIVE";
       DOM.resSolidRho.textContent = `ρ_solid = ${round.effSolidDensity.toFixed(2)} g/cm³`;
       DOM.resLiquidRho.textContent = `ρ_liquid = ${round.effLiquidDensity.toFixed(2)} g/mL`;
@@ -3952,8 +4066,8 @@
       DOM.resLiquidRho.textContent = `ρ_liquid ${round.effLiquidDensity.toFixed(2)} g/mL`;
 
       if (round.isHazard) {
-        DOM.resSubStat.textContent = "☣️ Reactive";
-        DOM.stageStatusPill.textContent = "HAZARD REACTION";
+        DOM.resSubStat.textContent = `☣️ Reactive (Would ${round.willFloat ? "Float" : "Sink"})`;
+        DOM.stageStatusPill.textContent = res.gogglesOn ? "☣️ HAZARD · PROTECTED" : "🔥 SINGED · NO GOGGLES";
       } else if (round.willFloat) {
         const subPct = Math.min(99, Math.max(1, Math.round((round.effSolidDensity / round.effLiquidDensity) * 100)));
         DOM.resSubStat.textContent = `🌊 ${subPct}% submerged`;
@@ -3963,9 +4077,16 @@
         DOM.stageStatusPill.textContent = "SUNK TO FLOOR";
       }
 
-      if (res.type === "false_alarm_goggles" && animateStamp) {
-        DOM.gogglesVisor.classList.remove("active");
-        DOM.restockStamp.classList.add("show");
+      if (animateStamp) {
+        if (res.type === "false_alarm_goggles") {
+          DOM.gogglesVisor.classList.remove("active");
+          DOM.restockStamp.innerHTML = "⚠️ SAFETY GEAR:<br />RESTOCK NEEDED!";
+          DOM.restockStamp.classList.remove("singed");
+          DOM.restockStamp.classList.add("show");
+        } else if (res.type === "hazard_missed") {
+          DOM.restockStamp.innerHTML = "🔥 EYEBROWS SINGED!<br />SAFETY TRAINING REQ.";
+          DOM.restockStamp.classList.add("show", "singed");
+        }
       }
 
       DOM.resChemNote.textContent = res.note;
@@ -3981,33 +4102,37 @@
       if (appState.results[idx]) return;
 
       const round = appState.trial.rounds[idx];
+      const gogglesOn = Boolean(DOM.chkGoggles.checked);
       appState.animating = true;
       appState.currentRevealed = true;
       DOM.dbPopover.classList.add("hidden");
+      setChoiceButtonsEnabled(false);
 
       // Immediately reveal exact mass, volume & density (with highlight glow in Chemistry Major mode)
       renderSpecimenCards(appState.mode === "chem_major");
 
       // Swap action buttons in-place immediately so vertical footprint stays zero-scroll
-      showPendingStrip(round, choice);
+      showPendingStrip(round, gogglesOn);
 
-      const res = evaluateChoice(round, choice);
+      const res = evaluateChoice(round, choice, gogglesOn);
 
       const startDrop = () => {
-        DOM.stageStatusPill.textContent = choice === "goggles" ? "REMOTE DROP..." : "DROPPING...";
-        simulator.triggerDrop(choice, () => {
+        DOM.stageStatusPill.textContent = gogglesOn ? "🥽 DROPPING..." : "DROPPING...";
+        simulator.triggerDrop(choice, gogglesOn, () => {
           appState.animating = false;
           appState.results[idx] = res;
           appState.score += res.basePoints;
-          appState.safetyBonus += res.bonusPoints;
           if (res.type === "false_alarm_goggles") appState.restockCount++;
+          if (res.type === "hazard_missed") appState.singedCount++;
           if (idx >= GAME_CONFIG.ROUNDS_PER_DAY - 1) appState.completed = true;
 
-          if (res.type === "safe_correct" || res.type === "hazard_goggles_hit") {
-            audio.playCorrectChime();
-          } else if (res.type === "false_alarm_goggles") {
+          if (res.type === "false_alarm_goggles") {
             audio.playRestockAlarm();
-          } else if (res.type === "safe_wrong") {
+          } else if (res.type === "hazard_goggles_hit" && res.basePoints > 0) {
+            audio.playCorrectChime();
+          } else if (res.type === "safe_correct") {
+            audio.playCorrectChime();
+          } else if (res.type === "safe_wrong" || (res.type === "hazard_goggles_hit" && res.basePoints === 0)) {
             audio.playWrongBuzz();
           }
 
@@ -4017,14 +4142,11 @@
         });
       };
 
-      if (choice === "goggles") {
-        audio.playVisorSnap();
+      if (gogglesOn) {
         DOM.gogglesVisor.classList.add("active");
-        DOM.stageStatusPill.textContent = "VISOR ENGAGED";
-        setTimeout(startDrop, 340);
-      } else {
-        startDrop();
+        DOM.stageStatusPill.textContent = "🥽 VISOR ON";
       }
+      startDrop();
     }
 
     function handleNextTrial() {
@@ -4047,7 +4169,8 @@
       // No chemical names, no densities, no mass/volume numbers, and no round-specific
       // hints about floating, sinking, or which round held a hazard or restock.
       const modeLine = `Mode: ${getModeDisplayLabel(appState.mode)}`;
-      const bonusPart = appState.safetyBonus > 0 ? ` (+${appState.safetyBonus} Safety Bonus)` : "";
+      const safety = getSafetySummary();
+      const bonusPart = safety.earnedSafetyBonus ? " (🥽 Chemistry Safety Bonus)" : "";
 
       const outcomeEmojiRow = [];
       for (let i = 0; i < GAME_CONFIG.ROUNDS_PER_DAY; i++) {
@@ -4063,8 +4186,10 @@
         `Results: ${outcomeEmojiRow.join(" ")}`
       ];
 
-      if (appState.restockCount > 0) {
-        lines.push(`Safety Gear Restocks: ${appState.restockCount}`);
+      if (safety.singedCount > 0) {
+        lines.push("🔥 Eyebrows singed. Safety training required.");
+      } else if (safety.restockCount > 0) {
+        lines.push(`Safety Gear Restocks: ${safety.restockCount}`);
       }
 
       return lines.join("\n");
@@ -4118,29 +4243,41 @@
       DOM.reportModeBadge.classList.toggle("chem-mode", appState.mode === "chem_major");
 
       DOM.reportScoreVal.textContent = String(appState.score);
+      const safety = getSafetySummary();
 
-      if (appState.safetyBonus > 0) {
-        DOM.reportBonusPill.textContent = `+${appState.safetyBonus} 🥽 Safety Bonus`;
+      if (safety.earnedSafetyBonus) {
+        DOM.reportBonusPill.textContent = "🥽 Chemistry Safety Bonus";
         DOM.reportBonusPill.classList.remove("hidden");
       } else {
         DOM.reportBonusPill.classList.add("hidden");
       }
 
-      if (appState.restockCount > 0) {
-        DOM.reportRestockBanner.textContent = `🥽 Safety Gear Restocks Needed: ${appState.restockCount}`;
+      DOM.reportRestockBanner.classList.remove("singed");
+      if (safety.singedCount > 0) {
+        DOM.reportRestockBanner.textContent = safety.restockCount > 0
+          ? `🔥 Eyebrows singed. Safety training required. (⚠️ Restocks: ${safety.restockCount})`
+          : "🔥 Eyebrows singed. Safety training required.";
+        DOM.reportRestockBanner.classList.remove("hidden");
+        DOM.reportRestockBanner.classList.add("singed");
+      } else if (safety.restockCount > 0) {
+        DOM.reportRestockBanner.textContent = `⚠️ Safety Gear Restocks Needed: ${safety.restockCount} (No Safety Bonus)`;
         DOM.reportRestockBanner.classList.remove("hidden");
       } else {
         DOM.reportRestockBanner.classList.add("hidden");
       }
 
       const isChem = appState.mode === "chem_major";
-      if (appState.score === 5 && isChem) {
-        DOM.reportRankMsg.textContent = "🏆 Nobel-Tier Chemist — Flawless 5/5 Without Any Numbers!";
-      } else if (appState.score === 5 && appState.safetyBonus > 0) {
-        DOM.reportRankMsg.textContent = "🏆 Archimedes Laureate — Perfect Density & Safety Mastery!";
+      if (appState.score === 5 && safety.singedCount === 0 && isChem) {
+        DOM.reportRankMsg.textContent = safety.earnedSafetyBonus
+          ? "🏆 Nobel-Tier Chemist — 5/5 & Chemistry Safety Bonus!"
+          : "🏆 Nobel-Tier Chemist — Flawless 5/5 Without Any Numbers!";
+      } else if (appState.score === 5 && safety.earnedSafetyBonus) {
+        DOM.reportRankMsg.textContent = "🏆 Archimedes Laureate — Perfect Density & Lab Safety!";
+      } else if (safety.singedCount > 0) {
+        DOM.reportRankMsg.textContent = "🔥 Eyebrows singed — review the Reactivity Guide before next shift!";
       } else if (appState.score === 5) {
         DOM.reportRankMsg.textContent = "🌟 Perfect 5/5! Razor-sharp density intuition.";
-      } else if (appState.score + appState.safetyBonus >= 4) {
+      } else if (appState.score >= 4) {
         DOM.reportRankMsg.textContent = "🔬 Senior Lab Chemist — Strong instincts at the bench.";
       } else if (appState.score >= 2) {
         DOM.reportRankMsg.textContent = "🧪 Lab Analyst — Solid progress today.";
@@ -4159,11 +4296,21 @@
         const row = document.createElement("div");
         row.className = "breakdown-row";
 
+        const denTxt = `${round.effSolidDensity.toFixed(2)} g/cm³ vs ${round.effLiquidDensity.toFixed(2)} g/mL · ${round.willFloat ? "Floated" : "Sank"}`;
         const subText = round.isHazard
-          ? `☣️ Reactive Hazard · ${res && res.reviewNote ? res.reviewNote : ""}`
-          : `${round.effSolidDensity.toFixed(2)} g/cm³ vs ${round.effLiquidDensity.toFixed(2)} g/mL · ${round.willFloat ? "Floated" : "Sank"}`;
-        const ptsText = res ? (res.bonusPoints > 0 ? "+1/+1🥽" : (res.basePoints > 0 ? "+1" : "0")) : "-";
-        const ptsColor = res && res.basePoints > 0 ? "#34d399" : "#64748b";
+          ? `☣️ Explosive (${denTxt}) · ${res && res.reviewNote ? res.reviewNote : ""}`
+          : `${denTxt}${res && res.reviewNote ? ` · ${res.reviewNote}` : ""}`;
+
+        let ptsText = "-";
+        let ptsColor = "#64748b";
+        if (res) {
+          const dPart = res.basePoints > 0 ? "+1" : "0";
+          if (res.type === "hazard_goggles_hit") ptsText = `${dPart} · 🥽`;
+          else if (res.type === "hazard_missed") ptsText = `${dPart} · 🔥`;
+          else if (res.type === "false_alarm_goggles") ptsText = `${dPart} · ⚠️`;
+          else ptsText = dPart;
+          ptsColor = res.type === "hazard_missed" ? "#f87171" : (res.basePoints > 0 ? "#34d399" : "#64748b");
+        }
 
         row.innerHTML = `
           <div class="breakdown-main">
@@ -4232,9 +4379,13 @@
       });
 
       // Choice & Navigation Listeners
+      DOM.chkGoggles.addEventListener("change", () => {
+        if (DOM.chkGoggles.checked) audio.playVisorSnap();
+        else audio.playClick();
+        syncGogglesToggleUI();
+      });
       DOM.btnFloat.addEventListener("click", () => handleChoice("float"));
       DOM.btnSink.addEventListener("click", () => handleChoice("sink"));
-      DOM.btnGoggles.addEventListener("click", () => handleChoice("goggles"));
       DOM.btnNextTrial.addEventListener("click", handleNextTrial);
 
       // Header Controls
@@ -4281,8 +4432,8 @@
         appState.currentRoundIndex = saved.currentRoundIndex || 0;
         appState.results = saved.results || [];
         appState.score = saved.score || 0;
-        appState.safetyBonus = saved.safetyBonus || 0;
         appState.restockCount = saved.restockCount || 0;
+        appState.singedCount = saved.singedCount || 0;
         appState.completed = Boolean(saved.completed);
 
         updateDbStatusUI(saved.trial.usedLiveWikidata ? "live" : "local", saved.trial.liveVerifiedCount || 0);
