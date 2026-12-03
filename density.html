@@ -1456,6 +1456,7 @@
         <p id="dbPopoverBody"></p>
         <p style="color:#7dd3fc; font-family:var(--font-mono); font-size:10.5px;">
           Live sync queries Wikidata's CORS-friendly Action API (P2054 density) with zero custom headers or API keys. If offline or sandboxed, the built-in 61-substance Local Lab DB powers today's daily trial immediately.
+          Live sync queries Wikidata's CORS-friendly Action API (P2054 density) with zero custom headers or API keys. If offline or sandboxed, the built-in 244-substance Local Lab DB powers today's daily trial immediately.
         </p>
       </div>
     </header>
@@ -1812,73 +1813,263 @@
 
     /* =========================================================================
        2. CURATED LAB DATABASE (25 Real Liquids + 36 Real Solids)
+       2. CURATED LAB DATABASE (100 Real Liquids + 144 Real Solids)
        All densities in g/cm³ (g/mL) at ~20°C (Gallium at warm 35°C)
        ========================================================================= */
     const BASE_LIQUIDS = [
+      { id: "isopentane", qid: null, name: "Isopentane", formula: "C5H12", density: 0.616, color: "#e0f2fe", opacity: 0.34, viscosity: 0.25, tags: ["nonpolar"] },
       { id: "pentane", qid: "Q150429", name: "Pentane", formula: "C5H12", density: 0.626, color: "#dbeafe", opacity: 0.36, viscosity: 0.30, tags: ["nonpolar"] },
       { id: "hexane", qid: "Q150440", name: "Hexane", formula: "C6H14", density: 0.655, color: "#e0f2fe", opacity: 0.36, viscosity: 0.34, tags: ["nonpolar"] },
+      { id: "heptane", qid: "Q150668", name: "Heptane", formula: "C7H16", density: 0.684, color: "#e0f2fe", opacity: 0.36, viscosity: 0.40, tags: ["nonpolar"] },
+      { id: "octane", qid: "Q150681", name: "Octane", formula: "C8H18", density: 0.703, color: "#e0f2fe", opacity: 0.38, viscosity: 0.54, tags: ["nonpolar"] },
+      { id: "diethyl_ether", qid: null, name: "Diethyl Ether", formula: "Et2O", density: 0.713, color: "#dbeafe", opacity: 0.36, viscosity: 0.24, tags: ["organic", "nonpolar"] },
+      { id: "triethylamine", qid: null, name: "Triethylamine", formula: "Et3N", density: 0.728, color: "#fef9c3", opacity: 0.38, viscosity: 0.38, tags: ["organic"] },
+      { id: "decane", qid: null, name: "Decane", formula: "C10H22", density: 0.730, color: "#f1f5f9", opacity: 0.38, viscosity: 0.85, tags: ["nonpolar"] },
+      { id: "gasoline", qid: null, name: "Gasoline (87 Octane)", formula: "Fuel", density: 0.740, color: "#fef08a", opacity: 0.42, viscosity: 0.50, tags: ["nonpolar"] },
+      { id: "mtbe", qid: null, name: "MTBE Solvent", formula: "C5H12O", density: 0.741, color: "#e0f2fe", opacity: 0.38, viscosity: 0.36, tags: ["organic"] },
+      { id: "dodecane", qid: null, name: "Dodecane", formula: "C12H26", density: 0.750, color: "#e2e8f0", opacity: 0.40, viscosity: 1.35, tags: ["nonpolar"] },
+      { id: "cyclohexane", qid: null, name: "Cyclohexane", formula: "C6H12", density: 0.779, color: "#e0f2fe", opacity: 0.38, viscosity: 0.90, tags: ["nonpolar"] },
       { id: "acetone", qid: "Q49546", name: "Acetone", formula: "C3H6O", density: 0.784, color: "#e0f2fe", opacity: 0.40, viscosity: 0.38, tags: ["organic"] },
+      { id: "acetonitrile", qid: "Q408047", name: "Acetonitrile", formula: "CH3CN", density: 0.786, color: "#e0f2fe", opacity: 0.38, viscosity: 0.37, tags: ["organic"] },
       { id: "isopropanol", qid: "Q16392", name: "Rubbing Alcohol", formula: "C3H8O", density: 0.786, color: "#bae6fd", opacity: 0.40, viscosity: 0.55, tags: ["alcohol", "protic"] },
       { id: "ethanol", qid: "Q153", name: "Ethanol", formula: "C2H5OH", density: 0.789, color: "#bae6fd", opacity: 0.42, viscosity: 0.50, tags: ["alcohol", "protic"] },
+      { id: "methanol", qid: null, name: "Methanol", formula: "CH3OH", density: 0.792, color: "#bae6fd", opacity: 0.40, viscosity: 0.55, tags: ["alcohol", "protic"] },
+      { id: "mek", qid: null, name: "Butanone (MEK)", formula: "C4H8O", density: 0.805, color: "#e0f2fe", opacity: 0.40, viscosity: 0.42, tags: ["organic"] },
+      { id: "butanol", qid: null, name: "1-Butanol", formula: "C4H9OH", density: 0.810, color: "#e0f2fe", opacity: 0.42, viscosity: 1.80, tags: ["alcohol", "protic"] },
+      { id: "kerosene", qid: null, name: "Kerosene", formula: "Fuel", density: 0.815, color: "#fef3c7", opacity: 0.44, viscosity: 1.45, tags: ["nonpolar"] },
+      { id: "diesel", qid: null, name: "Diesel Fuel", formula: "Fuel", density: 0.835, color: "#fde68a", opacity: 0.48, viscosity: 1.90, tags: ["nonpolar"] },
       { id: "mineral_oil", qid: null, name: "Mineral Oil", formula: "Oil", density: 0.840, color: "#fef9c3", opacity: 0.46, viscosity: 1.65, tags: ["oil", "nonpolar"] },
+      { id: "turpentine", qid: null, name: "Turpentine", formula: "C10H16", density: 0.865, color: "#fef9c3", opacity: 0.44, viscosity: 1.35, tags: ["organic", "nonpolar"] },
+      { id: "toluene", qid: "Q15779", name: "Toluene", formula: "C7H8", density: 0.867, color: "#e0f2fe", opacity: 0.40, viscosity: 0.58, tags: ["organic", "nonpolar"] },
+      { id: "benzene", qid: "Q2270", name: "Benzene", formula: "C6H6", density: 0.879, color: "#e2e8f0", opacity: 0.40, viscosity: 0.65, tags: ["organic", "nonpolar"] },
+      { id: "motor_oil", qid: null, name: "Motor Oil (SAE 30)", formula: "Oil", density: 0.880, color: "#d97706", opacity: 0.72, viscosity: 3.40, tags: ["oil", "nonpolar"] },
+      { id: "thf", qid: "Q278332", name: "Tetrahydrofuran", formula: "THF", density: 0.889, color: "#e0f2fe", opacity: 0.40, viscosity: 0.48, tags: ["organic"] },
+      { id: "oleic_acid", qid: null, name: "Oleic Acid", formula: "C18H34O2", density: 0.895, color: "#fde047", opacity: 0.62, viscosity: 2.80, tags: ["oil", "organic"] },
+      { id: "ethyl_acetate", qid: "Q407153", name: "Ethyl Acetate", formula: "EtOAc", density: 0.902, color: "#e0f2fe", opacity: 0.40, viscosity: 0.45, tags: ["organic"] },
+      { id: "peanut_oil", qid: null, name: "Peanut Oil", formula: "Lipid", density: 0.914, color: "#fde047", opacity: 0.62, viscosity: 2.30, tags: ["oil"] },
       { id: "olive_oil", qid: "Q93165", name: "Olive Oil", formula: "Lipid", density: 0.916, color: "#a3e635", opacity: 0.70, viscosity: 2.25, tags: ["oil"] },
       { id: "canola_oil", qid: null, name: "Canola Oil", formula: "Lipid", density: 0.920, color: "#facc15", opacity: 0.64, viscosity: 2.05, tags: ["oil"] },
+      { id: "eucalyptus_oil", qid: null, name: "Eucalyptus Oil", formula: "C10H18O", density: 0.923, color: "#d9f99d", opacity: 0.48, viscosity: 1.40, tags: ["oil", "organic"] },
+      { id: "linseed_oil", qid: null, name: "Linseed Oil", formula: "Lipid", density: 0.930, color: "#eab308", opacity: 0.70, viscosity: 2.45, tags: ["oil"] },
+      { id: "dmf", qid: null, name: "DMF Solvent", formula: "C3H7NO", density: 0.944, color: "#f1f5f9", opacity: 0.42, viscosity: 0.92, tags: ["organic"] },
+      { id: "ammonia_soln", qid: null, name: "Ammonia Soln (10%)", formula: "NH3(aq)", density: 0.958, color: "#bae6fd", opacity: 0.44, viscosity: 0.85, tags: ["aqueous", "protic"] },
+      { id: "castor_oil", qid: null, name: "Castor Oil", formula: "Lipid", density: 0.961, color: "#fef08a", opacity: 0.64, viscosity: 4.80, tags: ["oil"] },
+      { id: "silicone_oil", qid: null, name: "Silicone Oil", formula: "PDMS", density: 0.965, color: "#e2e8f0", opacity: 0.44, viscosity: 3.10, tags: ["oil", "nonpolar"] },
+      { id: "pyridine", qid: null, name: "Pyridine", formula: "C5H5N", density: 0.982, color: "#fef9c3", opacity: 0.44, viscosity: 0.95, tags: ["organic"] },
       { id: "water", qid: "Q283", name: "Distilled Water", formula: "H2O", density: 1.000, color: "#38bdf8", opacity: 0.48, viscosity: 0.80, tags: ["aqueous", "protic"] },
+      { id: "coffee", qid: null, name: "Black Coffee", formula: "H2O", density: 1.003, color: "#451a03", opacity: 0.90, viscosity: 0.82, tags: ["aqueous", "protic"] },
       { id: "vinegar", qid: "Q41354", name: "Vinegar", formula: "CH3COOH", density: 1.010, color: "#fde68a", opacity: 0.46, viscosity: 0.85, tags: ["aqueous", "weak_acid", "protic"] },
+      { id: "h2o2_3", qid: null, name: "Hydrogen Peroxide (3%)", formula: "H2O2(aq)", density: 1.011, color: "#bae6fd", opacity: 0.44, viscosity: 0.84, tags: ["aqueous", "protic"] },
+      { id: "aniline", qid: null, name: "Aniline", formula: "C6H5NH2", density: 1.022, color: "#fde68a", opacity: 0.58, viscosity: 2.20, tags: ["organic"] },
       { id: "seawater", qid: null, name: "Seawater", formula: "NaCl(aq)", density: 1.025, color: "#0ea5e9", opacity: 0.54, viscosity: 0.85, tags: ["aqueous", "protic"] },
+      { id: "dish_soap", qid: null, name: "Liquid Dish Soap", formula: "Surf.", density: 1.030, color: "#2dd4bf", opacity: 0.72, viscosity: 4.20, tags: ["aqueous", "protic"] },
       { id: "milk", qid: null, name: "Whole Milk", formula: "Milk", density: 1.032, color: "#f8fafc", opacity: 0.92, viscosity: 1.15, tags: ["aqueous", "protic"] },
+      { id: "dioxane", qid: null, name: "1,4-Dioxane", formula: "C4H8O2", density: 1.033, color: "#e0f2fe", opacity: 0.42, viscosity: 1.25, tags: ["organic"] },
+      { id: "propylene_glycol", qid: null, name: "Propylene Glycol", formula: "C3H8O2", density: 1.036, color: "#e2e8f0", opacity: 0.48, viscosity: 2.60, tags: ["organic"] },
+      { id: "benzyl_alcohol", qid: null, name: "Benzyl Alcohol", formula: "C7H8O", density: 1.044, color: "#e2e8f0", opacity: 0.44, viscosity: 2.20, tags: ["alcohol", "protic"] },
+      { id: "acetic_acid", qid: "Q47512", name: "Glacial Acetic Acid", formula: "AcOH", density: 1.049, color: "#e0f2fe", opacity: 0.44, viscosity: 1.15, tags: ["weak_acid", "organic", "protic"] },
+      { id: "cola", qid: null, name: "Cola (Degassed)", formula: "Sugar(aq)", density: 1.052, color: "#78350f", opacity: 0.86, viscosity: 1.05, tags: ["aqueous", "protic"] },
+      { id: "clove_oil", qid: null, name: "Clove Oil (Eugenol)", formula: "C10H12O2", density: 1.067, color: "#fbbf24", opacity: 0.64, viscosity: 2.40, tags: ["oil", "organic"] },
+      { id: "bleach", qid: null, name: "Liquid Bleach (5%)", formula: "NaClO", density: 1.080, color: "#fef08a", opacity: 0.50, viscosity: 0.95, tags: ["aqueous", "protic"] },
+      { id: "dmso", qid: null, name: "DMSO Solvent", formula: "C2H6OS", density: 1.100, color: "#e2e8f0", opacity: 0.44, viscosity: 1.85, tags: ["organic"] },
+      { id: "chlorobenzene", qid: "Q407768", name: "Chlorobenzene", formula: "C6H5Cl", density: 1.106, color: "#e0f2fe", opacity: 0.44, viscosity: 0.80, tags: ["halogenated", "organic"] },
+      { id: "heavy_water", qid: null, name: "Heavy Water", formula: "D2O", density: 1.107, color: "#0284c7", opacity: 0.50, viscosity: 1.10, tags: ["aqueous", "protic"] },
+      { id: "h2o2_30", qid: null, name: "Hydrogen Peroxide (30%)", formula: "H2O2", density: 1.110, color: "#bae6fd", opacity: 0.48, viscosity: 1.05, tags: ["aqueous", "oxidizer", "protic"] },
       { id: "ethylene_glycol", qid: "Q194207", name: "Ethylene Glycol", formula: "C2H6O2", density: 1.113, color: "#34d399", opacity: 0.58, viscosity: 1.90, tags: ["organic"] },
+      { id: "nitromethane", qid: null, name: "Nitromethane", formula: "CH3NO2", density: 1.137, color: "#fef9c3", opacity: 0.44, viscosity: 0.65, tags: ["organic"] },
+      { id: "methyl_salicylate", qid: null, name: "Wintergreen Oil", formula: "C8H8O3", density: 1.174, color: "#fef08a", opacity: 0.50, viscosity: 1.60, tags: ["oil", "organic"] },
+      { id: "soy_sauce", qid: null, name: "Soy Sauce", formula: "NaCl(aq)", density: 1.180, color: "#291408", opacity: 0.94, viscosity: 1.40, tags: ["aqueous", "protic"] },
+      { id: "hcl", qid: "Q2409", name: "Hydrochloric Acid (37%)", formula: "HCl", density: 1.189, color: "#fef9c3", opacity: 0.48, viscosity: 1.35, tags: ["aqueous", "strong_acid", "protic"] },
+      { id: "brine", qid: null, name: "Saturated NaCl Brine", formula: "NaCl(aq)", density: 1.202, color: "#7dd3fc", opacity: 0.54, viscosity: 1.50, tags: ["aqueous", "protic"] },
+      { id: "formic_acid", qid: "Q161233", name: "Formic Acid (Conc.)", formula: "HCOOH", density: 1.220, color: "#e0f2fe", opacity: 0.46, viscosity: 1.45, tags: ["weak_acid", "organic", "protic"] },
       { id: "glycerin", qid: "Q132501", name: "Glycerin", formula: "C3H8O3", density: 1.261, color: "#e2e8f0", opacity: 0.56, viscosity: 4.50, tags: ["organic"] },
+      { id: "carbon_disulfide", qid: "Q243354", name: "Carbon Disulfide", formula: "CS2", density: 1.263, color: "#fef08a", opacity: 0.46, viscosity: 0.36, tags: ["organic", "nonpolar"] },
+      { id: "sucrose_60", qid: null, name: "60% Sucrose Solution", formula: "Sucr(aq)", density: 1.289, color: "#fef3c7", opacity: 0.60, viscosity: 4.60, tags: ["syrup", "aqueous", "protic"] },
+      { id: "choc_syrup", qid: null, name: "Chocolate Syrup", formula: "Syrup", density: 1.310, color: "#451a03", opacity: 0.94, viscosity: 5.40, tags: ["syrup"] },
       { id: "dichloromethane", qid: "Q421748", name: "Dichloromethane", formula: "CH2Cl2", density: 1.326, color: "#cbd5e1", opacity: 0.44, viscosity: 0.45, tags: ["halogenated"] },
+      { id: "agave", qid: null, name: "Agave Nectar", formula: "Syrup", density: 1.360, color: "#d97706", opacity: 0.78, viscosity: 4.80, tags: ["syrup"] },
       { id: "maple_syrup", qid: null, name: "Maple Syrup", formula: "Syrup", density: 1.370, color: "#b45309", opacity: 0.86, viscosity: 4.00, tags: ["syrup"] },
       { id: "corn_syrup", qid: null, name: "Corn Syrup", formula: "Syrup", density: 1.380, color: "#fef3c7", opacity: 0.72, viscosity: 5.20, tags: ["syrup"] },
+      { id: "cacl2_brine", qid: null, name: "Saturated CaCl2 Brine", formula: "CaCl2(aq)", density: 1.395, color: "#bae6fd", opacity: 0.56, viscosity: 2.30, tags: ["aqueous", "protic"] },
       { id: "honey", qid: null, name: "Honey", formula: "Honey", density: 1.420, color: "#d97706", opacity: 0.88, viscosity: 6.00, tags: ["syrup"] },
+      { id: "molasses", qid: null, name: "Blackstrap Molasses", formula: "Syrup", density: 1.440, color: "#291408", opacity: 0.95, viscosity: 6.50, tags: ["syrup"] },
+      { id: "tce", qid: null, name: "Trichloroethylene", formula: "C2HCl3", density: 1.464, color: "#cbd5e1", opacity: 0.44, viscosity: 0.55, tags: ["halogenated"] },
       { id: "chloroform", qid: "Q172275", name: "Chloroform", formula: "CHCl3", density: 1.489, color: "#cbd5e1", opacity: 0.44, viscosity: 0.55, tags: ["halogenated"] },
+      { id: "bromobenzene", qid: null, name: "Bromobenzene", formula: "C6H5Br", density: 1.495, color: "#fef9c3", opacity: 0.48, viscosity: 1.10, tags: ["halogenated"] },
       { id: "hno3", qid: "Q83320", name: "Conc. Nitric Acid", formula: "HNO3", density: 1.513, color: "#fde047", opacity: 0.54, viscosity: 1.10, tags: ["strong_acid", "oxidizer", "protic"] },
+      { id: "naoh_50", qid: null, name: "50% Sodium Hydroxide", formula: "NaOH(aq)", density: 1.525, color: "#e2e8f0", opacity: 0.58, viscosity: 3.20, tags: ["aqueous", "strong_base", "protic"] },
+      { id: "ccl4", qid: null, name: "Carbon Tetrachloride", formula: "CCl4", density: 1.594, color: "#cbd5e1", opacity: 0.46, viscosity: 0.97, tags: ["halogenated"] },
+      { id: "pce", qid: null, name: "Tetrachloroethylene", formula: "C2Cl4", density: 1.622, color: "#cbd5e1", opacity: 0.46, viscosity: 0.89, tags: ["halogenated"] },
+      { id: "thionyl_chloride", qid: null, name: "Thionyl Chloride", formula: "SOCl2", density: 1.638, color: "#fef08a", opacity: 0.50, viscosity: 0.60, tags: ["halogenated", "water_reactive"] },
+      { id: "perfluorohexane", qid: null, name: "Perfluorohexane", formula: "C6F14", density: 1.669, color: "#e0f2fe", opacity: 0.42, viscosity: 0.65, tags: ["halogenated", "nonpolar"] },
+      { id: "h3po4", qid: "Q184782", name: "Phosphoric Acid (85%)", formula: "H3PO4", density: 1.685, color: "#f1f5f9", opacity: 0.56, viscosity: 3.90, tags: ["aqueous", "strong_acid", "protic"] },
+      { id: "iodobenzene", qid: null, name: "Iodobenzene", formula: "C6H5I", density: 1.831, color: "#fef08a", opacity: 0.52, viscosity: 1.60, tags: ["halogenated"] },
       { id: "h2so4", qid: "Q4118", name: "Conc. Sulfuric Acid", formula: "H2SO4", density: 1.840, color: "#fef08a", opacity: 0.56, viscosity: 2.30, tags: ["strong_acid", "dehydrating", "protic"] },
+      { id: "perfluorodecalin", qid: null, name: "Perfluorodecalin", formula: "C10F18", density: 1.917, color: "#e2e8f0", opacity: 0.46, viscosity: 2.80, tags: ["halogenated", "dense_liquid", "nonpolar"] },
+      { id: "dibromoethane", qid: null, name: "1,2-Dibromoethane", formula: "C2H4Br2", density: 2.180, color: "#fef3c7", opacity: 0.50, viscosity: 1.70, tags: ["halogenated", "dense_liquid"] },
+      { id: "znbr2_brine", qid: null, name: "Saturated ZnBr2 Brine", formula: "ZnBr2(aq)", density: 2.400, color: "#fef9c3", opacity: 0.58, viscosity: 2.60, tags: ["aqueous", "dense_liquid", "protic"] },
+      { id: "dibromomethane", qid: null, name: "Dibromomethane", formula: "CH2Br2", density: 2.497, color: "#fef08a", opacity: 0.52, viscosity: 1.00, tags: ["halogenated", "dense_liquid"] },
       { id: "bromoform", qid: "Q408022", name: "Bromoform", formula: "CHBr3", density: 2.889, color: "#fde68a", opacity: 0.62, viscosity: 1.35, tags: ["halogenated", "dense_liquid"] },
       { id: "bromine", qid: "Q879", name: "Liquid Bromine", formula: "Br2", density: 3.103, color: "#9a3412", opacity: 0.92, viscosity: 0.85, tags: ["halogen", "oxidizer"] },
+      { id: "spt_soln", qid: null, name: "Sodium Polytungstate", formula: "SPT(aq)", density: 2.890, color: "#fef9c3", opacity: 0.60, viscosity: 3.10, tags: ["aqueous", "dense_liquid", "protic"] },
+      { id: "tetrabromoethane", qid: null, name: "Tetrabromoethane", formula: "C2H2Br4", density: 2.967, color: "#fde047", opacity: 0.60, viscosity: 2.90, tags: ["halogenated", "dense_liquid"] },
+      { id: "bromine", qid: "Q879", name: "Liquid Bromine", formula: "Br2", density: 3.103, color: "#9a3412", opacity: 0.92, viscosity: 0.85, tags: ["halogen", "oxidizer", "dense_liquid"] },
+      { id: "diiodomethane", qid: null, name: "Diiodomethane", formula: "CH2I2", density: 3.325, color: "#eab308", opacity: 0.68, viscosity: 2.10, tags: ["halogenated", "dense_liquid"] },
       { id: "gallium", qid: "Q861", name: "Liquid Gallium (Warm)", formula: "Ga(l)", density: 6.095, color: "#94a3b8", opacity: 0.96, viscosity: 1.50, tags: ["liquid_metal", "dense_liquid"] },
+      { id: "galinstan", qid: null, name: "Galinstan Alloy", formula: "GaInSn", density: 6.440, color: "#cbd5e1", opacity: 0.97, viscosity: 1.55, tags: ["liquid_metal", "dense_liquid"] },
       { id: "mercury", qid: "Q925", name: "Liquid Mercury", formula: "Hg", density: 13.534, color: "#cbd5e1", opacity: 0.98, viscosity: 1.40, tags: ["liquid_metal", "dense_liquid"] }
     ];
 
     const BASE_SOLIDS = [
+      { id: "styrofoam", qid: null, name: "Expanded Polystyrene", formula: "Foam", density: 0.050, color: "#f8fafc", style: "cork", tags: ["inert"] },
+      { id: "aerogel", qid: null, name: "Silica Aerogel", formula: "SiO2", density: 0.100, color: "#bae6fd", style: "crystal", tags: ["inert"] },
       { id: "balsa", qid: null, name: "Balsa Wood", formula: "Wood", density: 0.160, color: "#e6ccb2", style: "wood", tags: ["inert", "wood"] },
       { id: "cork", qid: null, name: "Cork", formula: "Cork", density: 0.240, color: "#b08968", style: "cork", tags: ["inert"] },
+      { id: "cedar", qid: null, name: "Western Red Cedar", formula: "Wood", density: 0.370, color: "#b45309", style: "wood", tags: ["inert", "wood"] },
+      { id: "bamboo", qid: null, name: "Dry Bamboo", formula: "Wood", density: 0.380, color: "#d9f99d", style: "wood", tags: ["inert", "wood"] },
+      { id: "charcoal", qid: null, name: "Lump Charcoal", formula: "C(s)", density: 0.390, color: "#1e293b", style: "mineral", tags: ["inert"] },
       { id: "pine", qid: null, name: "Pine Wood", formula: "Wood", density: 0.500, color: "#ddb892", style: "wood", tags: ["inert", "wood"] },
+      { id: "douglas_fir", qid: null, name: "Douglas Fir", formula: "Wood", density: 0.530, color: "#d97706", style: "wood", tags: ["inert", "wood"] },
       { id: "lithium", qid: "Q568", name: "Lithium Metal", formula: "Li", density: 0.534, color: "#94a3b8", style: "alkali", tags: ["alkali"] },
+      { id: "cherry", qid: null, name: "Cherry Wood", formula: "Wood", density: 0.630, color: "#9a3412", style: "wood", tags: ["inert", "wood"] },
+      { id: "pumice", qid: null, name: "Volcanic Pumice", formula: "Rock", density: 0.640, color: "#cbd5e1", style: "cork", tags: ["inert", "stone"] },
+      { id: "mahogany", qid: null, name: "Mahogany Wood", formula: "Wood", density: 0.680, color: "#7c2d12", style: "wood", tags: ["inert", "wood"] },
+      { id: "maple", qid: null, name: "Sugar Maple Wood", formula: "Wood", density: 0.705, color: "#e6ccb2", style: "wood", tags: ["inert", "wood"] },
       { id: "oak", qid: null, name: "Oak Wood", formula: "Wood", density: 0.750, color: "#9c6644", style: "wood", tags: ["inert", "wood"] },
+      { id: "lithium_hydride", qid: null, name: "Lithium Hydride", formula: "LiH", density: 0.780, color: "#e2e8f0", style: "mineral", tags: ["hydride"] },
+      { id: "hickory", qid: null, name: "Hickory Wood", formula: "Wood", density: 0.830, color: "#92400e", style: "wood", tags: ["inert", "wood"] },
       { id: "potassium", qid: "Q703", name: "Potassium Metal", formula: "K", density: 0.862, color: "#cbd5e1", style: "alkali", tags: ["alkali"] },
       { id: "paraffin", qid: null, name: "Paraffin Wax", formula: "Wax", density: 0.900, color: "#f8fafc", style: "plastic", tags: ["inert"] },
+      { id: "paraffin", qid: null, name: "Paraffin Wax", formula: "Wax", density: 0.900, color: "#f8fafc", style: "plastic", tags: ["inert", "melting"] },
       { id: "polypropylene", qid: null, name: "Polypropylene", formula: "PP", density: 0.905, color: "#e2e8f0", style: "plastic", tags: ["inert"] },
       { id: "butter", qid: null, name: "Cold Butter", formula: "Fat", density: 0.911, color: "#fef08a", style: "plastic", tags: ["inert"] },
       { id: "ice", qid: "Q23392", name: "Ice Cube", formula: "H2O(s)", density: 0.917, color: "#bae6fd", style: "crystal", tags: ["inert", "ice"] },
+      { id: "butter", qid: null, name: "Cold Butter", formula: "Fat", density: 0.911, color: "#fef08a", style: "plastic", tags: ["inert", "melting"] },
+      { id: "ice", qid: "Q23392", name: "Ice Cube", formula: "H2O(s)", density: 0.917, color: "#bae6fd", style: "crystal", tags: ["inert", "ice", "melting"] },
+      { id: "ldpe", qid: null, name: "LDPE Plastic", formula: "LDPE", density: 0.922, color: "#f1f5f9", style: "plastic", tags: ["inert"] },
+      { id: "natural_rubber", qid: null, name: "Natural Rubber", formula: "Latex", density: 0.930, color: "#fde68a", style: "plastic", tags: ["inert"] },
+      { id: "uhmwpe", qid: null, name: "UHMWPE Plastic", formula: "UHMWPE", density: 0.935, color: "#f8fafc", style: "plastic", tags: ["inert"] },
+      { id: "stearic_acid", qid: null, name: "Stearic Acid Wax", formula: "Wax", density: 0.941, color: "#fef9c3", style: "plastic", tags: ["inert", "melting"] },
       { id: "hdpe", qid: null, name: "HDPE Plastic", formula: "HDPE", density: 0.950, color: "#f1f5f9", style: "plastic", tags: ["inert"] },
+      { id: "beeswax", qid: null, name: "Beeswax", formula: "Wax", density: 0.960, color: "#facc15", style: "plastic", tags: ["inert", "melting"] },
       { id: "sodium", qid: "Q658", name: "Sodium Metal", formula: "Na", density: 0.968, color: "#e2e8f0", style: "alkali", tags: ["alkali"] },
+      { id: "camphor", qid: null, name: "Camphor Block", formula: "Camph.", density: 0.990, color: "#f8fafc", style: "crystal", tags: ["inert"] },
+      { id: "asphalt", qid: null, name: "Asphalt / Bitumen", formula: "Bitum.", density: 1.040, color: "#0f172a", style: "mineral", tags: ["inert"] },
+      { id: "polystyrene", qid: null, name: "Polystyrene Solid", formula: "PS", density: 1.050, color: "#e2e8f0", style: "plastic", tags: ["inert"] },
+      { id: "abs", qid: null, name: "ABS Plastic", formula: "ABS", density: 1.060, color: "#94a3b8", style: "plastic", tags: ["inert"] },
+      { id: "amber", qid: null, name: "Baltic Amber", formula: "Resin", density: 1.080, color: "#d97706", style: "crystal", tags: ["inert"] },
+      { id: "ipe", qid: null, name: "Ipe Ironwood", formula: "Wood", density: 1.085, color: "#5c2e14", style: "wood", tags: ["inert", "wood", "heavy_wood"] },
+      { id: "nylon", qid: null, name: "Nylon 6,6", formula: "Nylon", density: 1.140, color: "#f1f5f9", style: "plastic", tags: ["inert"] },
+      { id: "silicone_rubber", qid: null, name: "Silicone Rubber", formula: "Si-Rub", density: 1.150, color: "#38bdf8", style: "plastic", tags: ["inert"] },
       { id: "acrylic", qid: null, name: "Acrylic (PMMA)", formula: "PMMA", density: 1.180, color: "#7dd3fc", style: "crystal", tags: ["inert"] },
+      { id: "polycarbonate", qid: null, name: "Polycarbonate", formula: "PC", density: 1.200, color: "#bae6fd", style: "crystal", tags: ["inert"] },
+      { id: "snakewood", qid: null, name: "Snakewood", formula: "Wood", density: 1.205, color: "#7c2d12", style: "wood", tags: ["inert", "wood", "heavy_wood"] },
+      { id: "polyurethane", qid: null, name: "Solid Polyurethane", formula: "PU", density: 1.210, color: "#facc15", style: "plastic", tags: ["inert"] },
       { id: "ebony", qid: null, name: "Ebony Wood", formula: "Wood", density: 1.220, color: "#3f2e26", style: "wood", tags: ["inert", "wood", "heavy_wood"] },
+      { id: "lignum_vitae", qid: null, name: "Lignum Vitae", formula: "Wood", density: 1.250, color: "#4d3e20", style: "wood", tags: ["inert", "wood", "heavy_wood"] },
+      { id: "epoxy", qid: null, name: "Cured Epoxy Resin", formula: "Epoxy", density: 1.255, color: "#93c5fd", style: "crystal", tags: ["inert"] },
+      { id: "lignite", qid: null, name: "Lignite Coal", formula: "Coal", density: 1.260, color: "#27272a", style: "mineral", tags: ["inert", "stone"] },
+      { id: "bakelite", qid: null, name: "Bakelite Phenolic", formula: "Resin", density: 1.360, color: "#7f1d1d", style: "plastic", tags: ["inert"] },
       { id: "pvc", qid: null, name: "PVC Plastic", formula: "PVC", density: 1.380, color: "#94a3b8", style: "plastic", tags: ["inert"] },
+      { id: "pet", qid: null, name: "PET Plastic", formula: "PET", density: 1.385, color: "#e0f2fe", style: "crystal", tags: ["inert"] },
+      { id: "acetal", qid: null, name: "Delrin / Acetal (POM)", formula: "POM", density: 1.410, color: "#f8fafc", style: "plastic", tags: ["inert"] },
+      { id: "anthracite", qid: null, name: "Anthracite Coal", formula: "Coal", density: 1.500, color: "#0f172a", style: "mineral", tags: ["inert", "stone"] },
+      { id: "rubidium", qid: "Q895", name: "Rubidium Metal", formula: "Rb", density: 1.532, color: "#cbd5e1", style: "alkali", tags: ["alkali"] },
       { id: "calcium", qid: "Q706", name: "Calcium Metal", formula: "Ca", density: 1.550, color: "#cbd5e1", style: "alkali", tags: ["alkaline_earth"] },
       { id: "sucrose", qid: "Q4027", name: "Sugar Cube (Sucrose)", formula: "Sugar", density: 1.590, color: "#f8fafc", style: "cork", tags: ["sugar"] },
       { id: "magnesium", qid: "Q660", name: "Magnesium Ribbon", formula: "Mg", density: 1.740, color: "#d1d5db", style: "metal", tags: ["reactive_metal"] },
+      { id: "citric_acid", qid: null, name: "Citric Acid Crystal", formula: "C6H8O7", density: 1.665, color: "#f8fafc", style: "crystal", tags: ["soluble_salt"] },
+      { id: "borax", qid: null, name: "Borax Crystal", formula: "Borax", density: 1.730, color: "#f1f5f9", style: "crystal", tags: ["soluble_salt"] },
+      { id: "magnesium", qid: "Q660", name: "Magnesium Ribbon", formula: "Mg", density: 1.740, color: "#d1d5db", style: "metal", tags: ["reactive_metal", "metal"] },
       { id: "white_phosphorus", qid: "Q674", name: "White Phosphorus", formula: "P4", density: 1.823, color: "#fef9c3", style: "plastic", tags: ["pyrophoric"] },
+      { id: "beryllium", qid: "Q569", name: "Beryllium Metal", formula: "Be", density: 1.850, color: "#94a3b8", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "bone", qid: null, name: "Compact Bone", formula: "Bone", density: 1.855, color: "#fef3c7", style: "mineral", tags: ["inert"] },
+      { id: "ivory", qid: null, name: "Dentin / Ivory", formula: "Ivory", density: 1.880, color: "#fef9c3", style: "mineral", tags: ["inert"] },
       { id: "brick", qid: null, name: "Clay Brick", formula: "Brick", density: 1.920, color: "#c2410c", style: "mineral", tags: ["inert", "stone"] },
+      { id: "kcl", qid: null, name: "Sylvite (KCl Crystal)", formula: "KCl", density: 1.984, color: "#f8fafc", style: "crystal", tags: ["soluble_salt"] },
+      { id: "sulfur", qid: "Q682", name: "Orthorhombic Sulfur", formula: "S8", density: 2.070, color: "#facc15", style: "mineral", tags: ["inert"] },
+      { id: "halite", qid: "Q5314", name: "Halite (Rock Salt)", formula: "NaCl", density: 2.165, color: "#f1f5f9", style: "crystal", tags: ["soluble_salt"] },
+      { id: "ptfe", qid: "Q143252", name: "Teflon (PTFE)", formula: "PTFE", density: 2.200, color: "#f8fafc", style: "plastic", tags: ["inert"] },
+      { id: "calcium_carbide", qid: null, name: "Calcium Carbide", formula: "CaC2", density: 2.220, color: "#475569", style: "mineral", tags: ["carbide"] },
+      { id: "borosilicate", qid: null, name: "Borosilicate Glass", formula: "Pyrex", density: 2.230, color: "#bae6fd", style: "crystal", tags: ["inert", "stone"] },
       { id: "graphite", qid: "Q5309", name: "Graphite Block", formula: "C", density: 2.260, color: "#334155", style: "mineral", tags: ["inert", "stone"] },
+      { id: "gypsum", qid: null, name: "Gypsum Crystal", formula: "CaSO4", density: 2.320, color: "#f1f5f9", style: "crystal", tags: ["inert", "stone"] },
+      { id: "silicon", qid: "Q670", name: "Polycrystal Silicon", formula: "Si", density: 2.329, color: "#475569", style: "metal", tags: ["inert"] },
+      { id: "red_phosphorus", qid: null, name: "Red Phosphorus", formula: "P(red)", density: 2.340, color: "#991b1b", style: "mineral", tags: ["pyrophoric"] },
       { id: "concrete", qid: null, name: "Concrete Core", formula: "Rock", density: 2.350, color: "#9ca3af", style: "mineral", tags: ["inert", "stone"] },
+      { id: "obsidian", qid: null, name: "Volcanic Obsidian", formula: "SiO2", density: 2.400, color: "#0f172a", style: "crystal", tags: ["inert", "stone"] },
       { id: "glass", qid: null, name: "Glass Cube", formula: "SiO2", density: 2.500, color: "#a5f3fc", style: "crystal", tags: ["inert", "stone"] },
+      { id: "feldspar", qid: null, name: "Orthoclase Feldspar", formula: "Rock", density: 2.560, color: "#fda4af", style: "mineral", tags: ["inert", "stone"] },
+      { id: "strontium", qid: "Q938", name: "Strontium Metal", formula: "Sr", density: 2.640, color: "#cbd5e1", style: "alkali", tags: ["alkaline_earth"] },
       { id: "quartz", qid: "Q43010", name: "Quartz Crystal", formula: "SiO2", density: 2.650, color: "#f1f5f9", style: "crystal", tags: ["inert", "stone"] },
       { id: "aluminum", qid: "Q663", name: "Aluminum Block", formula: "Al", density: 2.700, color: "#cbd5e1", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "marble", qid: null, name: "Carrara Marble", formula: "CaCO3", density: 2.705, color: "#f8fafc", style: "mineral", tags: ["carbonate", "stone"] },
+      { id: "calcite", qid: null, name: "Calcite Crystal", formula: "CaCO3", density: 2.711, color: "#e0f2fe", style: "crystal", tags: ["carbonate", "stone"] },
       { id: "granite", qid: null, name: "Granite Stone", formula: "Rock", density: 2.750, color: "#78716c", style: "mineral", tags: ["inert", "stone"] },
+      { id: "talc", qid: null, name: "Talc / Soapstone", formula: "Talc", density: 2.760, color: "#cbd5e1", style: "mineral", tags: ["inert", "stone"] },
+      { id: "slate", qid: null, name: "Slate Stone", formula: "Rock", density: 2.800, color: "#334155", style: "mineral", tags: ["inert", "stone"] },
+      { id: "sodium_peroxide", qid: null, name: "Sodium Peroxide", formula: "Na2O2", density: 2.805, color: "#fef08a", style: "mineral", tags: ["peroxide"] },
+      { id: "dolomite", qid: null, name: "Dolomite Stone", formula: "Dolom.", density: 2.850, color: "#d6d3d1", style: "mineral", tags: ["carbonate", "stone"] },
+      { id: "basalt", qid: null, name: "Basalt Rock", formula: "Rock", density: 2.950, color: "#1e293b", style: "mineral", tags: ["inert", "stone"] },
+      { id: "scandium", qid: null, name: "Scandium Metal", formula: "Sc", density: 2.989, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
+      { id: "lead_glass", qid: null, name: "Lead Crystal Glass", formula: "Pb-SiO", density: 3.100, color: "#bae6fd", style: "crystal", tags: ["inert", "stone"] },
+      { id: "tourmaline", qid: null, name: "Tourmaline Crystal", formula: "Gem", density: 3.120, color: "#10b981", style: "crystal", tags: ["inert", "stone"] },
+      { id: "fluorite", qid: "Q102151", name: "Fluorite Crystal", formula: "CaF2", density: 3.180, color: "#a855f7", style: "crystal", tags: ["inert", "stone"] },
+      { id: "silicon_carbide", qid: null, name: "Silicon Carbide", formula: "SiC", density: 3.210, color: "#1e293b", style: "mineral", tags: ["inert", "stone"] },
+      { id: "olivine", qid: null, name: "Peridot (Olivine)", formula: "Oliv.", density: 3.320, color: "#65a30d", style: "crystal", tags: ["inert", "stone"] },
+      { id: "diamond", qid: null, name: "Diamond Crystal", formula: "C(dia)", density: 3.515, color: "#e0f2fe", style: "crystal", tags: ["inert", "stone"] },
+      { id: "topaz", qid: null, name: "Topaz Gemstone", formula: "Topaz", density: 3.530, color: "#fbbf24", style: "crystal", tags: ["inert", "stone"] },
+      { id: "mgo", qid: null, name: "Magnesia Ceramic", formula: "MgO", density: 3.580, color: "#f8fafc", style: "mineral", tags: ["inert", "stone"] },
+      { id: "barium", qid: "Q1112", name: "Barium Metal", formula: "Ba", density: 3.594, color: "#94a3b8", style: "alkali", tags: ["alkaline_earth"] },
+      { id: "alumina", qid: null, name: "Alumina Ceramic", formula: "Al2O3", density: 3.950, color: "#f1f5f9", style: "mineral", tags: ["inert", "stone"] },
+      { id: "corundum", qid: "Q131777", name: "Sapphire (Corundum)", formula: "Al2O3", density: 4.020, color: "#2563eb", style: "crystal", tags: ["inert", "stone"] },
+      { id: "rutile", qid: null, name: "Rutile Titania", formula: "TiO2", density: 4.230, color: "#9a3412", style: "crystal", tags: ["inert", "stone"] },
+      { id: "barite", qid: null, name: "Barite Mineral", formula: "BaSO4", density: 4.480, color: "#e0f2fe", style: "crystal", tags: ["inert", "stone"] },
       { id: "titanium", qid: "Q716", name: "Titanium Cube", formula: "Ti", density: 4.510, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
+      { id: "zircon", qid: null, name: "Zircon Crystal", formula: "ZrSiO4", density: 4.680, color: "#b45309", style: "crystal", tags: ["inert", "stone"] },
+      { id: "selenium", qid: null, name: "Gray Selenium", formula: "Se", density: 4.809, color: "#475569", style: "mineral", tags: ["inert"] },
+      { id: "pyrite", qid: "Q50769", name: "Pyrite (Fool's Gold)", formula: "FeS2", density: 5.010, color: "#eab308", style: "metal", tags: ["inert", "stone"] },
+      { id: "magnetite", qid: null, name: "Magnetite Ore", formula: "Fe3O4", density: 5.180, color: "#1e293b", style: "mineral", tags: ["inert", "stone"] },
+      { id: "hematite", qid: "Q103223", name: "Hematite Ore", formula: "Fe2O3", density: 5.260, color: "#450a0a", style: "metal", tags: ["inert", "stone"] },
+      { id: "germanium", qid: "Q867", name: "Germanium Crystal", formula: "Ge", density: 5.323, color: "#64748b", style: "metal", tags: ["inert"] },
+      { id: "arsenic", qid: null, name: "Gray Arsenic", formula: "As", density: 5.727, color: "#475569", style: "metal", tags: ["inert"] },
+      { id: "vanadium", qid: "Q722", name: "Vanadium Block", formula: "V", density: 6.110, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
+      { id: "tellurium", qid: null, name: "Tellurium Ingot", formula: "Te", density: 6.240, color: "#cbd5e1", style: "metal", tags: ["inert"] },
+      { id: "zirconium", qid: null, name: "Zirconium Bar", formula: "Zr", density: 6.506, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
+      { id: "antimony", qid: "Q1099", name: "Antimony Crystal", formula: "Sb", density: 6.697, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
       { id: "zinc", qid: "Q758", name: "Zinc Ingot", formula: "Zn", density: 7.140, color: "#9ca3af", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "chromium", qid: "Q725", name: "Chromium Cube", formula: "Cr", density: 7.190, color: "#e2e8f0", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "cast_iron", qid: null, name: "Gray Cast Iron", formula: "Fe-C", density: 7.200, color: "#334155", style: "metal", tags: ["inert", "metal"] },
+      { id: "tin", qid: null, name: "Tin Ingot", formula: "Sn", density: 7.265, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
+      { id: "indium", qid: null, name: "Indium Bar", formula: "In", density: 7.310, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
+      { id: "manganese", qid: null, name: "Manganese Flake", formula: "Mn", density: 7.430, color: "#64748b", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "galena", qid: null, name: "Galena Ore", formula: "PbS", density: 7.600, color: "#475569", style: "metal", tags: ["inert", "stone"] },
       { id: "steel", qid: null, name: "Iron / Steel Block", formula: "Fe", density: 7.850, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
+      { id: "stainless_steel", qid: null, name: "304 Stainless Steel", formula: "SS304", density: 7.930, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
+      { id: "cinnabar", qid: null, name: "Cinnabar Crystal", formula: "HgS", density: 8.100, color: "#b91c1c", style: "crystal", tags: ["inert", "stone"] },
       { id: "brass", qid: null, name: "Brass Cylinder", formula: "CuZn", density: 8.500, color: "#eab308", style: "metal", tags: ["inert", "metal"] },
+      { id: "niobium", qid: null, name: "Niobium Ingot", formula: "Nb", density: 8.570, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
+      { id: "cadmium", qid: "Q1091", name: "Cadmium Rod", formula: "Cd", density: 8.650, color: "#94a3b8", style: "metal", tags: ["reactive_metal", "metal"] },
+      { id: "bronze", qid: null, name: "Cast Bronze", formula: "CuSn", density: 8.800, color: "#b45309", style: "metal", tags: ["inert", "metal"] },
+      { id: "cobalt", qid: "Q740", name: "Cobalt Cylinder", formula: "Co", density: 8.900, color: "#64748b", style: "metal", tags: ["inert", "metal"] },
+      { id: "nickel", qid: "Q744", name: "Nickel Bar", formula: "Ni", density: 8.908, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
       { id: "copper", qid: "Q753", name: "Copper Block", formula: "Cu", density: 8.960, color: "#ea580c", style: "metal", tags: ["inert", "metal"] },
+      { id: "bismuth", qid: "Q942", name: "Bismuth Hopper", formula: "Bi", density: 9.780, color: "#a855f7", style: "crystal", tags: ["inert", "metal"] },
+      { id: "molybdenum", qid: "Q1053", name: "Molybdenum Cube", formula: "Mo", density: 10.280, color: "#64748b", style: "metal", tags: ["inert", "metal"] },
       { id: "silver", qid: "Q1090", name: "Silver Bar", formula: "Ag", density: 10.490, color: "#e5e7eb", style: "metal", tags: ["inert", "metal"] },
       { id: "lead", qid: "Q708", name: "Lead Weight", formula: "Pb", density: 11.340, color: "#64748b", style: "metal", tags: ["inert", "metal"] },
+      { id: "palladium", qid: "Q1089", name: "Palladium Ingot", formula: "Pd", density: 12.023, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] },
+      { id: "ruthenium", qid: null, name: "Ruthenium Button", formula: "Ru", density: 12.370, color: "#94a3b8", style: "metal", tags: ["inert", "metal"] },
+      { id: "rhodium", qid: "Q1087", name: "Rhodium Bar", formula: "Rh", density: 12.410, color: "#f8fafc", style: "metal", tags: ["inert", "metal"] },
+      { id: "tantalum", qid: "Q1123", name: "Tantalum Block", formula: "Ta", density: 16.650, color: "#475569", style: "metal", tags: ["inert", "metal"] },
+      { id: "uranium", qid: "Q1098", name: "Depleted Uranium", formula: "U", density: 19.050, color: "#334155", style: "metal", tags: ["inert", "metal"] },
       { id: "tungsten", qid: "Q743", name: "Tungsten Cube", formula: "W", density: 19.250, color: "#475569", style: "metal", tags: ["inert", "metal"] },
       { id: "gold", qid: "Q897", name: "Gold Ingot", formula: "Au", density: 19.320, color: "#facc15", style: "metal", tags: ["inert", "metal"] },
       { id: "platinum", qid: "Q880", name: "Platinum Block", formula: "Pt", density: 21.450, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] }
+      { id: "rhenium", qid: "Q737", name: "Rhenium Pellet", formula: "Re", density: 21.020, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
+      { id: "platinum", qid: "Q880", name: "Platinum Block", formula: "Pt", density: 21.450, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] },
+      { id: "iridium", qid: "Q877", name: "Iridium Sphere", formula: "Ir", density: 22.560, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] },
+      { id: "osmium", qid: "Q751", name: "Osmium Cube", formula: "Os", density: 22.590, color: "#3b82f6", style: "metal", tags: ["inert", "metal"] }
     ];
 
     /* =========================================================================
@@ -1889,9 +2080,13 @@
       const sId = solid.id;
       const lTags = liquid.tags || [];
       const isProtic = lTags.includes("aqueous") || lTags.includes("strong_acid") || lTags.includes("alcohol") || lTags.includes("weak_acid");
+      const sTags = solid.tags || [];
+      const isProtic = lTags.includes("aqueous") || lTags.includes("strong_acid") || lTags.includes("alcohol") || lTags.includes("weak_acid") || lTags.includes("strong_base");
+      const isWaterOrAcid = lTags.includes("aqueous") || lTags.includes("strong_acid") || lTags.includes("weak_acid");
 
       // Alkali metals -> element-specific flame-colored exothermic reactions
       if (sId === "potassium" && (isProtic || lId === "bromine")) {
+      if (sId === "potassium" && (isProtic || lId === "bromine" || lTags.includes("water_reactive"))) {
         return {
           hazardous: true,
           effectType: "explosion",
@@ -1902,6 +2097,17 @@
         };
       }
       if (sId === "sodium" && (isProtic || lId === "bromine")) {
+      if (sId === "rubidium" && (isProtic || lId === "bromine" || lTags.includes("water_reactive") || lTags.includes("oxidizer"))) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#d946ef",
+          secondaryColor: "#fb7185",
+          headline: "RUBIDIUM VIOLET DETONATION!",
+          explanation: `Rubidium ignites explosively on contact with ${liquid.name}, bursting in a reddish-violet alkali flare!`
+        };
+      }
+      if (sId === "sodium" && (isProtic || lId === "bromine" || lTags.includes("water_reactive"))) {
         return {
           hazardous: true,
           effectType: "explosion",
@@ -1912,6 +2118,7 @@
         };
       }
       if (sId === "lithium" && (lTags.includes("aqueous") || lTags.includes("strong_acid") || lId === "bromine")) {
+      if (sId === "lithium" && (isWaterOrAcid || lId === "bromine" || lTags.includes("water_reactive"))) {
         return {
           hazardous: true,
           effectType: "explosion",
@@ -1922,6 +2129,13 @@
         };
       }
       if (sId === "calcium" && (lId === "h2so4" || lId === "hno3" || lId === "water" || lId === "bromine")) {
+      if (sTags.includes("alkaline_earth") && (isWaterOrAcid || lId === "bromine" || lTags.includes("water_reactive"))) {
+        const aeColors = {
+          calcium: ["#fb7185", "#fdba74", "CALCIUM EXOTHERMIC ERUPTION!"],
+          strontium: ["#ef4444", "#fca5a5", "STRONTIUM CRIMSON ERUPTION!"],
+          barium: ["#4ade80", "#bbf7d0", "BARIUM APPLE-GREEN FLARE!"]
+        };
+        const [fColor, sColor, head] = aeColors[sId] || ["#fb7185", "#fdba74", `${solid.name.toUpperCase()} ERUPTION!`];
         return {
           hazardous: true,
           effectType: "explosion",
@@ -1929,6 +2143,34 @@
           secondaryColor: "#fdba74",
           headline: "CALCIUM EXOTHERMIC ERUPTION!",
           explanation: `Calcium reacts vigorously with ${liquid.name}, rapidly boiling off flammable hydrogen gas with a brick-red flare!`
+          flameColor: fColor,
+          secondaryColor: sColor,
+          headline: head,
+          explanation: `${solid.name} reacts vigorously with ${liquid.name}, rapidly boiling off flammable hydrogen gas!`
+        };
+      }
+
+      // Metal hydrides & calcium carbide -> violent gas evolution / ignition in protic liquids
+      if ((sTags.includes("hydride") || sTags.includes("carbide")) && (isProtic || lTags.includes("oxidizer"))) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#f59e0b",
+          secondaryColor: "#fef08a",
+          headline: `${solid.name.toUpperCase()} GAS IGNITION!`,
+          explanation: `${solid.name} hydrolyzes violently in ${liquid.name}, generating intense heat and explosive flammable gas!`
+        };
+      }
+
+      // Peroxides -> vigorous oxygen/heat flare in protic or organic solvents
+      if (sTags.includes("peroxide") && (isProtic || lTags.includes("organic"))) {
+        return {
+          hazardous: true,
+          effectType: "explosion",
+          flameColor: "#fde047",
+          secondaryColor: "#fb923c",
+          headline: "PEROXIDE OXIDIZING ERUPTION!",
+          explanation: `${solid.name} reacts violently with ${liquid.name}, liberating hot oxygen gas and sparking a fierce oxidizing flare!`
         };
       }
 
@@ -1946,6 +2188,8 @@
 
       // Conc. Nitric Acid + Copper / Brass -> Toxic Reddish-Brown NO2 Gas Plume
       if ((sId === "copper" || sId === "brass") && lId === "hno3") {
+      // Conc. Nitric Acid + Copper / Brass / Bronze -> Toxic Reddish-Brown NO2 Gas Plume
+      if ((sId === "copper" || sId === "brass" || sId === "bronze") && lId === "hno3") {
         return {
           hazardous: true,
           effectType: "no2_plume",
@@ -1958,6 +2202,8 @@
 
       // White Phosphorus + Strong Oxidizers
       if (sId === "white_phosphorus" && (lTags.includes("oxidizer") || lId === "h2so4")) {
+      // White / Red Phosphorus + Strong Oxidizers / Halogens / Strong Oxidizing Acids
+      if (sTags.includes("pyrophoric") && (lTags.includes("oxidizer") || lId === "h2so4" || lTags.includes("water_reactive"))) {
         return {
           hazardous: true,
           effectType: "explosion",
@@ -1965,11 +2211,15 @@
           secondaryColor: "#ffffff",
           headline: "WHITE PHOSPHORUS INFERNO!",
           explanation: `White Phosphorus ignites spontaneously on contact with ${liquid.name}, showering incandescent white sparks and toxic fumes!`
+          headline: `${solid.name.toUpperCase()} INFERNO!`,
+          explanation: `${solid.name} ignites spontaneously on contact with ${liquid.name}, showering incandescent white sparks and dense P₂O₅ fumes!`
         };
       }
 
       // Active metals in Strong Acids or Bromine
       if (sId === "magnesium" && (lId === "h2so4" || lId === "hno3" || lId === "bromine")) {
+      // Active metals in Strong Acids, Bromine, Conc. Base (Al), or Thionyl Chloride
+      if (sId === "magnesium" && (lTags.includes("strong_acid") || lId === "bromine" || lTags.includes("water_reactive"))) {
         return {
           hazardous: true,
           effectType: "explosion",
@@ -1980,12 +2230,14 @@
         };
       }
       if ((sId === "aluminum" || sId === "zinc") && (lId === "bromine" || lId === "h2so4" || lId === "hno3")) {
+      if (sTags.includes("reactive_metal") && (lTags.includes("strong_acid") || lId === "bromine" || lTags.includes("water_reactive") || (sId === "aluminum" && lTags.includes("strong_base")))) {
         return {
           hazardous: true,
           effectType: "explosion",
           flameColor: "#ea580c",
           secondaryColor: "#fed7aa",
           headline: "VIOLENT METAL-ACID/HALOGEN REACTION!",
+          headline: "VIOLENT METAL REACTION!",
           explanation: `${solid.name} reacts violently with ${liquid.name}, erupting in dense exothermic fumes and incandescent sparks!`
         };
       }
@@ -1999,17 +2251,35 @@
       const lTags = liquid.tags || [];
       if (sTags.includes("alkali") || sTags.includes("alkaline_earth") || sTags.includes("pyrophoric")) return false;
       if (lTags.includes("strong_acid") || liquid.id === "bromine") {
+      if (
+        sTags.includes("alkali") ||
+        sTags.includes("alkaline_earth") ||
+        sTags.includes("pyrophoric") ||
+        sTags.includes("hydride") ||
+        sTags.includes("carbide") ||
+        sTags.includes("peroxide")
+      ) {
+        return false;
+      }
+      if (lTags.includes("strong_acid") || lTags.includes("strong_base") || lTags.includes("water_reactive") || lTags.includes("oxidizer") || liquid.id === "bromine") {
         if (
           sTags.includes("reactive_metal") ||
+          sTags.includes("metal") ||
           sTags.includes("wood") ||
           sTags.includes("sugar") ||
           ["brick", "concrete", "copper", "brass", "silver", "lead", "steel"].includes(solid.id)
+          sTags.includes("soluble_salt") ||
+          sTags.includes("carbonate") ||
+          ["brick", "concrete", "lignite", "anthracite", "pyrite", "galena", "cinnabar"].includes(solid.id)
         ) {
           return false;
         }
       }
       if (solid.id === "sucrose" && lTags.includes("aqueous")) return false;
       if (liquid.id === "gallium" && (solid.id === "ice" || solid.id === "butter" || solid.id === "paraffin")) return false;
+      if ((sTags.includes("carbonate") || sTags.includes("reactive_metal")) && lTags.includes("weak_acid")) return false;
+      if ((sTags.includes("sugar") || sTags.includes("soluble_salt")) && lTags.includes("aqueous")) return false;
+      if (liquid.id === "gallium" && sTags.includes("melting")) return false;
       return true;
     }
 
@@ -2018,9 +2288,12 @@
       const lTags = liquid.tags || [];
       if ((sTags.includes("metal") || sTags.includes("stone")) && lTags.includes("dense_liquid") && solid.density < liquid.density) return true;
       if (solid.id === "ebony" && solid.density > liquid.density) return true;
+      if (sTags.includes("heavy_wood") && solid.density > liquid.density) return true;
+      if (solid.id === "pumice" && solid.density < liquid.density) return true;
       if (solid.id === "ice" && solid.density > liquid.density) return true;
       if (liquid.id === "mercury" && solid.density > liquid.density) return true;
       if ((solid.id === "pvc" || solid.id === "acrylic") && solid.density < liquid.density) return true;
+      if (["pvc", "acrylic", "acetal", "ptfe", "bakelite", "polycarbonate", "pet", "nylon"].includes(solid.id) && solid.density < liquid.density) return true;
       return false;
     }
 
@@ -2111,6 +2384,7 @@
       };
 
       const batchIds = [...pickSubset(liquidQids, 12), ...pickSubset(solidQids, 14)];
+      const batchIds = [...pickSubset(liquidQids, 22), ...pickSubset(solidQids, 28)];
       const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${batchIds.join("|")}&props=claims|labels&languages=en&format=json&origin=*`;
 
       const controller = new AbortController();
@@ -3685,6 +3959,7 @@
         DOM.dbStatusText.textContent = "DB: LOCAL LAB";
         DOM.dbPopoverTitle.textContent = "🧪 Local Lab DB Active";
         DOM.dbPopoverBody.textContent = "External fetches are offline or restricted by sandbox policy, so the built-in 61-substance Curated Lab DB is powering today's daily trial seamlessly.";
+        DOM.dbPopoverBody.textContent = `External fetches are offline or restricted by sandbox policy, so the built-in ${BASE_LIQUIDS.length + BASE_SOLIDS.length}-substance Curated Lab DB is powering today's daily trial seamlessly.`;
       } else {
         DOM.dbStatusBtn.classList.add("connecting");
         DOM.dbStatusText.textContent = "DB: SYNC...";
