@@ -1455,7 +1455,6 @@
         </h4>
         <p id="dbPopoverBody"></p>
         <p style="color:#7dd3fc; font-family:var(--font-mono); font-size:10.5px;">
-          Live sync queries Wikidata's CORS-friendly Action API (P2054 density) with zero custom headers or API keys. If offline or sandboxed, the built-in 61-substance Local Lab DB powers today's daily trial immediately.
           Live sync queries Wikidata's CORS-friendly Action API (P2054 density) with zero custom headers or API keys. If offline or sandboxed, the built-in 244-substance Local Lab DB powers today's daily trial immediately.
         </p>
       </div>
@@ -1812,7 +1811,6 @@
     };
 
     /* =========================================================================
-       2. CURATED LAB DATABASE (25 Real Liquids + 36 Real Solids)
        2. CURATED LAB DATABASE (100 Real Liquids + 144 Real Solids)
        All densities in g/cm³ (g/mL) at ~20°C (Gallium at warm 35°C)
        ========================================================================= */
@@ -1910,7 +1908,6 @@
       { id: "znbr2_brine", qid: null, name: "Saturated ZnBr2 Brine", formula: "ZnBr2(aq)", density: 2.400, color: "#fef9c3", opacity: 0.58, viscosity: 2.60, tags: ["aqueous", "dense_liquid", "protic"] },
       { id: "dibromomethane", qid: null, name: "Dibromomethane", formula: "CH2Br2", density: 2.497, color: "#fef08a", opacity: 0.52, viscosity: 1.00, tags: ["halogenated", "dense_liquid"] },
       { id: "bromoform", qid: "Q408022", name: "Bromoform", formula: "CHBr3", density: 2.889, color: "#fde68a", opacity: 0.62, viscosity: 1.35, tags: ["halogenated", "dense_liquid"] },
-      { id: "bromine", qid: "Q879", name: "Liquid Bromine", formula: "Br2", density: 3.103, color: "#9a3412", opacity: 0.92, viscosity: 0.85, tags: ["halogen", "oxidizer"] },
       { id: "spt_soln", qid: null, name: "Sodium Polytungstate", formula: "SPT(aq)", density: 2.890, color: "#fef9c3", opacity: 0.60, viscosity: 3.10, tags: ["aqueous", "dense_liquid", "protic"] },
       { id: "tetrabromoethane", qid: null, name: "Tetrabromoethane", formula: "C2H2Br4", density: 2.967, color: "#fde047", opacity: 0.60, viscosity: 2.90, tags: ["halogenated", "dense_liquid"] },
       { id: "bromine", qid: "Q879", name: "Liquid Bromine", formula: "Br2", density: 3.103, color: "#9a3412", opacity: 0.92, viscosity: 0.85, tags: ["halogen", "oxidizer", "dense_liquid"] },
@@ -1939,11 +1936,8 @@
       { id: "lithium_hydride", qid: null, name: "Lithium Hydride", formula: "LiH", density: 0.780, color: "#e2e8f0", style: "mineral", tags: ["hydride"] },
       { id: "hickory", qid: null, name: "Hickory Wood", formula: "Wood", density: 0.830, color: "#92400e", style: "wood", tags: ["inert", "wood"] },
       { id: "potassium", qid: "Q703", name: "Potassium Metal", formula: "K", density: 0.862, color: "#cbd5e1", style: "alkali", tags: ["alkali"] },
-      { id: "paraffin", qid: null, name: "Paraffin Wax", formula: "Wax", density: 0.900, color: "#f8fafc", style: "plastic", tags: ["inert"] },
       { id: "paraffin", qid: null, name: "Paraffin Wax", formula: "Wax", density: 0.900, color: "#f8fafc", style: "plastic", tags: ["inert", "melting"] },
       { id: "polypropylene", qid: null, name: "Polypropylene", formula: "PP", density: 0.905, color: "#e2e8f0", style: "plastic", tags: ["inert"] },
-      { id: "butter", qid: null, name: "Cold Butter", formula: "Fat", density: 0.911, color: "#fef08a", style: "plastic", tags: ["inert"] },
-      { id: "ice", qid: "Q23392", name: "Ice Cube", formula: "H2O(s)", density: 0.917, color: "#bae6fd", style: "crystal", tags: ["inert", "ice"] },
       { id: "butter", qid: null, name: "Cold Butter", formula: "Fat", density: 0.911, color: "#fef08a", style: "plastic", tags: ["inert", "melting"] },
       { id: "ice", qid: "Q23392", name: "Ice Cube", formula: "H2O(s)", density: 0.917, color: "#bae6fd", style: "crystal", tags: ["inert", "ice", "melting"] },
       { id: "ldpe", qid: null, name: "LDPE Plastic", formula: "LDPE", density: 0.922, color: "#f1f5f9", style: "plastic", tags: ["inert"] },
@@ -1977,7 +1971,6 @@
       { id: "rubidium", qid: "Q895", name: "Rubidium Metal", formula: "Rb", density: 1.532, color: "#cbd5e1", style: "alkali", tags: ["alkali"] },
       { id: "calcium", qid: "Q706", name: "Calcium Metal", formula: "Ca", density: 1.550, color: "#cbd5e1", style: "alkali", tags: ["alkaline_earth"] },
       { id: "sucrose", qid: "Q4027", name: "Sugar Cube (Sucrose)", formula: "Sugar", density: 1.590, color: "#f8fafc", style: "cork", tags: ["sugar"] },
-      { id: "magnesium", qid: "Q660", name: "Magnesium Ribbon", formula: "Mg", density: 1.740, color: "#d1d5db", style: "metal", tags: ["reactive_metal"] },
       { id: "citric_acid", qid: null, name: "Citric Acid Crystal", formula: "C6H8O7", density: 1.665, color: "#f8fafc", style: "crystal", tags: ["soluble_salt"] },
       { id: "borax", qid: null, name: "Borax Crystal", formula: "Borax", density: 1.730, color: "#f1f5f9", style: "crystal", tags: ["soluble_salt"] },
       { id: "magnesium", qid: "Q660", name: "Magnesium Ribbon", formula: "Mg", density: 1.740, color: "#d1d5db", style: "metal", tags: ["reactive_metal", "metal"] },
@@ -2065,7 +2058,6 @@
       { id: "uranium", qid: "Q1098", name: "Depleted Uranium", formula: "U", density: 19.050, color: "#334155", style: "metal", tags: ["inert", "metal"] },
       { id: "tungsten", qid: "Q743", name: "Tungsten Cube", formula: "W", density: 19.250, color: "#475569", style: "metal", tags: ["inert", "metal"] },
       { id: "gold", qid: "Q897", name: "Gold Ingot", formula: "Au", density: 19.320, color: "#facc15", style: "metal", tags: ["inert", "metal"] },
-      { id: "platinum", qid: "Q880", name: "Platinum Block", formula: "Pt", density: 21.450, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] }
       { id: "rhenium", qid: "Q737", name: "Rhenium Pellet", formula: "Re", density: 21.020, color: "#cbd5e1", style: "metal", tags: ["inert", "metal"] },
       { id: "platinum", qid: "Q880", name: "Platinum Block", formula: "Pt", density: 21.450, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] },
       { id: "iridium", qid: "Q877", name: "Iridium Sphere", formula: "Ir", density: 22.560, color: "#e2e8f0", style: "metal", tags: ["inert", "metal"] },
@@ -2079,13 +2071,11 @@
       const lId = liquid.id;
       const sId = solid.id;
       const lTags = liquid.tags || [];
-      const isProtic = lTags.includes("aqueous") || lTags.includes("strong_acid") || lTags.includes("alcohol") || lTags.includes("weak_acid");
       const sTags = solid.tags || [];
       const isProtic = lTags.includes("aqueous") || lTags.includes("strong_acid") || lTags.includes("alcohol") || lTags.includes("weak_acid") || lTags.includes("strong_base");
       const isWaterOrAcid = lTags.includes("aqueous") || lTags.includes("strong_acid") || lTags.includes("weak_acid");
 
       // Alkali metals -> element-specific flame-colored exothermic reactions
-      if (sId === "potassium" && (isProtic || lId === "bromine")) {
       if (sId === "potassium" && (isProtic || lId === "bromine" || lTags.includes("water_reactive"))) {
         return {
           hazardous: true,
@@ -2096,7 +2086,6 @@
           explanation: `Potassium reacts violently with ${liquid.name}, igniting hydrogen gas instantaneously in a bright lilac-violet flame!`
         };
       }
-      if (sId === "sodium" && (isProtic || lId === "bromine")) {
       if (sId === "rubidium" && (isProtic || lId === "bromine" || lTags.includes("water_reactive") || lTags.includes("oxidizer"))) {
         return {
           hazardous: true,
@@ -2117,7 +2106,6 @@
           explanation: `Sodium melts into a molten globule on ${liquid.name} and erupts in a brilliant sodium-yellow fireball!`
         };
       }
-      if (sId === "lithium" && (lTags.includes("aqueous") || lTags.includes("strong_acid") || lId === "bromine")) {
       if (sId === "lithium" && (isWaterOrAcid || lId === "bromine" || lTags.includes("water_reactive"))) {
         return {
           hazardous: true,
@@ -2128,7 +2116,6 @@
           explanation: `Lithium fizzes furiously across ${liquid.name}, releasing intense heat and a vivid crimson hydrogen flame!`
         };
       }
-      if (sId === "calcium" && (lId === "h2so4" || lId === "hno3" || lId === "water" || lId === "bromine")) {
       if (sTags.includes("alkaline_earth") && (isWaterOrAcid || lId === "bromine" || lTags.includes("water_reactive"))) {
         const aeColors = {
           calcium: ["#fb7185", "#fdba74", "CALCIUM EXOTHERMIC ERUPTION!"],
@@ -2139,10 +2126,6 @@
         return {
           hazardous: true,
           effectType: "explosion",
-          flameColor: "#fb7185",
-          secondaryColor: "#fdba74",
-          headline: "CALCIUM EXOTHERMIC ERUPTION!",
-          explanation: `Calcium reacts vigorously with ${liquid.name}, rapidly boiling off flammable hydrogen gas with a brick-red flare!`
           flameColor: fColor,
           secondaryColor: sColor,
           headline: head,
@@ -2186,8 +2169,6 @@
         };
       }
 
-      // Conc. Nitric Acid + Copper / Brass -> Toxic Reddish-Brown NO2 Gas Plume
-      if ((sId === "copper" || sId === "brass") && lId === "hno3") {
       // Conc. Nitric Acid + Copper / Brass / Bronze -> Toxic Reddish-Brown NO2 Gas Plume
       if ((sId === "copper" || sId === "brass" || sId === "bronze") && lId === "hno3") {
         return {
@@ -2200,8 +2181,6 @@
         };
       }
 
-      // White Phosphorus + Strong Oxidizers
-      if (sId === "white_phosphorus" && (lTags.includes("oxidizer") || lId === "h2so4")) {
       // White / Red Phosphorus + Strong Oxidizers / Halogens / Strong Oxidizing Acids
       if (sTags.includes("pyrophoric") && (lTags.includes("oxidizer") || lId === "h2so4" || lTags.includes("water_reactive"))) {
         return {
@@ -2209,15 +2188,11 @@
           effectType: "explosion",
           flameColor: "#fef08a",
           secondaryColor: "#ffffff",
-          headline: "WHITE PHOSPHORUS INFERNO!",
-          explanation: `White Phosphorus ignites spontaneously on contact with ${liquid.name}, showering incandescent white sparks and toxic fumes!`
           headline: `${solid.name.toUpperCase()} INFERNO!`,
           explanation: `${solid.name} ignites spontaneously on contact with ${liquid.name}, showering incandescent white sparks and dense P₂O₅ fumes!`
         };
       }
 
-      // Active metals in Strong Acids or Bromine
-      if (sId === "magnesium" && (lId === "h2so4" || lId === "hno3" || lId === "bromine")) {
       // Active metals in Strong Acids, Bromine, Conc. Base (Al), or Thionyl Chloride
       if (sId === "magnesium" && (lTags.includes("strong_acid") || lId === "bromine" || lTags.includes("water_reactive"))) {
         return {
@@ -2229,14 +2204,12 @@
           explanation: `Magnesium dissolves violently in ${liquid.name}, boiling with blinding white sparks and explosive hydrogen gas!`
         };
       }
-      if ((sId === "aluminum" || sId === "zinc") && (lId === "bromine" || lId === "h2so4" || lId === "hno3")) {
       if (sTags.includes("reactive_metal") && (lTags.includes("strong_acid") || lId === "bromine" || lTags.includes("water_reactive") || (sId === "aluminum" && lTags.includes("strong_base")))) {
         return {
           hazardous: true,
           effectType: "explosion",
           flameColor: "#ea580c",
           secondaryColor: "#fed7aa",
-          headline: "VIOLENT METAL-ACID/HALOGEN REACTION!",
           headline: "VIOLENT METAL REACTION!",
           explanation: `${solid.name} reacts violently with ${liquid.name}, erupting in dense exothermic fumes and incandescent sparks!`
         };
@@ -2249,8 +2222,6 @@
       if (checkReaction(liquid, solid).hazardous) return false;
       const sTags = solid.tags || [];
       const lTags = liquid.tags || [];
-      if (sTags.includes("alkali") || sTags.includes("alkaline_earth") || sTags.includes("pyrophoric")) return false;
-      if (lTags.includes("strong_acid") || liquid.id === "bromine") {
       if (
         sTags.includes("alkali") ||
         sTags.includes("alkaline_earth") ||
@@ -2267,7 +2238,6 @@
           sTags.includes("metal") ||
           sTags.includes("wood") ||
           sTags.includes("sugar") ||
-          ["brick", "concrete", "copper", "brass", "silver", "lead", "steel"].includes(solid.id)
           sTags.includes("soluble_salt") ||
           sTags.includes("carbonate") ||
           ["brick", "concrete", "lignite", "anthracite", "pyrite", "galena", "cinnabar"].includes(solid.id)
@@ -2275,8 +2245,6 @@
           return false;
         }
       }
-      if (solid.id === "sucrose" && lTags.includes("aqueous")) return false;
-      if (liquid.id === "gallium" && (solid.id === "ice" || solid.id === "butter" || solid.id === "paraffin")) return false;
       if ((sTags.includes("carbonate") || sTags.includes("reactive_metal")) && lTags.includes("weak_acid")) return false;
       if ((sTags.includes("sugar") || sTags.includes("soluble_salt")) && lTags.includes("aqueous")) return false;
       if (liquid.id === "gallium" && sTags.includes("melting")) return false;
@@ -2287,12 +2255,10 @@
       const sTags = solid.tags || [];
       const lTags = liquid.tags || [];
       if ((sTags.includes("metal") || sTags.includes("stone")) && lTags.includes("dense_liquid") && solid.density < liquid.density) return true;
-      if (solid.id === "ebony" && solid.density > liquid.density) return true;
       if (sTags.includes("heavy_wood") && solid.density > liquid.density) return true;
       if (solid.id === "pumice" && solid.density < liquid.density) return true;
       if (solid.id === "ice" && solid.density > liquid.density) return true;
       if (liquid.id === "mercury" && solid.density > liquid.density) return true;
-      if ((solid.id === "pvc" || solid.id === "acrylic") && solid.density < liquid.density) return true;
       if (["pvc", "acrylic", "acetal", "ptfe", "bakelite", "polycarbonate", "pet", "nylon"].includes(solid.id) && solid.density < liquid.density) return true;
       return false;
     }
@@ -2383,7 +2349,6 @@
         return out;
       };
 
-      const batchIds = [...pickSubset(liquidQids, 12), ...pickSubset(solidQids, 14)];
       const batchIds = [...pickSubset(liquidQids, 22), ...pickSubset(solidQids, 28)];
       const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${batchIds.join("|")}&props=claims|labels&languages=en&format=json&origin=*`;
 
@@ -3958,7 +3923,6 @@
         DOM.dbStatusBtn.classList.add("local");
         DOM.dbStatusText.textContent = "DB: LOCAL LAB";
         DOM.dbPopoverTitle.textContent = "🧪 Local Lab DB Active";
-        DOM.dbPopoverBody.textContent = "External fetches are offline or restricted by sandbox policy, so the built-in 61-substance Curated Lab DB is powering today's daily trial seamlessly.";
         DOM.dbPopoverBody.textContent = `External fetches are offline or restricted by sandbox policy, so the built-in ${BASE_LIQUIDS.length + BASE_SOLIDS.length}-substance Curated Lab DB is powering today's daily trial seamlessly.`;
       } else {
         DOM.dbStatusBtn.classList.add("connecting");
