@@ -24,6 +24,7 @@
       11. SnapLab: Circuit Sandbox & Challenge Studio (circuit.html)
       12. Will It Float? — Density Lab (density.html)
       13. Squall Line: Meteorological Driving Survival (squall.html)
+      14. Spiral Velocity: QB Aero Lab (spiral_velocity_qb_aero_lab.html)
     =============================================================================
   -->
   <!-- Tailwind CSS CDN -->
@@ -143,7 +144,7 @@
         <div class="hidden md:flex items-center gap-2 bg-[#0f172a] border border-[#263859] rounded-lg px-3 py-1.5">
           <span class="w-2 h-2 rounded-full bg-[#10b981] animate-ping"></span>
           <span class="text-slate-400">ACTIVE LABS:</span>
-          <span class="text-white font-bold">13 MODULES</span>
+          <span class="text-white font-bold">14 MODULES</span>
         </div>
 
         <button id="btnSoundToggle" onclick="toggleUiAudio()" class="p-2 rounded-lg bg-[#131d33] hover:bg-[#1e293b] border border-[#263859] text-slate-300 hover:text-[#38bdf8] transition" title="Toggle Telemetry UI Audio">
@@ -173,7 +174,7 @@
           Interactive STEM Labs &amp; 3D Physics Arcade
         </h1>
         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Explore real-time signal processing, Fourier acoustics, semiconductor thermal runaway, RF channel link budgets, conductive heat transfer, human metabolic thermodynamics, 3D rigid-body kinematics, stochastic transit probabilities, MNA circuit simulation, Archimedes buoyancy &amp; chemical density trials, and meteorological storm-chase driving physics.
+          Explore real-time signal processing, Fourier acoustics, semiconductor thermal runaway, RF channel link budgets, conductive heat transfer, human metabolic thermodynamics, 3D rigid-body kinematics, stochastic transit probabilities, MNA circuit simulation, Archimedes buoyancy &amp; chemical density trials, meteorological storm-chase driving physics, and 3D aerodynamic football spiral ballistics.
         </p>
       </div>
 
@@ -181,7 +182,7 @@
       <div class="mt-5 pt-4 border-t border-[#263859]/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 font-mono text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-[#10b981] animate-pulse"></span>
-          <span>13 INTERACTIVE SIMULATION MODULES</span>
+          <span>14 INTERACTIVE SIMULATION MODULES</span>
         </div>
 
         <!-- Search Box -->
@@ -201,7 +202,7 @@
     </div>
   </section>
 
-  <!-- ================= MAIN 13-GAME SIMULATION GRID ================= -->
+  <!-- ================= MAIN 14-GAME SIMULATION GRID ================= -->
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 flex-1">
     <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
@@ -1033,6 +1034,97 @@
             <span class="px-2 py-0.5 rounded bg-[#0b1120] text-amber-300 border border-amber-500/30">3 Traffic Modes</span>
           </div>
           <a href="squall.html" onclick="playClickTone(660)" class="w-full py-2.5 rounded-xl bg-[#1e293b] hover:bg-[#38bdf8] text-[#38bdf8] hover:text-[#050914] border border-[#38bdf8]/40 font-mono font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+            <span>LAUNCH SIMULATION</span>
+            <span>►</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           14. SPIRAL VELOCITY: QB AERO LAB (spiral_velocity_qb_aero_lab.html)
+           =================================================================== -->
+      <article class="hub-card rounded-2xl p-4 flex flex-col justify-between" data-category="arcade3d" data-keywords="spiral velocity qb aero lab football quarterback throw aerodynamics magnus drag wobble rpm hoop target 3d pitch yaw crosswind ballistics">
+        <div>
+          <!-- Card Header -->
+          <div class="flex items-center justify-between gap-2 mb-3 font-mono text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-[#1e293b] text-[#10b981] border border-[#10b981]/30 font-bold">MOD 14 • 3D AERODYNAMICS</span>
+            <span class="text-slate-400 truncate max-w-[140px]" title="spiral_velocity_qb_aero_lab.html">spiral_velocity_qb_aero_lab.html</span>
+          </div>
+
+          <!-- Bespoke SVG Telemetry Emblem: Stadium Turf, Glowing Target Hoop & Spinning Football Trajectory -->
+          <div class="emblem-viewport h-36 rounded-xl border border-[#263859] mb-3.5 flex items-center justify-center relative overflow-hidden p-3">
+            <svg viewBox="0 0 260 100" class="w-full h-full">
+              <defs>
+                <linearGradient id="qbTurfGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#14532d" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#052e16" stop-opacity="0.72"/>
+                </linearGradient>
+                <linearGradient id="qbArcGrad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#22d3ee"/>
+                  <stop offset="65%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#fbbf24"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Stadium Field Turf Base & Yard Stripes -->
+              <polygon points="36,56 232,56 250,92 10,92" fill="url(#qbTurfGrad)" stroke="#1e293b" stroke-width="1"/>
+              <g stroke="#e2e8f0" stroke-width="1" opacity="0.28">
+                <line x1="28" y1="70" x2="238" y2="70"/>
+                <line x1="20" y1="81" x2="244" y2="81"/>
+              </g>
+              <text x="58" y="88" fill="#cbd5e1" opacity="0.45" font-family="monospace" font-size="6.5" font-weight="bold">10</text>
+              <text x="128" y="79" fill="#cbd5e1" opacity="0.45" font-family="monospace" font-size="6" font-weight="bold">25</text>
+              <text x="190" y="68" fill="#cbd5e1" opacity="0.45" font-family="monospace" font-size="5.5" font-weight="bold">50</text>
+
+              <!-- Pulsing Target Hoop & Stanchion Pole Downfield -->
+              <g transform="translate(198, 40)">
+                <line x1="0" y1="18" x2="0" y2="34" stroke="#475569" stroke-width="2.6"/>
+                <ellipse cx="0" cy="34" rx="12" ry="3" fill="#020617" opacity="0.55"/>
+                <ellipse cx="0" cy="0" rx="14" ry="18" fill="#22d3ee" fill-opacity="0.10" stroke="#38bdf8" stroke-width="3.2"/>
+                <ellipse cx="0" cy="0" rx="11" ry="15" fill="none" stroke="#bae6fd" stroke-width="0.9" opacity="0.7"/>
+              </g>
+
+              <!-- Curved Spiral Flight Trajectory passing through the Hoop -->
+              <path d="M 32 76 Q 112 10, 198 40" fill="none" stroke="url(#qbArcGrad)" stroke-width="2.4" stroke-dasharray="5,3"/>
+
+              <!-- Spinning Leather Football with Laces & Slipstream -->
+              <g transform="translate(106, 31) rotate(-14)">
+                <line x1="-22" y1="-3" x2="-12" y2="-3" stroke="#22d3ee" stroke-width="1.2" opacity="0.7"/>
+                <line x1="-25" y1="2" x2="-13" y2="2" stroke="#38bdf8" stroke-width="1.2" opacity="0.55"/>
+                <ellipse cx="0" cy="0" rx="12" ry="7.2" fill="#8a421b" stroke="#f8fafc" stroke-width="1"/>
+                <line x1="-5" y1="-5.5" x2="-5" y2="5.5" stroke="#f8fafc" stroke-width="1.4"/>
+                <line x1="5" y1="-5.5" x2="5" y2="5.5" stroke="#f8fafc" stroke-width="1.4"/>
+                <line x1="-3" y1="-2" x2="3" y2="-2" stroke="#f8fafc" stroke-width="1.2"/>
+                <line x1="-1.5" y1="-3.5" x2="-1.5" y2="-0.5" stroke="#f8fafc" stroke-width="1"/>
+                <line x1="1.5" y1="-3.5" x2="1.5" y2="-0.5" stroke="#f8fafc" stroke-width="1"/>
+              </g>
+
+              <!-- Crosswind Shear Vector & Spiral Readout Badge -->
+              <g transform="translate(14, 12)">
+                <rect x="0" y="0" width="76" height="24" rx="4" fill="#09101f" stroke="#263859" stroke-width="1.1"/>
+                <text x="6" y="10" fill="#22d3ee" font-family="monospace" font-size="6.5" font-weight="bold">650 RPM • 94% SPIRAL</text>
+                <text x="6" y="19" fill="#fbbf24" font-family="monospace" font-size="6.2" font-weight="bold">CLEAN SWISH +450</text>
+              </g>
+            </svg>
+            <span class="absolute bottom-2 right-2.5 font-mono text-[10px] px-2 py-0.5 rounded bg-[#050914]/90 text-emerald-300 border border-emerald-400/30">
+              F_D = ½ρv²·Cd(spiral)·A
+            </span>
+          </div>
+
+          <!-- Title & Description -->
+          <h2 class="text-base font-extrabold text-white mb-1.5">Spiral Velocity: QB Aero Lab</h2>
+          <p class="text-xs text-slate-300 leading-relaxed mb-3">
+            Aim 3D quarterback passes in pitch and yaw, sweep a curved throw-pad arc to control velocity and spiral RPM, and thread randomized 10, 25, and 50 yard target hoops against crosswinds, wobble drag, and Magnus drift!
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-[#1e293b] space-y-3">
+          <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-[#0b1120] text-sky-300 border border-sky-500/30">Drag &amp; Magnus Drift</span>
+            <span class="px-2 py-0.5 rounded bg-[#0b1120] text-emerald-300 border border-emerald-500/30">3D Target Hoops</span>
+            <span class="px-2 py-0.5 rounded bg-[#0b1120] text-amber-300 border border-amber-500/30">Spiral Arc Control</span>
+          </div>
+          <a href="spiral.html" onclick="playClickTone(680)" class="w-full py-2.5 rounded-xl bg-[#1e293b] hover:bg-[#38bdf8] text-[#38bdf8] hover:text-[#050914] border border-[#38bdf8]/40 font-mono font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
             <span>LAUNCH SIMULATION</span>
             <span>►</span>
           </a>
