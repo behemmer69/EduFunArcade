@@ -26,6 +26,7 @@
       13. Squall Line: Meteorological Driving Survival (squall.html)
       14. Spiral Velocity: QB Aero Lab (spiral_velocity_qb_aero_lab.html)
       15. Penalty Lab: Shootout Analytics (penalty_shot.html)
+      16. Catapult Vault: F = ma Lab (catapult_vault_f_ma_lab2.html)
     =============================================================================
   -->
   <!-- Tailwind CSS CDN -->
@@ -145,7 +146,7 @@
         <div class="hidden md:flex items-center gap-2 bg-[#0f172a] border border-[#263859] rounded-lg px-3 py-1.5">
           <span class="w-2 h-2 rounded-full bg-[#10b981] animate-ping"></span>
           <span class="text-slate-400">ACTIVE LABS:</span>
-          <span class="text-white font-bold">15 MODULES</span>
+          <span class="text-white font-bold">16 MODULES</span>
         </div>
 
         <button id="btnSoundToggle" onclick="toggleUiAudio()" class="p-2 rounded-lg bg-[#131d33] hover:bg-[#1e293b] border border-[#263859] text-slate-300 hover:text-[#38bdf8] transition" title="Toggle Telemetry UI Audio">
@@ -175,7 +176,7 @@
           Interactive STEM Labs &amp; 3D Physics Arcade
         </h1>
         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Explore real-time signal processing, Fourier acoustics, semiconductor thermal runaway, RF channel link budgets, conductive heat transfer, human metabolic thermodynamics, 3D rigid-body kinematics, stochastic transit probabilities, MNA circuit simulation, Archimedes buoyancy &amp; chemical density trials, meteorological storm-chase driving physics, 3D aerodynamic football spiral ballistics, and shootout probability &amp; expected-value analytics.
+          Explore real-time signal processing, Fourier acoustics, semiconductor thermal runaway, RF channel link budgets, conductive heat transfer, human metabolic thermodynamics, 3D rigid-body kinematics, stochastic transit probabilities, MNA circuit simulation, Archimedes buoyancy &amp; chemical density trials, meteorological storm-chase driving physics, 3D aerodynamic football spiral ballistics, shootout probability &amp; expected-value analytics, and Newton's Second Law (F = ma) catapult vault mechanics.
         </p>
       </div>
 
@@ -183,7 +184,7 @@
       <div class="mt-5 pt-4 border-t border-[#263859]/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 font-mono text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-[#10b981] animate-pulse"></span>
-          <span>15 INTERACTIVE SIMULATION MODULES</span>
+          <span>16 INTERACTIVE SIMULATION MODULES</span>
         </div>
 
         <!-- Search Box -->
@@ -203,7 +204,7 @@
     </div>
   </section>
 
-  <!-- ================= MAIN 15-GAME SIMULATION GRID ================= -->
+  <!-- ================= MAIN 16-GAME SIMULATION GRID ================= -->
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 flex-1">
     <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
@@ -1226,6 +1227,123 @@
             <span class="px-2 py-0.5 rounded bg-[#0b1120] text-amber-300 border border-amber-500/30">Goalie &amp; Shooter</span>
           </div>
           <a href="penalty_shot.html" onclick="playClickTone(700)" class="w-full py-2.5 rounded-xl bg-[#1e293b] hover:bg-[#38bdf8] text-[#38bdf8] hover:text-[#050914] border border-[#38bdf8]/40 font-mono font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+            <span>LAUNCH SIMULATION</span>
+            <span>►</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           16. CATAPULT VAULT: F = ma LAB (catapult.html)
+           ================================================================== -->
+      <article class="hub-card rounded-2xl p-4 flex flex-col justify-between" data-category="arcade3d" data-keywords="catapult vault f=ma f ma newton second law force mass acceleration steam dial sweet spot overkill under-hit 12x12 materials daily free play lab coins physics retry catapult_vault_f_ma_lab2">
+        <div>
+          <!-- Card Header -->
+          <div class="flex items-center justify-between gap-2 mb-3 font-mono text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-[#1e293b] text-yellow-300 border border-yellow-500/40 font-bold">MOD 16 • DYNAMICS &amp; F=MA</span>
+            <span class="text-slate-400 truncate max-w-[132px]" title="catapult.html">catapult.html</span>
+          </div>
+
+          <!-- Bespoke SVG Telemetry Emblem: Steam Catapult, Force Vector, Vault & Sweet-Spot Arc -->
+          <div class="emblem-viewport h-36 rounded-xl border border-[#263859] mb-3.5 flex items-center justify-center relative overflow-hidden p-3">
+            <svg viewBox="0 0 260 100" class="w-full h-full">
+              <defs>
+                <linearGradient id="cvDeckGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#334155" stop-opacity="0.7"/>
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+                </linearGradient>
+                <linearGradient id="cvBrassGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="100%" stop-color="#ca8a04"/>
+                </linearGradient>
+                <linearGradient id="cvForceGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="65%" stop-color="#34d399"/>
+                  <stop offset="100%" stop-color="#facc15"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Carrier Deck Base & Catapult Rail -->
+              <rect x="8" y="72" width="244" height="20" rx="3" fill="url(#cvDeckGrad)" stroke="#475569" stroke-width="1"/>
+              <line x1="20" y1="72" x2="152" y2="72" stroke="#94a3b8" stroke-width="2.2"/>
+              <g stroke="#facc15" stroke-width="1.2" opacity="0.55">
+                <line x1="36" y1="75" x2="52" y2="75"/>
+                <line x1="68" y1="75" x2="84" y2="75"/>
+                <line x1="100" y1="75" x2="116" y2="75"/>
+                <line x1="132" y1="75" x2="148" y2="75"/>
+              </g>
+
+              <!-- Ambient Steam Puffs & Boiler Stack -->
+              <g fill="#e2e8f0" opacity="0.35">
+                <circle cx="24" cy="48" r="5"/>
+                <circle cx="31" cy="41" r="6.5"/>
+                <circle cx="42" cy="46" r="4.5"/>
+              </g>
+              <rect x="18" y="54" width="14" height="18" rx="2" fill="#475569" stroke="url(#cvBrassGrad)" stroke-width="1.2"/>
+              <!-- Coiled Launch Spring -->
+              <polyline points="32,64 38,59 44,69 50,59 56,69 62,64" fill="none" stroke="#facc15" stroke-width="1.6" stroke-linejoin="round"/>
+
+              <!-- Launched Projectile Block & Force Vector Arrow -->
+              <g transform="translate(88, 52)">
+                <line x1="-22" y1="0" x2="-4" y2="0" stroke="#38bdf8" stroke-width="1.6" opacity="0.75"/>
+                <line x1="-28" y1="7" x2="-6" y2="7" stroke="#22d3ee" stroke-width="1.2" opacity="0.5"/>
+                <rect x="0" y="-12" width="24" height="24" rx="4" fill="#3f4652" stroke="#cbd5e1" stroke-width="1.4"/>
+                <text x="12" y="3" fill="#f8fafc" font-family="monospace" font-size="6.8" font-weight="bold" text-anchor="middle">16kg</text>
+              </g>
+              <line x1="115" y1="52" x2="152" y2="52" stroke="url(#cvForceGrad)" stroke-width="2.6"/>
+              <polygon points="158,52 150,47.5 150,56.5" fill="#facc15"/>
+              <text x="135" y="45" fill="#34d399" font-family="monospace" font-size="6.2" font-weight="bold" text-anchor="middle">F = m·a</text>
+
+              <!-- 100-Coin Vault Chest on Pedestal -->
+              <rect x="160" y="64" width="46" height="8" rx="1.5" fill="#334155" stroke="#64748b" stroke-width="1"/>
+              <rect x="164" y="30" width="38" height="34" rx="4" fill="#92400e" stroke="url(#cvBrassGrad)" stroke-width="1.8"/>
+              <line x1="164" y1="43" x2="202" y2="43" stroke="#fde047" stroke-width="1.4"/>
+              <circle cx="183" cy="43" r="4" fill="#facc15" stroke="#713f12" stroke-width="1"/>
+              <text x="183" y="57" fill="#fef08a" font-family="monospace" font-size="6.2" font-weight="bold" text-anchor="middle">VAULT</text>
+
+              <!-- Bursting Gold Coins -->
+              <g fill="#facc15" stroke="#854d0e" stroke-width="0.7">
+                <circle cx="176" cy="21" r="3"/>
+                <circle cx="185" cy="14" r="3.2"/>
+                <circle cx="194" cy="22" r="2.8"/>
+                <circle cx="169" cy="25" r="2.4"/>
+              </g>
+
+              <!-- Velvet Rope & Waiting Bystander Silhouette -->
+              <line x1="218" y1="54" x2="218" y2="72" stroke="#eab308" stroke-width="2"/>
+              <path d="M 218 57 Q 230 63, 242 57" fill="none" stroke="#e11d48" stroke-width="2"/>
+              <g transform="translate(236, 48)">
+                <circle cx="0" cy="-6" r="4" fill="#94a3b8"/>
+                <rect x="-4" y="-1" width="8" height="14" rx="2" fill="#475569"/>
+              </g>
+
+              <!-- Top-Left Telemetry Readout Pill -->
+              <g transform="translate(10, 8)">
+                <rect x="0" y="0" width="94" height="30" rx="4" fill="#09101f" stroke="#263859" stroke-width="1.1"/>
+                <text x="6" y="10" fill="#fde047" font-family="monospace" font-size="6.2" font-weight="bold">12×12 MATERIALS</text>
+                <text x="6" y="18.5" fill="#34d399" font-family="monospace" font-size="6" font-weight="bold">SWEET SPOT • 100 COINS</text>
+                <text x="6" y="26.5" fill="#38bdf8" font-family="monospace" font-size="5.6" font-weight="bold">DAILY • FREE • LAB</text>
+              </g>
+            </svg>
+            <span class="absolute bottom-2 right-2.5 font-mono text-[10px] px-2 py-0.5 rounded bg-[#050914]/90 text-yellow-300 border border-yellow-400/30">
+              F = m × a
+            </span>
+          </div>
+
+          <!-- Title & Description -->
+          <h2 class="text-base font-extrabold text-white mb-1.5">Catapult Vault: F = ma Lab</h2>
+          <p class="text-xs text-slate-300 leading-relaxed mb-3">
+            Dial steam catapult acceleration across a 12×12 matrix of projectiles and vaults to hit each target force sweet spot using Newton's Second Law (F = m × a). Under-hits bounce off, overkills blast coins to swarming bystanders, and Free Play &amp; Lab offer spoiler-free retries before revealing the answer.
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-[#1e293b] space-y-3">
+          <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-[#0b1120] text-yellow-300 border border-yellow-500/30">F = m × a</span>
+            <span class="px-2 py-0.5 rounded bg-[#0b1120] text-emerald-300 border border-emerald-500/30">12×12 Materials</span>
+            <span class="px-2 py-0.5 rounded bg-[#0b1120] text-sky-300 border border-sky-500/30">Daily / Free / Lab</span>
+          </div>
+          <a href="catapult.html" onclick="playClickTone(720)" class="w-full py-2.5 rounded-xl bg-[#1e293b] hover:bg-[#38bdf8] text-[#38bdf8] hover:text-[#050914] border border-[#38bdf8]/40 font-mono font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
             <span>LAUNCH SIMULATION</span>
             <span>►</span>
           </a>

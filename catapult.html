@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Catapult Vault: F = ma Lab</title>
+  <meta name="author" content="Barry Hemmerdinger" />
+  <meta name="copyright" content="Copyright © 2026 Barry Hemmerdinger. All Rights Reserved." />
+  <!--
+    =============================================================================
+    Catapult Vault: F = ma Lab (catapult_vault_f_ma_lab.html)
+    Copyright (c) 2026 Barry Hemmerdinger. All Rights Reserved.
+    Newton's Second Law (F = m × a) Simulation Lab for Educational Purposes Only
+    =============================================================================
+  -->
+  <style>
+    /* ======================================================================
+       RESET & DESIGN TOKENS (Zero external dependencies, crisp carrier-lab UI)
+       ====================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :root {
+      --navy-950: #09101d;
+      --navy-900: #0f172a;
+      --navy-850: #162033;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --navy-600: #475569;
+      --brass-300: #fde047;
+      --brass-400: #facc15;
+      --brass-500: #eab308;
+      --brass-600: #ca8a04;
+      --brass-800: #854d0e;
+      --sky-300: #7dd3fc;
+      --sky-400: #38bdf8;
+      --sky-500: #0ea5e9;
+      --emerald-300: #6ee7b7;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --rose-300: #fda4af;
+      --rose-400: #fb7185;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--navy-900);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+      background: none;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    .hidden { display: none !important; }
+
+    /* ======================================================================
+       BAND 1: TOP HEADER
+       ====================================================================== */
+    .top-header {
+      flex: 0 0 auto;
+      background: var(--navy-950);
+      border-bottom: 2px solid rgba(234, 179, 8, 0.7);
+      padding: 6px 10px;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--brass-300), var(--brass-600));
+      border: 1.5px solid #fef9c3;
+      color: var(--navy-950);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--brass-300);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .brand-pill {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--sky-300);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: var(--navy-800);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--navy-700);
+      gap: 2px;
+      order: 3;
+      width: 100%;
+    }
+    .mode-tab {
+      flex: 1;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-tab:hover { color: #fff; }
+    .mode-tab.active {
+      background: var(--brass-500);
+      color: var(--navy-950);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+
+    .header-utils {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      order: 2;
+    }
+    .util-btn {
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: var(--navy-800);
+      border: 1px solid var(--navy-600);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .util-btn:hover { background: var(--navy-700); }
+    .util-btn.help { color: var(--brass-300); }
+
+    @media (min-width: 640px) {
+      .top-header { padding: 7px 16px; }
+      .brand-title { font-size: 16px; }
+      .mode-tabs { order: 2; width: auto; }
+      .mode-tab { flex: 0 0 auto; padding: 5px 14px; font-size: 12px; }
+      .header-utils { order: 3; }
+    }
+
+    /* ======================================================================
+       BAND 2: TELEMETRY / MATCHUP BAR (Zero Overlap, Crisp Grid)
+       ====================================================================== */
+    .telemetry-bar {
+      flex: 0 0 auto;
+      background: var(--navy-900);
+      border-bottom: 1px solid var(--navy-700);
+      padding: 6px 10px;
+      z-index: 15;
+    }
+    .telemetry-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .status-strip {
+      grid-column: 1 / -1;
+      background: var(--navy-850);
+      border: 1px solid var(--navy-700);
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+    }
+    .matchup-card {
+      background: var(--navy-800);
+      border: 1px solid var(--navy-700);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 2px solid var(--navy-950);
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.25);
+    }
+    .card-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .card-label {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .card-label.proj { color: var(--sky-400); }
+    .card-label.vault { color: var(--emerald-400); }
+    .card-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .card-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .card-val.mass { color: var(--brass-300); }
+    .card-val.force { color: var(--emerald-300); }
+    .card-val.hidden-force { color: #cbd5e1; }
+
+    /* Reveal F Button */
+    .reveal-btn {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: var(--brass-300);
+      white-space: nowrap;
+      transition: background 0.12s, transform 0.08s;
+    }
+    .reveal-btn:hover { background: rgba(245, 158, 11, 0.3); }
+    .reveal-btn.confirming {
+      background: var(--rose-600);
+      border-color: #fda4af;
+      color: #fff;
+      animation: pulseWarn 0.8s infinite alternate;
+    }
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .assisted-badge {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.6);
+      color: var(--rose-300);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .lab-arrows {
+      display: flex;
+      gap: 3px;
+    }
+    .lab-arrow-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--navy-700);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lab-arrow-btn:hover { background: var(--navy-600); }
+
+    .pips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid var(--navy-950);
+      background: var(--navy-700);
+    }
+    .pip.active { background: var(--brass-300); box-shadow: 0 0 0 2px rgba(250,204,21,0.35); }
+    .pip.win { background: var(--emerald-400); }
+    .pip.over { background: var(--brass-500); }
+    .pip.miss { background: var(--rose-500); }
+
+    .small-pill-btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--emerald-500);
+      color: var(--navy-950);
+      white-space: nowrap;
+    }
+    .small-pill-btn:hover { background: var(--emerald-400); }
+    .small-pill-btn.retry-btn {
+      background: var(--brass-400);
+      color: var(--navy-950);
+    }
+    .small-pill-btn.retry-btn:hover { background: var(--brass-300); }
+    .small-pill-btn.skip-btn {
+      background: var(--navy-700);
+      color: #e2e8f0;
+      border: 1px solid var(--navy-600);
+    }
+    .small-pill-btn.skip-btn:hover { background: var(--navy-600); }
+    .retry-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lab-warn {
+      max-width: 1200px;
+      margin: 5px auto 0;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(120, 53, 15, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    @media (min-width: 768px) {
+      .telemetry-bar { padding: 7px 16px; }
+      .telemetry-inner {
+        grid-template-columns: 1.15fr 1fr 1.15fr;
+        gap: 10px;
+      }
+      .status-strip { grid-column: auto; }
+      .card-name { font-size: 13px; }
+      .card-val { font-size: 12px; }
+    }
+
+    /* ======================================================================
+       BAND 3: FLEXIBLE CANVAS STAGE
+       ====================================================================== */
+    .canvas-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 150px;
+      width: 100%;
+      overflow: hidden;
+      background: #7dd3fc;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Post-Shot Physics Debrief Card (Non-overlapping top-center of stage) */
+    .debrief-card {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+      z-index: 18;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid var(--emerald-400);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .debrief-card.is-under { border-color: var(--sky-400); }
+    .debrief-card.is-over { border-color: var(--rose-500); }
+    .debrief-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .debrief-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--navy-950);
+      background: var(--emerald-400);
+    }
+    .debrief-card.is-under .debrief-badge { background: var(--sky-400); }
+    .debrief-card.is-over .debrief-badge { background: var(--rose-500); color: #fff; }
+    .debrief-coins {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--brass-300);
+    }
+    .debrief-math {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+    /* Visual Mini Force-Bar Gauge */
+    .force-gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .force-gauge-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid var(--navy-600);
+      overflow: hidden;
+    }
+    .force-gauge-sweet {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(16, 185, 129, 0.45);
+      border-left: 2px solid var(--emerald-300);
+      border-right: 2px solid var(--emerald-300);
+    }
+    .force-gauge-pin {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--brass-300);
+      box-shadow: 0 0 6px var(--brass-300);
+    }
+    .force-gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    /* ======================================================================
+       BAND 4: BOTTOM CONTROL DECK
+       ====================================================================== */
+    .control-deck {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, var(--navy-800) 0%, var(--navy-950) 100%);
+      border-top: 2px solid var(--brass-600);
+      padding: 8px 10px;
+      z-index: 20;
+    }
+    .deck-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dial-section {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dial-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dial-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--brass-300);
+    }
+    .dial-readout {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      background: var(--navy-950);
+      border: 1.5px solid rgba(234, 179, 8, 0.65);
+      border-radius: 7px;
+      padding: 2px 8px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nudge-btn {
+      height: 38px;
+      min-width: 36px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      border: 1px solid #64748b;
+      box-shadow: 0 2px 0 var(--navy-950);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 11px;
+      color: #f8fafc;
+      flex-shrink: 0;
+    }
+    .nudge-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    input[type="range"].steam-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      cursor: pointer;
+    }
+    input[type="range"].steam-slider::-webkit-slider-runnable-track {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 45%, #f59e0b 75%, #ef4444 100%);
+      border: 2px solid var(--navy-950);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.45);
+    }
+    input[type="range"].steam-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04 65%, #713f12 100%);
+      border: 3px solid var(--navy-950);
+      margin-top: -9px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+    }
+    input[type="range"].steam-slider::-moz-range-track {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 45%, #f59e0b 75%, #ef4444 100%);
+      border: 2px solid var(--navy-950);
+    }
+    input[type="range"].steam-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04 65%, #713f12 100%);
+      border: 3px solid var(--navy-950);
+    }
+
+    .action-btn {
+      height: 44px;
+      width: 100%;
+      border-radius: 11px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 55%, #991b1b 100%);
+      box-shadow: 0 4px 0 #7f1d1d, 0 6px 14px rgba(220,38,38,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .action-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7f1d1d;
+    }
+    .action-btn.next-mode {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+      box-shadow: 0 4px 0 #14532d, 0 6px 14px rgba(22,163,74,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .action-btn.next-mode:active:not(:disabled) {
+      box-shadow: 0 1px 0 #14532d;
+    }
+    .action-btn.retry-mode {
+      color: var(--navy-950);
+      background: linear-gradient(180deg, #facc15 0%, #eab308 55%, #ca8a04 100%);
+      box-shadow: 0 4px 0 #854d0e, 0 6px 14px rgba(234,179,8,0.32), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .action-btn.retry-mode:active:not(:disabled) {
+      box-shadow: 0 1px 0 #854d0e;
+    }
+
+    @media (min-width: 640px) {
+      .control-deck { padding: 10px 16px; }
+      .deck-inner { flex-direction: row; align-items: center; gap: 16px; }
+      .action-btn { width: 220px; height: 48px; flex-shrink: 0; }
+    }
+
+    /* ======================================================================
+       FORMAL COPYRIGHT FOOTER
+       ====================================================================== */
+    .copyright-footer {
+      flex: 0 0 auto;
+      width: 100%;
+      background: #080d1a;
+      border-top: 1px solid #263859;
+      padding: 4px 10px;
+      z-index: 20;
+    }
+    .copyright-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.3;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .copyright-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .copyright-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+    }
+    .copyright-title {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    .copyright-owner {
+      color: #ffffff;
+      font-weight: 700;
+    }
+    @media (min-width: 640px) {
+      .copyright-footer { padding: 5px 16px; }
+      .copyright-inner {
+        flex-direction: row;
+        gap: 16px;
+        font-size: 11px;
+        text-align: right;
+      }
+    }
+
+    /* ======================================================================
+       MODALS (Daily Summary & Quick Rules)
+       ====================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      background: var(--navy-900);
+      border: 2px solid var(--brass-500);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--navy-800);
+      border-bottom: 1px solid var(--navy-700);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--brass-300);
+      margin: 0;
+    }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--navy-700);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .summary-hero {
+      background: var(--navy-850);
+      border: 1px solid var(--navy-700);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .summary-score {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 30px;
+      color: var(--brass-300);
+    }
+    .trial-row {
+      background: var(--navy-800);
+      border: 1px solid var(--navy-700);
+      border-radius: 9px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .share-box {
+      width: 100%;
+      background: var(--navy-950);
+      border: 1px solid var(--navy-700);
+      border-radius: 9px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      resize: none;
+    }
+    .locked-notice {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1.5px solid rgba(251, 113, 133, 0.6);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--rose-300);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center;
+    }
+    .btn-secondary {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--navy-800);
+      border: 1px solid var(--navy-600);
+      color: var(--brass-300);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 1: TOP HEADER                                                     -->
+  <!-- ====================================================================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">F</div>
+        <span class="brand-title">CATAPULT VAULT</span>
+        <span class="brand-pill">F = ma</span>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button id="tab-daily" class="mode-tab active" onclick="setGameMode('daily')">DAILY</button>
+        <button id="tab-free" class="mode-tab" onclick="setGameMode('free')">FREE PLAY</button>
+        <button id="tab-lab" class="mode-tab" onclick="setGameMode('lab')">LAB</button>
+      </div>
+
+      <div class="header-utils">
+        <button id="btn-mute" class="util-btn" onclick="toggleMute()" title="Toggle Sound">🔊</button>
+        <button class="util-btn help" onclick="openModal('modal-rules')" title="Quick Rules">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 2: TELEMETRY / MATCHUP BAR                                        -->
+  <!-- ====================================================================== -->
+  <section class="telemetry-bar">
+    <div class="telemetry-inner">
+      <!-- Status / Score / Lab F=ma Strip -->
+      <div class="status-strip">
+        <!-- DAILY STATUS -->
+        <div id="status-daily" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="daily-date-badge" style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--sky-300);">Daily • 2026-12-20</span>
+            <div id="daily-pips" class="pips"></div>
+            <span id="daily-assisted-badge" class="assisted-badge hidden">ASSISTED • SHARE DISABLED</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="daily-score-pill" style="font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--brass-300);">🪙 0/300</span>
+            <button id="btn-daily-results" class="small-pill-btn hidden" onclick="openDailySummaryModal()">Results</button>
+          </div>
+        </div>
+
+        <!-- FREE PLAY STATUS -->
+        <div id="status-free" class="hidden" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;font-family:var(--font-mono);font-size:11px;font-weight:800;">
+          <span>TRIAL #<span id="free-trial-num" style="color:#fff;">1</span></span>
+          <span style="color:var(--brass-300);">🪙 <span id="free-coins">0</span></span>
+          <span style="color:var(--emerald-300);">🔥 <span id="free-streak">0</span> <span style="color:var(--text-muted);">(Best <span id="free-best">0</span>)</span></span>
+        </div>
+
+        <!-- LAB STATUS -->
+        <div id="status-lab" class="hidden" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap;">
+          <span id="lab-fma-readout" style="font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--sky-300);">F = 16.0 × 20 = 320 N</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="btn-lab-toggle-f" class="reveal-btn" onclick="toggleLabShowF()">👁 Hide F</button>
+            <button class="reveal-btn" onclick="randomizeLabPair()">🎲 Rand</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTILE CARD -->
+      <div class="matchup-card">
+        <div id="proj-swatch" class="swatch"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="card-label proj">Projectile</span>
+            <div id="lab-proj-arrows" class="lab-arrows hidden">
+              <button class="lab-arrow-btn" onclick="cycleLabProjectile(-1)">&lt;</button>
+              <button class="lab-arrow-btn" onclick="cycleLabProjectile(1)">&gt;</button>
+            </div>
+          </div>
+          <div id="ui-proj-name" class="card-name">Cast Iron</div>
+          <div class="card-meta-row">
+            <span id="ui-proj-mass" class="card-val mass">m = 16.0 kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VAULT CARD -->
+      <div class="matchup-card">
+        <div id="box-swatch" class="swatch"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="card-label vault">Vault</span>
+            <div id="lab-box-arrows" class="lab-arrows hidden">
+              <button class="lab-arrow-btn" onclick="cycleLabBox(-1)">&lt;</button>
+              <button class="lab-arrow-btn" onclick="cycleLabBox(1)">&gt;</button>
+            </div>
+          </div>
+          <div id="ui-box-name" class="card-name">Oak Chest</div>
+          <div class="card-meta-row">
+            <span id="ui-box-force" class="card-val hidden-force">Target F: ??? N</span>
+            <button id="btn-reveal-f" class="reveal-btn" onclick="handleRevealForceClick()">👁 Reveal F (No Share)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lab Impossible-Pair Warning -->
+    <div id="lab-warn" class="lab-warn hidden"></div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 3: FLEXIBLE CANVAS STAGE                                          -->
+  <!-- ====================================================================== -->
+  <main id="canvas-stage" class="canvas-stage">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Post-Shot Retry Prompt (Free Play & Lab non-clean hits, hides answer until chosen) -->
+    <div id="retry-card" class="debrief-card hidden">
+      <div class="debrief-top">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="retry-badge" class="debrief-badge">🧊 UNDER-HIT — TRY AGAIN?</span>
+          <span id="retry-coins" class="debrief-coins">0 🪙</span>
+        </div>
+        <div class="retry-actions">
+          <button id="btn-retry-again" class="small-pill-btn retry-btn" onclick="retryCurrentTrial()">↺ TRY AGAIN</button>
+          <button id="btn-retry-skip" class="small-pill-btn skip-btn" onclick="revealDebriefFromRetry()">SHOW ANSWER &amp; NEXT</button>
+        </div>
+      </div>
+      <div id="retry-hint" class="debrief-math">Not enough force! Adjust acceleration (a) and try again.</div>
+    </div>
+
+    <!-- Post-Shot Debrief Overlay (Appears cleanly after impact settles) -->
+    <div id="debrief-card" class="debrief-card hidden">
+      <div class="debrief-top">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="debrief-badge" class="debrief-badge">🟢 CLEAN CRACK!</span>
+          <span id="debrief-coins" class="debrief-coins">+100 🪙</span>
+        </div>
+        <button id="btn-debrief-next" class="small-pill-btn" onclick="handleNextAction()">NEXT TRIAL ➡️</button>
+      </div>
+      <div id="debrief-math" class="debrief-math">16.0 kg × 20 m/s² = 320 N • Sweet Spot: 260–370 N</div>
+      <div class="force-gauge-wrap">
+        <div class="force-gauge-track">
+          <div id="gauge-sweet" class="force-gauge-sweet"></div>
+          <div id="gauge-pin" class="force-gauge-pin"></div>
+        </div>
+        <div class="force-gauge-labels">
+          <span>0 N</span>
+          <span id="gauge-sweet-label">Sweet Spot: 260–370 N</span>
+          <span id="gauge-max-label">500 N</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 4: BOTTOM CONTROL DECK                                            -->
+  <!-- ====================================================================== -->
+  <footer class="control-deck">
+    <div class="deck-inner">
+      <div class="dial-section">
+        <div class="dial-header">
+          <span class="dial-title">⚙️ Steam Catapult Acceleration</span>
+          <span id="ui-accel-readout" class="dial-readout">a = 20 m/s²</span>
+        </div>
+        <div class="slider-row">
+          <button class="nudge-btn" onclick="nudgeAccel(-5)">-5</button>
+          <button class="nudge-btn" onclick="nudgeAccel(-1)">-1</button>
+          <input id="accel-slider" class="steam-slider" type="range" min="1" max="80" step="1" value="20" oninput="setAccel(this.value)" />
+          <button class="nudge-btn" onclick="nudgeAccel(1)">+1</button>
+          <button class="nudge-btn" onclick="nudgeAccel(5)">+5</button>
+        </div>
+      </div>
+
+      <button id="btn-action" class="action-btn" onclick="handlePrimaryButton()">
+        <span id="btn-action-icon">🔥</span>
+        <span id="btn-action-text">LAUNCH</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ================= FORMAL COPYRIGHT FOOTER ================= -->
+  <footer class="copyright-footer" aria-label="Copyright notice">
+    <div class="copyright-inner">
+      <div class="copyright-brand">
+        <span class="copyright-dot" aria-hidden="true"></span>
+        <span class="copyright-title">Catapult Vault: F = ma Lab</span>
+        <span>•</span>
+        <span>STEM Educational Simulation</span>
+      </div>
+      <div>
+        Copyright &copy; 2026 <strong class="copyright-owner">Barry Hemmerdinger</strong>. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: DAILY SUMMARY & SPOILER-FREE SHARE                            -->
+  <!-- ====================================================================== -->
+  <div id="modal-daily" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">🏆 Daily Vault Complete!</h2>
+          <div id="daily-modal-sub" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">2026-12-20 • Streak: 🔥 1</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-daily')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-hero">
+          <div id="daily-modal-stars" style="font-size:24px;letter-spacing:4px;">⭐⭐⭐</div>
+          <div class="summary-score"><span id="daily-modal-score">300</span> <span style="font-size:15px;color:var(--text-muted);">/ 300 🪙</span></div>
+          <div id="daily-modal-status" style="font-size:11px;font-weight:700;color:var(--emerald-300);margin-top:2px;">Official Unassisted Daily Run</div>
+        </div>
+
+        <div id="daily-modal-trials" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+        <!-- Unassisted Share Area -->
+        <div id="share-unlocked-area" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Spoiler-Free Share Card</span>
+            <span id="copy-toast" class="hidden" style="font-size:11px;font-weight:800;color:var(--emerald-300);">✅ Copied!</span>
+          </div>
+          <textarea id="share-preview" class="share-box" rows="6" readonly></textarea>
+        </div>
+
+        <!-- Disqualified Locked Area -->
+        <div id="share-locked-area" class="locked-notice hidden">
+          🔒 Daily Sharing Disabled Today<br/>
+          <span style="font-weight:500;color:#fecdd3;">You used <strong>Reveal F</strong> during today's Daily run. Come back tomorrow for an unassisted shareable run!</span>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-share-daily" class="btn-primary" onclick="shareDailyResults()">📤 Share Results</button>
+          <button class="btn-secondary" onclick="closeModal('modal-daily')">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: QUICK RULES (?)                                               -->
+  <!-- ====================================================================== -->
+  <div id="modal-rules" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:var(--sky-400);">
+      <div class="modal-head">
+        <h2 class="modal-title" style="color:var(--sky-300);">❓ How to Play</h2>
+        <button class="modal-close" onclick="closeModal('modal-rules')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;">Crack each 100-coin vault using Newton's Second Law: <strong style="font-family:var(--font-mono);color:var(--sky-300);">F = m × a</strong>.</p>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+          <li><strong style="color:var(--sky-300);">🧊 Under-hit (F &lt; F_min):</strong> Projectile bounces off. 0 coins!</li>
+          <li><strong style="color:var(--emerald-300);">🟢 Sweet Spot (F_min ≤ F ≤ F_max):</strong> Clean crack! All 100 coins pour into your tray.</li>
+          <li><strong style="color:var(--rose-300);">💥 Overkill (F &gt; F_max):</strong> Excess force blasts coins past the velvet rope and the 5 bystanders swarm in to steal them!</li>
+        </ul>
+        <div style="background:var(--navy-800);border:1px solid var(--navy-700);border-radius:10px;padding:10px;font-size:12px;">
+          <div><strong style="color:var(--brass-300);">DAILY:</strong> 3 fixed trials identical for everyone today. Required Force is hidden—using <strong>Reveal F</strong> disqualifies Daily sharing.</div>
+          <div style="margin-top:4px;"><strong style="color:var(--sky-300);">FREE PLAY:</strong> Unlimited randomized trials with unassisted streak tracking.</div>
+          <div style="margin-top:4px;"><strong style="color:var(--emerald-300);">LAB:</strong> Sandbox with all 12×12 materials, live F = m × a, and Hide/Show F toggle.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- GAME ENGINE, PHYSICS, PRNG & WEB AUDIO                                 -->
+  <!-- ====================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * Catapult Vault: F = ma Lab
+     * Copyright (c) 2026 Barry Hemmerdinger. All Rights Reserved.
+     *
+     * Educational physics simulation software. Unauthorized copying,
+     * redistribution, or commercial use is strictly prohibited.
+     * =========================================================================
+     */
+
+    // =========================================================================
+    // 1. 12x12 MATERIALS MATRIX (Fixed Ordered Catalog for Deterministic Daily)
+    // =========================================================================
+    const PROJECTILES = [
+      { id: 'cork',     name: 'Cork',          mass: 0.5,  color: '#c89b6e', accent: '#8c5e34', pattern: 'speckle' },
+      { id: 'pine',     name: 'Pine Wood',     mass: 1.5,  color: '#d49a5a', accent: '#99622b', pattern: 'grain' },
+      { id: 'ice',      name: 'Ice Block',     mass: 2.5,  color: '#bae6fd', accent: '#38bdf8', pattern: 'ice' },
+      { id: 'rubber',   name: 'Rubber',        mass: 3.5,  color: '#27272a', accent: '#52525b', pattern: 'tread' },
+      { id: 'brick',    name: 'Clay Brick',    mass: 5.0,  color: '#b94832', accent: '#7f2b1c', pattern: 'porous' },
+      { id: 'aluminum', name: 'Aluminum',      mass: 7.0,  color: '#cbd5e1', accent: '#64748b', pattern: 'brushed' },
+      { id: 'granite',  name: 'Granite',       mass: 9.5,  color: '#94a3b8', accent: '#475569', pattern: 'granite' },
+      { id: 'copper',   name: 'Copper',        mass: 13.0, color: '#d97706', accent: '#92400e', pattern: 'metallic' },
+      { id: 'iron',     name: 'Cast Iron',     mass: 16.0, color: '#3f4652', accent: '#1e293b', pattern: 'cast' },
+      { id: 'lead',     name: 'Lead',          mass: 22.0, color: '#525c6e', accent: '#1e293b', pattern: 'dull' },
+      { id: 'tungsten', name: 'Tungsten',      mass: 30.0, color: '#1e293b', accent: '#facc15', pattern: 'hazard' },
+      { id: 'neutron',  name: 'Neutron Alloy', mass: 40.0, color: '#312e81', accent: '#38bdf8', pattern: 'neutron' }
+    ];
+
+    const BOXES = [
+      { id: 'cardboard',  name: 'Cardboard',           fMin: 15,   fMax: 35,   color: '#c2915c', accent: '#8f6234', sfx: 'cardboard', tier: 1 },
+      { id: 'balsa',      name: 'Balsa Wood',          fMin: 35,   fMax: 70,   color: '#ebd5ad', accent: '#b59763', sfx: 'wood',      tier: 1 },
+      { id: 'terracotta', name: 'Terracotta Pot',      fMin: 65,   fMax: 95,   color: '#cf6a43', accent: '#8c3d20', sfx: 'ceramic',   tier: 2 },
+      { id: 'drywall',    name: 'Drywall Crate',       fMin: 90,   fMax: 145,  color: '#e2e8f0', accent: '#94a3b8', sfx: 'ceramic',   tier: 1 },
+      { id: 'pine',       name: 'Pine Crate',          fMin: 140,  fMax: 210,  color: '#d9a05b', accent: '#8f5b24', sfx: 'wood',      tier: 1 },
+      { id: 'glass',      name: 'Tempered Glass',      fMin: 210,  fMax: 255,  color: '#67e8f9', accent: '#0284c7', sfx: 'glass',     tier: 2 },
+      { id: 'oak',        name: 'Oak Chest',           fMin: 260,  fMax: 370,  color: '#784824', accent: '#334155', sfx: 'wood',      tier: 2 },
+      { id: 'brick',      name: 'Red Brick Safe',      fMin: 380,  fMax: 510,  color: '#b94832', accent: '#e2e8f0', sfx: 'concrete',  tier: 2 },
+      { id: 'concrete',   name: 'Reinforced Concrete', fMin: 550,  fMax: 740,  color: '#64748b', accent: '#334155', sfx: 'concrete',  tier: 3 },
+      { id: 'bronze',     name: 'Cast Bronze Vault',   fMin: 780,  fMax: 1020, color: '#b45309', accent: '#fde047', sfx: 'metal',     tier: 3 },
+      { id: 'steel',      name: 'Steel Strongbox',     fMin: 1150, fMax: 1500, color: '#475569', accent: '#cbd5e1', sfx: 'metal',     tier: 3 },
+      { id: 'titanium',   name: 'Titanium Vault',      fMin: 1750, fMax: 2300, color: '#334155', accent: '#22d3ee', sfx: 'metal',     tier: 3 }
+    ];
+
+    const COINS_PER_VAULT = 100;
+    const DIAL_MIN = 1;
+    const DIAL_MAX = 80;
+
+    // =========================================================================
+    // 2. 100% DETERMINISTIC DAILY PRNG (Mulberry32) & STORAGE
+    // =========================================================================
+    function getLocalDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Guarantees sweet spot sits comfortably inside a = 4..76 m/s²
+    function isSolvablePair(proj, box) {
+      const aMin = box.fMin / proj.mass;
+      const aMax = box.fMax / proj.mass;
+      return aMin >= 4 && aMax <= 76 && (aMax - aMin) >= 1.5;
+    }
+
+    function generateDailyTrials(dateKey) {
+      const rng = mulberry32(hashString(`CATAPULT_VAULT_DAILY_V2_${dateKey}`));
+      const usedProj = new Set();
+      const usedBox = new Set();
+      const trials = [];
+
+      for (let tier = 1; tier <= 3; tier++) {
+        const candidates = [];
+        for (const p of PROJECTILES) {
+          for (const b of BOXES) {
+            if (b.tier === tier && !usedProj.has(p.id) && !usedBox.has(b.id) && isSolvablePair(p, b)) {
+              candidates.push({ proj: p, box: b });
+            }
+          }
+        }
+        const pick = candidates[Math.floor(rng() * candidates.length)];
+        usedProj.add(pick.proj.id);
+        usedBox.add(pick.box.id);
+        trials.push(pick);
+      }
+      return trials;
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================================
+    const SFX = {
+      ctx: null,
+      muted: false,
+      lastHiss: 0,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(f1, f2, dur, type = 'sine', gain = 0.16, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, t);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(gain, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+      noise(dur, freq, gain = 0.16, delay = 0, filterType = 'lowpass') {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const len = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = filterType;
+        flt.frequency.setValueAtTime(freq, t);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(gain, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(flt).connect(g).connect(this.ctx.destination);
+        src.start(t);
+      },
+      steamHiss(a) {
+        const now = performance.now();
+        if (a > 30 && now - this.lastHiss > 180) {
+          this.lastHiss = now;
+          this.noise(0.09, 2000 + a * 24, 0.04, 0, 'bandpass');
+        }
+      },
+      loadClunk(mass) {
+        const n = Math.min(1, Math.log10(mass + 1) / Math.log10(41));
+        this.tone(220 - n * 155, 34, 0.14 + n * 0.14, 'triangle', 0.14 + n * 0.18);
+        if (mass >= 13) this.noise(0.07, 420, 0.12);
+      },
+      launch(a) {
+        const k = 0.35 + (a / DIAL_MAX) * 0.65;
+        this.noise(0.35, 1600 + a * 20, 0.22 * k, 0, 'bandpass');
+        this.tone(120 + a * 2, 420 + a * 4, 0.24, 'sawtooth', 0.09 * k);
+      },
+      underHit() {
+        this.tone(180, 300, 0.14, 'sine', 0.22);
+        this.tone(300, 125, 0.2, 'sine', 0.16, 0.1);
+        this.tone(250, 180, 0.32, 'sawtooth', 0.07, 0.25);
+      },
+      cleanCrack() {
+        this.noise(0.1, 2400, 0.2, 0, 'highpass');
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'sine', 0.13, 0.07 + i * 0.06));
+      },
+      overkill(overRatio, sfxType) {
+        const k = Math.min(1, 0.45 + overRatio * 0.45);
+        if (sfxType === 'glass') {
+          this.noise(0.4, 3800, 0.28 * k, 0, 'highpass');
+          this.tone(1800, 880, 0.25, 'sine', 0.14);
+        } else if (sfxType === 'metal') {
+          this.noise(0.3, 1200, 0.26 * k, 0, 'bandpass');
+          this.tone(620, 410, 0.36, 'triangle', 0.2);
+        } else {
+          this.noise(0.4 + k * 0.18, 650, 0.3 * k, 0, 'lowpass');
+          this.tone(130, 28, 0.36, 'sawtooth', 0.25 * k);
+        }
+      },
+      coinChime() { this.tone(1150 + Math.random() * 400, 1550, 0.08, 'sine', 0.055); },
+      snatch() { this.tone(440 + Math.random() * 240, 820, 0.07, 'triangle', 0.09); }
+    };
+
+    // =========================================================================
+    // 4. GAME STATE & 5 EXPRESSIVE BYSTANDERS
+    // =========================================================================
+    const todayKey = getLocalDateKey();
+    const dailyTrials = generateDailyTrials(todayKey);
+
+    const savedDaily = loadJSON(`cv_daily_v2_${todayKey}`, null) || {
+      date: todayKey,
+      results: [],      // [{ outcome, kept, stolen, emoji, label }]
+      disqualified: false,
+      completed: false
+    };
+
+    const state = {
+      mode: 'daily', // 'daily' | 'free' | 'lab'
+      accel: 20,
+      projectile: dailyTrials[0].proj,
+      box: dailyTrials[0].box,
+
+      // Daily State (persisted per local date)
+      dailyState: savedDaily,
+      dailyStreak: loadJSON('cv_daily_streak_v2', { count: 0, lastDate: '' }),
+
+      // Reveal F State
+      trialFRevealed: false,
+      confirmingReveal: false,
+      confirmTimer: null,
+      labShowF: true,
+
+      // Retry State (Free Play & Lab non-clean hits)
+      trialRetried: false,
+      trialAttempts: 1,
+      freeResultCommitted: false,
+
+      // Free Play State
+      freeTrial: 1,
+      freeCoins: 0,
+      freeStreak: 0,
+      freeBestStreak: loadJSON('cv_free_best_v2', 0),
+
+      // Lab Indices
+      labProjIdx: 8,
+      labBoxIdx: 6,
+
+      // Round Animation State
+      phase: 'AIM', // 'AIM' | 'LAUNCHING' | 'SETTLING' | 'RESULT'
+      resultType: null,
+      hitStop: 0,
+      shakeTime: 0,
+      shakeMag: 0,
+      resultDelayTimer: 0,
+      debriefShown: false,
+      lastShot: null,
+
+      // Physics
+      sledX: 0, projX: 0, projY: 0, projVX: 0, projVY: 0, projRot: 0, projVRot: 0,
+      springComp: 0, targetSpringComp: 0, holdbackSnapped: false,
+      boxState: 'intact', boxCrackProg: 0, boxWobble: 0, ropeBroken: false,
+
+      steam: [], debris: [], coins: [], popups: [], confetti: [],
+      clouds: [
+        { x: 0.14, y: 0.14, s: 1.0, spd: 0.004 },
+        { x: 0.52, y: 0.10, s: 1.2, spd: 0.003 },
+        { x: 0.84, y: 0.16, s: 0.85, spd: 0.005 }
+      ],
+      bystanders: []
+    };
+
+    function saveDailyState() {
+      saveJSON(`cv_daily_v2_${todayKey}`, state.dailyState);
+    }
+
+    function createBystanders() {
+      return [
+        { id: 'benny', name: 'Benny',   role: 'net',     landFrac: 0.66, portFrac: 0.67, portRow: 0, skin: '#f6c8a8', shirt: '#3b82f6', hat: '#ef4444', anim: 0.0 },
+        { id: 'marge', name: 'Marge',   role: 'bucket',  landFrac: 0.73, portFrac: 0.79, portRow: 0, skin: '#f1c29b', shirt: '#a855f7', hat: '#cbd5e1', anim: 1.2 },
+        { id: 'dale',  name: 'Dale',    role: 'grabber', landFrac: 0.80, portFrac: 0.91, portRow: 0, skin: '#e0a984', shirt: '#16a34a', hat: '#78350f', anim: 2.4 },
+        { id: 'slick', name: 'Slick',   role: 'coat',    landFrac: 0.87, portFrac: 0.73, portRow: 1, skin: '#f3cfa8', shirt: '#475569', hat: '#1e293b', anim: 3.6 },
+        { id: 'lou',   name: 'Big Lou', role: 'sack',    landFrac: 0.94, portFrac: 0.87, portRow: 1, skin: '#c6865c', shirt: '#ea580c', hat: '#334155', anim: 4.8 }
+      ].map(b => ({ ...b, x: 0, y: 0, mood: 'idle', bubble: '', bubbleTimer: 0, facing: -1 }));
+    }
+    state.bystanders = createBystanders();
+
+    // =========================================================================
+    // 5. RESPONSIVE CANVAS & PORTRAIT / LANDSCAPE FRAMING
+    // =========================================================================
+    const stageEl = document.getElementById('canvas-stage');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 900, H = 480, DPR = 1;
+
+    function getLayout() {
+      const isPortrait = (W / Math.max(1, H)) < 1.05;
+      const deckY = isPortrait ? H * 0.78 : H * 0.81;
+      const railStartX = W * 0.06;
+      const railEndX = isPortrait ? W * 0.30 : W * 0.36;
+      const pedestalX = isPortrait ? W * 0.46 : W * 0.49;
+      const safeLineX = isPortrait ? W * 0.58 : W * 0.60;
+      const ropeX = isPortrait ? W * 0.605 : W * 0.625;
+      const boxSize = isPortrait ? Math.min(64, Math.max(44, W * 0.14)) : Math.min(80, Math.max(52, H * 0.17));
+      const projSize = isPortrait ? Math.min(36, Math.max(26, W * 0.085)) : Math.min(44, Math.max(32, H * 0.095));
+      return { isPortrait, deckY, railStartX, railEndX, pedestalX, safeLineX, ropeX, boxSize, projSize };
+    }
+
+    function getBystanderHome(b, L) {
+      if (L.isPortrait) {
+        return { x: W * b.portFrac, y: b.portRow === 0 ? L.deckY - 16 : L.deckY + 12, scale: b.portRow === 0 ? 0.75 : 0.88 };
+      }
+      return { x: W * b.landFrac, y: L.deckY, scale: Math.min(1.0, Math.max(0.72, H / 460)) };
+    }
+
+    function resizeCanvas() {
+      const rect = stageEl.getBoundingClientRect();
+      W = Math.max(200, rect.width);
+      H = Math.max(150, rect.height);
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      const L = getLayout();
+      if (state.phase === 'AIM') {
+        state.sledX = L.railStartX + 34;
+        state.projX = state.sledX;
+        state.projY = L.deckY - 42;
+        state.bystanders.forEach(b => {
+          const home = getBystanderHome(b, L);
+          b.x = home.x; b.y = home.y;
+        });
+      }
+    }
+    new ResizeObserver(() => resizeCanvas()).observe(stageEl);
+
+    // =========================================================================
+    // 6. ROUND SETUP, REVEAL F LOGIC & MODE SWITCHING
+    // =========================================================================
+    function pickRandomSolvablePair(prevBoxId = null) {
+      const valid = [];
+      for (const p of PROJECTILES) {
+        for (const b of BOXES) {
+          if (isSolvablePair(p, b)) valid.push({ proj: p, box: b });
+        }
+      }
+      const filtered = valid.filter(x => x.box.id !== prevBoxId);
+      const pool = filtered.length ? filtered : valid;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function clearRevealConfirmation() {
+      state.confirmingReveal = false;
+      if (state.confirmTimer) { clearTimeout(state.confirmTimer); state.confirmTimer = null; }
+    }
+
+    function handleRevealForceClick() {
+      if (state.phase !== 'AIM' || state.trialFRevealed) return;
+
+      if (state.mode === 'daily') {
+        if (!state.confirmingReveal) {
+          state.confirmingReveal = true;
+          updateAllUI();
+          state.confirmTimer = setTimeout(() => {
+            state.confirmingReveal = false;
+            updateAllUI();
+          }, 4000);
+          return;
+        }
+        // Confirmed in Daily mode -> permanently disqualifies today's Daily share
+        clearRevealConfirmation();
+        state.trialFRevealed = true;
+        state.dailyState.disqualified = true;
+        saveDailyState();
+        updateAllUI();
+      } else if (state.mode === 'free') {
+        state.trialFRevealed = true;
+        state.freeStreak = 0; // Resets unassisted streak
+        updateAllUI();
+      }
+    }
+
+    function toggleLabShowF() {
+      state.labShowF = !state.labShowF;
+      updateAllUI();
+    }
+
+    function resetStageForAim(opts = {}) {
+      const { preserveReveal = false, preserveRetryMeta = false } = opts;
+      const L = getLayout();
+      clearRevealConfirmation();
+      if (!preserveReveal) state.trialFRevealed = false;
+      if (!preserveRetryMeta) {
+        state.trialRetried = false;
+        state.trialAttempts = 1;
+      }
+      state.freeResultCommitted = false;
+      state.phase = 'AIM';
+      state.resultType = null;
+      state.debriefShown = false;
+      state.resultDelayTimer = 0;
+      state.boxState = 'intact';
+      state.boxCrackProg = 0;
+      state.boxWobble = 0;
+      state.ropeBroken = false;
+      state.holdbackSnapped = false;
+      state.debris = [];
+      state.coins = [];
+      state.popups = [];
+      state.confetti = [];
+
+      state.sledX = L.railStartX + 34;
+      state.projX = state.sledX;
+      state.projY = L.deckY - 42;
+      state.projVX = 0; state.projVY = 0; state.projRot = 0; state.projVRot = 0;
+
+      state.springComp = 0;
+      state.targetSpringComp = Math.min(1, Math.log10(state.projectile.mass + 1) / Math.log10(41));
+      SFX.loadClunk(state.projectile.mass);
+
+      state.bystanders.forEach(b => {
+        const home = getBystanderHome(b, L);
+        b.x = home.x; b.y = home.y; b.mood = 'idle'; b.bubble = ''; b.bubbleTimer = 0; b.facing = -1;
+      });
+
+      document.getElementById('retry-card').classList.add('hidden');
+      document.getElementById('debrief-card').classList.add('hidden');
+      updateActionButton(state.mode === 'daily' && state.dailyState.completed ? 'daily-done' : 'fire');
+      updateAllUI();
+    }
+
+    function loadCurrentTrial() {
+      if (state.mode === 'daily') {
+        const idx = Math.min(2, state.dailyState.results.length);
+        state.projectile = dailyTrials[idx].proj;
+        state.box = dailyTrials[idx].box;
+      } else if (state.mode === 'free') {
+        const pair = pickRandomSolvablePair(state.box ? state.box.id : null);
+        state.projectile = pair.proj;
+        state.box = pair.box;
+      } else {
+        state.projectile = PROJECTILES[state.labProjIdx];
+        state.box = BOXES[state.labBoxIdx];
+      }
+      resetStageForAim();
+    }
+
+    function setGameMode(mode) {
+      state.mode = mode;
+      ['daily', 'free', 'lab'].forEach(m => {
+        document.getElementById(`tab-${m}`).classList.toggle('active', m === mode);
+      });
+      loadCurrentTrial();
+      if (mode === 'daily' && state.dailyState.completed) {
+        openDailySummaryModal();
+      }
+    }
+
+    // =========================================================================
+    // 7. UI UPDATES
+    // =========================================================================
+    function updateAllUI() {
+      document.getElementById('status-daily').classList.toggle('hidden', state.mode !== 'daily');
+      document.getElementById('status-free').classList.toggle('hidden', state.mode !== 'free');
+      document.getElementById('status-lab').classList.toggle('hidden', state.mode !== 'lab');
+      document.getElementById('lab-proj-arrows').classList.toggle('hidden', state.mode !== 'lab');
+      document.getElementById('lab-box-arrows').classList.toggle('hidden', state.mode !== 'lab');
+
+      // Projectile Card
+      const p = state.projectile;
+      const pSw = document.getElementById('proj-swatch');
+      pSw.style.background = p.pattern === 'hazard'
+        ? `repeating-linear-gradient(45deg, ${p.color}, ${p.color} 5px, ${p.accent} 5px, ${p.accent} 10px)`
+        : `linear-gradient(135deg, ${p.color}, ${p.accent})`;
+      document.getElementById('ui-proj-name').textContent = p.name;
+      document.getElementById('ui-proj-mass').textContent = `m = ${p.mass.toFixed(1)} kg`;
+
+      // Vault Card & Hidden Target F Logic
+      const b = state.box;
+      document.getElementById('box-swatch').style.background = `linear-gradient(135deg, ${b.color}, ${b.accent})`;
+      document.getElementById('ui-box-name').textContent = b.name;
+
+      const forceEl = document.getElementById('ui-box-force');
+      const revealBtn = document.getElementById('btn-reveal-f');
+
+      const showForceNow =
+        (state.mode === 'lab' && state.labShowF) ||
+        state.trialFRevealed ||
+        state.phase === 'RESULT';
+
+      if (showForceNow) {
+        forceEl.textContent = `Target F: ${b.fMin}–${b.fMax} N`;
+        forceEl.className = 'card-val force';
+      } else {
+        forceEl.textContent = 'Target F: ??? N';
+        forceEl.className = 'card-val hidden-force';
+      }
+
+      // Reveal button visibility & label
+      if (state.mode === 'lab' || state.trialFRevealed || state.phase !== 'AIM' || (state.mode === 'daily' && state.dailyState.completed)) {
+        revealBtn.classList.add('hidden');
+      } else {
+        revealBtn.classList.remove('hidden');
+        if (state.mode === 'daily') {
+          if (state.confirmingReveal) {
+            revealBtn.textContent = 'Tap again: disables Share';
+            revealBtn.classList.add('confirming');
+          } else {
+            revealBtn.textContent = '👁 Reveal F (No Share)';
+            revealBtn.classList.remove('confirming');
+          }
+        } else {
+          revealBtn.textContent = '👁 Reveal F';
+          revealBtn.classList.remove('confirming');
+        }
+      }
+
+      // Daily Status Bar
+      if (state.mode === 'daily') {
+        document.getElementById('daily-date-badge').textContent = `Daily • ${todayKey}`;
+        const total = state.dailyState.results.reduce((s, r) => s + r.kept, 0);
+        document.getElementById('daily-score-pill').textContent = `🪙 ${total}/300`;
+        document.getElementById('daily-assisted-badge').classList.toggle('hidden', !state.dailyState.disqualified);
+        document.getElementById('btn-daily-results').classList.toggle('hidden', !state.dailyState.completed);
+
+        const curIdx = state.dailyState.results.length;
+        document.getElementById('daily-pips').innerHTML = [0, 1, 2].map(i => {
+          const r = state.dailyState.results[i];
+          if (r) {
+            const cls = r.outcome === 'sweet' ? 'win' : (r.outcome === 'over' ? 'over' : 'miss');
+            return `<span class="pip ${cls}"></span>`;
+          }
+          return `<span class="pip ${i === curIdx ? 'active' : ''}"></span>`;
+        }).join('');
+      }
+
+      // Free Play Status Bar
+      if (state.mode === 'free') {
+        document.getElementById('free-trial-num').textContent = state.freeTrial;
+        document.getElementById('free-coins').textContent = state.freeCoins;
+        document.getElementById('free-streak').textContent = state.freeStreak;
+        document.getElementById('free-best').textContent = state.freeBestStreak;
+      }
+
+      updateDialUI();
+    }
+
+    function updateDialUI() {
+      document.getElementById('accel-slider').value = state.accel;
+      document.getElementById('ui-accel-readout').textContent = `a = ${state.accel} m/s²`;
+
+      const warnEl = document.getElementById('lab-warn');
+      if (state.mode === 'lab') {
+        const m = state.projectile.mass;
+        const F = m * state.accel;
+        const b = state.box;
+        document.getElementById('lab-fma-readout').textContent = `F = ${m.toFixed(1)} × ${state.accel} = ${F.toFixed(1)} N`;
+        document.getElementById('btn-lab-toggle-f').textContent = state.labShowF ? '👁 Hide F' : '👁 Show F';
+
+        if (m * DIAL_MAX < b.fMin) {
+          warnEl.textContent = `⚠️ Even at 80 m/s², ${state.projectile.name} only reaches ${(m * DIAL_MAX).toFixed(0)} N (below ${b.name}'s ${b.fMin} N). Try a heavier projectile!`;
+          warnEl.classList.remove('hidden');
+        } else if (m * DIAL_MIN > b.fMax) {
+          warnEl.textContent = `⚠️ Even at 1 m/s², ${state.projectile.name} delivers ${(m * DIAL_MIN).toFixed(1)} N (above ${b.name}'s ${b.fMax} N). Try a lighter projectile!`;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      } else {
+        warnEl.classList.add('hidden');
+      }
+    }
+
+    function updateActionButton(mode) {
+      const btn = document.getElementById('btn-action');
+      const icon = document.getElementById('btn-action-icon');
+      const txt = document.getElementById('btn-action-text');
+      btn.classList.remove('next-mode', 'retry-mode');
+      btn.disabled = false;
+
+      if (mode === 'fire') {
+        icon.textContent = '🔥';
+        txt.textContent = 'LAUNCH';
+      } else if (mode === 'firing') {
+        btn.disabled = true;
+        icon.textContent = '💨';
+        txt.textContent = 'FIRING...';
+      } else if (mode === 'retry') {
+        btn.classList.add('retry-mode');
+        icon.textContent = '↺';
+        txt.textContent = 'TRY AGAIN';
+      } else if (mode === 'next') {
+        btn.classList.add('next-mode');
+        icon.textContent = '➡️';
+        txt.textContent = (state.mode === 'daily' && state.dailyState.completed) ? 'DAILY SUMMARY' : (state.mode === 'lab' ? 'RESET VAULT' : 'NEXT TRIAL');
+      } else if (mode === 'daily-done') {
+        btn.classList.add('next-mode');
+        icon.textContent = '🏆';
+        txt.textContent = 'VIEW DAILY RESULTS';
+      }
+    }
+
+    function setAccel(val) {
+      if (state.phase !== 'AIM') return;
+      state.accel = Math.max(DIAL_MIN, Math.min(DIAL_MAX, Math.round(Number(val))));
+      updateDialUI();
+      SFX.steamHiss(state.accel);
+    }
+    function nudgeAccel(delta) { setAccel(state.accel + delta); }
+
+    function cycleLabProjectile(dir) {
+      if (state.mode !== 'lab' || state.phase !== 'AIM') return;
+      state.labProjIdx = (state.labProjIdx + dir + PROJECTILES.length) % PROJECTILES.length;
+      state.projectile = PROJECTILES[state.labProjIdx];
+      resetStageForAim();
+    }
+    function cycleLabBox(dir) {
+      if (state.mode !== 'lab' || state.phase !== 'AIM') return;
+      state.labBoxIdx = (state.labBoxIdx + dir + BOXES.length) % BOXES.length;
+      state.box = BOXES[state.labBoxIdx];
+      resetStageForAim();
+    }
+    function randomizeLabPair() {
+      if (state.mode !== 'lab') return;
+      const pair = pickRandomSolvablePair(state.box.id);
+      state.labProjIdx = PROJECTILES.findIndex(p => p.id === pair.proj.id);
+      state.labBoxIdx = BOXES.findIndex(b => b.id === pair.box.id);
+      state.projectile = pair.proj;
+      state.box = pair.box;
+      resetStageForAim();
+    }
+
+    function toggleMute() {
+      SFX.muted = !SFX.muted;
+      document.getElementById('btn-mute').textContent = SFX.muted ? '🔇' : '🔊';
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // =========================================================================
+    // 8. DAILY SUMMARY & SPOILER-FREE SHARING
+    // =========================================================================
+    function getStarRating(total) {
+      if (total >= 285) return '⭐⭐⭐';
+      if (total >= 200) return '⭐⭐';
+      if (total >= 100) return '⭐';
+      return '💨';
+    }
+
+    function buildSpoilerFreeShareText() {
+      const results = state.dailyState.results;
+      const total = results.reduce((s, r) => s + r.kept, 0);
+      const grid = results.map(r => r.emoji).join('');
+      return [
+        `Catapult Vault: F = ma Lab`,
+        `📅 ${todayKey} | 🪙 ${total}/300 ${getStarRating(total)}`,
+        `${grid}  🔥 Streak: ${state.dailyStreak.count}`,
+        ...results.map((r, i) => `Trial ${i + 1}: ${r.emoji} ${r.kept}/100`)
+      ].join('\n');
+    }
+
+    function openDailySummaryModal() {
+      const results = state.dailyState.results;
+      if (!results.length) return;
+      const total = results.reduce((s, r) => s + r.kept, 0);
+      const disq = state.dailyState.disqualified;
+
+      document.getElementById('daily-modal-sub').textContent = `${todayKey} • Daily Streak: 🔥 ${state.dailyStreak.count}`;
+      document.getElementById('daily-modal-stars').textContent = getStarRating(total);
+      document.getElementById('daily-modal-score').textContent = total;
+      document.getElementById('daily-modal-status').textContent = disq
+        ? 'Assisted Run (Reveal F used)'
+        : 'Official Unassisted Daily Run';
+      document.getElementById('daily-modal-status').style.color = disq ? 'var(--rose-300)' : 'var(--emerald-300)';
+
+      document.getElementById('daily-modal-trials').innerHTML = results.map((r, i) => `
+        <div class="trial-row">
+          <span style="color:var(--text-muted);">Trial ${i + 1}</span>
+          <span>${r.emoji} ${r.label} (${r.kept}/100)</span>
+        </div>
+      `).join('');
+
+      const shareUnlocked = document.getElementById('share-unlocked-area');
+      const shareLocked = document.getElementById('share-locked-area');
+      const shareBtn = document.getElementById('btn-share-daily');
+
+      if (disq) {
+        shareUnlocked.classList.add('hidden');
+        shareLocked.classList.remove('hidden');
+        shareBtn.disabled = true;
+        shareBtn.textContent = '🔒 Share Disabled';
+      } else {
+        shareUnlocked.classList.remove('hidden');
+        shareLocked.classList.add('hidden');
+        shareBtn.disabled = false;
+        shareBtn.textContent = '📤 Share Results';
+        document.getElementById('share-preview').value = buildSpoilerFreeShareText();
+      }
+      document.getElementById('copy-toast').classList.add('hidden');
+      openModal('modal-daily');
+    }
+
+    function shareDailyResults() {
+      if (state.dailyState.disqualified) return;
+      const text = document.getElementById('share-preview').value;
+      const onCopied = () => {
+        const toast = document.getElementById('copy-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2400);
+      };
+      if (navigator.share) {
+        navigator.share({ title: 'Catapult Vault Daily', text }).catch(() => copyFallback(text, onCopied));
+      } else {
+        copyFallback(text, onCopied);
+      }
+    }
+
+    function copyFallback(text, onDone) {
+      const ta = document.getElementById('share-preview');
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); onDone(); } catch {}
+    }
+
+    // =========================================================================
+    // 9. LAUNCH, IMPACT & DEBRIEF LOGIC
+    // =========================================================================
+    function handlePrimaryButton() {
+      if (state.mode === 'daily' && state.dailyState.completed) {
+        openDailySummaryModal();
+        return;
+      }
+      if (state.phase === 'AIM') fireCatapult();
+      else if (state.phase === 'RETRY') retryCurrentTrial();
+      else if (state.phase === 'RESULT') handleNextAction();
+    }
+
+    /** Bank Free Play coins once per trial when finalized (clean crack or skipping retry). */
+    function commitFreeTrialCoins() {
+      if (state.mode !== 'free' || state.freeResultCommitted || !state.lastShot) return;
+      state.freeCoins += state.lastShot.kept;
+      state.freeResultCommitted = true;
+    }
+
+    /** Replay the same projectile/vault pair in Free Play or Lab without revealing Target F. */
+    function retryCurrentTrial() {
+      if (state.mode !== 'free' && state.mode !== 'lab') return;
+      if (state.phase !== 'RETRY') return;
+      state.trialRetried = true;
+      state.trialAttempts += 1;
+      resetStageForAim({ preserveReveal: true, preserveRetryMeta: true });
+    }
+
+    /** Dismiss the retry offer and reveal the answer gauge + next-trial debrief card. */
+    function revealDebriefFromRetry() {
+      if (state.phase !== 'RETRY') return;
+      commitFreeTrialCoins();
+      document.getElementById('retry-card').classList.add('hidden');
+      showDebriefCard();
+    }
+
+    function handleNextAction() {
+      if (state.mode === 'daily') {
+        if (state.dailyState.completed) openDailySummaryModal();
+        else loadCurrentTrial();
+      } else if (state.mode === 'free') {
+        state.freeTrial++;
+        loadCurrentTrial();
+      } else {
+        resetStageForAim();
+      }
+    }
+
+    function fireCatapult() {
+      if (state.phase !== 'AIM') return;
+      clearRevealConfirmation();
+      state.phase = 'LAUNCHING';
+      state.holdbackSnapped = true;
+      updateActionButton('firing');
+      SFX.launch(state.accel);
+
+      state.projVX = (W * 0.44) + state.accel * 7.5;
+      state.projVY = 0;
+
+      const L = getLayout();
+      for (let i = 0; i < 16; i++) {
+        state.steam.push({
+          x: state.sledX - 8 + Math.random() * 16,
+          y: L.deckY - 22 - Math.random() * 12,
+          vx: -50 - Math.random() * 90,
+          vy: -25 - Math.random() * 60,
+          r: 7 + Math.random() * 10,
+          life: 1.0
+        });
+      }
+    }
+
+    function resolveImpact() {
+      const L = getLayout();
+      const m = state.projectile.mass;
+      const a = state.accel;
+      const F = m * a;
+      const b = state.box;
+
+      let outcome = 'under', kept = 0, stolen = 0, emoji = '🧊', label = 'Under-hit';
+
+      if (F < b.fMin) {
+        outcome = 'under';
+        state.hitStop = 0.04;
+        state.boxWobble = 1.0;
+        state.projVX = -180 - Math.random() * 50;
+        state.projVY = -220;
+        state.projVRot = -6;
+        SFX.underHit();
+
+        const taunts = ['Tickled it!', 'More steam!', 'Weak launch!'];
+        state.bystanders.forEach((by, i) => {
+          by.mood = 'laugh';
+          if (i < 3) { by.bubble = taunts[i]; by.bubbleTimer = 2.6; }
+        });
+
+      } else if (F <= b.fMax) {
+        outcome = 'sweet';
+        kept = COINS_PER_VAULT;
+        stolen = 0;
+        emoji = '🟢';
+        label = 'Clean Crack';
+
+        state.boxState = 'cracked';
+        state.boxCrackProg = 0;
+        state.projVX = -45; state.projVY = -95; state.projVRot = -2;
+        SFX.cleanCrack();
+
+        for (let i = 0; i < 34; i++) {
+          state.coins.push({
+            x: L.pedestalX + (Math.random() - 0.5) * 26,
+            y: L.deckY - L.boxSize * 0.55 - Math.random() * 20,
+            vx: (Math.random() - 0.5) * 50,
+            vy: -45 - Math.random() * 85,
+            state: 'falling',
+            stealable: false
+          });
+        }
+        for (let i = 0; i < 28; i++) {
+          state.confetti.push({
+            x: L.pedestalX, y: L.deckY - L.boxSize * 0.6,
+            vx: (Math.random() - 0.5) * 260, vy: -150 - Math.random() * 180,
+            color: ['#fde047', '#4ade80', '#38bdf8', '#fb923c'][i % 4], life: 1.0
+          });
+        }
+        const groans = ['Aww man...', 'Too clean!', 'Not even a dime!'];
+        state.bystanders.forEach((by, i) => {
+          by.mood = 'gloom';
+          if (i < 3) { by.bubble = groans[i]; by.bubbleTimer = 2.6; }
+        });
+
+      } else {
+        outcome = 'over';
+        const overRatio = (F - b.fMax) / b.fMax;
+        // Smoothly scales coins kept from ~85 down to 0
+        const lossFrac = Math.min(1.0, Math.max(0.15, 0.15 + overRatio * 0.72));
+        stolen = Math.min(COINS_PER_VAULT, Math.max(15, Math.round(COINS_PER_VAULT * lossFrac)));
+        kept = COINS_PER_VAULT - stolen;
+        emoji = kept >= 50 ? '🟡' : '💥';
+        label = 'Overkill';
+
+        state.boxState = 'exploded';
+        state.ropeBroken = true;
+        state.hitStop = 0.055;
+        state.shakeTime = 0.35 + Math.min(0.35, overRatio * 0.2);
+        state.shakeMag = 7 + Math.min(15, overRatio * 10);
+        state.projVX = 90 + Math.min(150, overRatio * 70);
+        state.projVY = -130; state.projVRot = 6;
+        SFX.overkill(overRatio, b.sfx);
+
+        for (let i = 0; i < 22; i++) {
+          state.debris.push({
+            x: L.pedestalX + (Math.random() - 0.5) * 32,
+            y: L.deckY - L.boxSize * 0.5 + (Math.random() - 0.5) * 32,
+            vx: 50 + Math.random() * (220 + overRatio * 160) * (Math.random() < 0.2 ? -0.5 : 1),
+            vy: -140 - Math.random() * (210 + overRatio * 90),
+            size: 6 + Math.random() * 10, rot: Math.random() * 6.28, vRot: (Math.random() - 0.5) * 14,
+            color: i % 3 === 0 ? b.accent : b.color, life: 1.0
+          });
+        }
+
+        const totalVis = 34;
+        const stealVis = Math.round(totalVis * (stolen / COINS_PER_VAULT));
+        const maxVx = L.isPortrait ? 190 : 330;
+        for (let i = 0; i < totalVis; i++) {
+          const goesRight = i < stealVis;
+          state.coins.push({
+            x: L.pedestalX + (Math.random() - 0.5) * 20,
+            y: L.deckY - L.boxSize * 0.55,
+            vx: goesRight ? (120 + Math.random() * (maxVx + Math.min(140, overRatio * 70))) : (-25 + (Math.random() - 0.5) * 75),
+            vy: goesRight ? (-210 - Math.random() * (200 + Math.min(120, overRatio * 60))) : (-100 - Math.random() * 90),
+            state: 'falling',
+            stealable: goesRight
+          });
+        }
+
+        const cheers = ['MINE!', 'JACKPOT!', 'YOINK!', 'FREE MONEY!', 'PAYDAY!'];
+        state.bystanders.forEach((by, i) => {
+          by.mood = 'frenzy';
+          by.bubble = cheers[i % cheers.length];
+          by.bubbleTimer = 2.2;
+        });
+      }
+
+      state.resultType = outcome;
+      state.lastShot = { outcome, kept, stolen, emoji, label, m, a, F, b };
+
+      // Record stats
+      if (state.mode === 'daily' && !state.dailyState.completed) {
+        state.dailyState.results.push({ outcome, kept, stolen, emoji, label });
+        if (state.dailyState.results.length >= 3) {
+          state.dailyState.completed = true;
+          if (state.dailyStreak.lastDate !== todayKey) {
+            state.dailyStreak.count = (state.dailyStreak.count || 0) + 1;
+            state.dailyStreak.lastDate = todayKey;
+            saveJSON('cv_daily_streak_v2', state.dailyStreak);
+          }
+        }
+        saveDailyState();
+      } else if (state.mode === 'free') {
+        if (outcome === 'sweet') {
+          commitFreeTrialCoins();
+          if (!state.trialFRevealed && !state.trialRetried) {
+            state.freeStreak++;
+            if (state.freeStreak > state.freeBestStreak) {
+              state.freeBestStreak = state.freeStreak;
+              saveJSON('cv_free_best_v2', state.freeBestStreak);
+            }
+          }
+        } else {
+          // Defer coin payout until the player skips retry or finishes a retry; break first-try streak now.
+          state.freeStreak = 0;
+        }
+      }
+
+      state.phase = 'SETTLING';
+      state.resultDelayTimer = 1.35;
+      updateAllUI();
+    }
+
+    /** Offer a spoiler-free retry before showing the answer card in Free Play and Lab. */
+    function showRetryCard() {
+      const s = state.lastShot;
+      if (!s) return;
+      document.getElementById('debrief-card').classList.add('hidden');
+      const card = document.getElementById('retry-card');
+      card.className = 'debrief-card ' + (s.outcome === 'under' ? 'is-under' : 'is-over');
+
+      document.getElementById('retry-badge').textContent = `${s.emoji} ${s.label.toUpperCase()} — TRY AGAIN?`;
+      document.getElementById('retry-coins').textContent = s.outcome === 'over'
+        ? `This try: +${s.kept} 🪙 • Stolen ${s.stolen} 🪙`
+        : '0 🪙';
+
+      const dirText = s.outcome === 'under'
+        ? 'too low! Try raising acceleration (a) and launch again.'
+        : 'too high! Try lowering acceleration (a) and launch again.';
+      const tailText = state.mode === 'free'
+        ? (s.outcome === 'over'
+          ? ' Retry to crack it cleanly, or show the answer to keep these coins and move on.'
+          : '')
+        : '';
+      document.getElementById('retry-hint').textContent =
+        `Your shot: ${s.m.toFixed(1)} kg × ${s.a} m/s² = ${s.F.toFixed(1)} N — ${dirText}${tailText}`;
+
+      document.getElementById('btn-retry-skip').textContent =
+        state.mode === 'lab' ? 'SHOW ANSWER' : 'SHOW ANSWER & NEXT';
+
+      card.classList.remove('hidden');
+      state.phase = 'RETRY';
+      updateActionButton('retry');
+      updateAllUI();
+    }
+
+    function showDebriefCard() {
+      const s = state.lastShot;
+      if (!s) return;
+      document.getElementById('retry-card').classList.add('hidden');
+      const card = document.getElementById('debrief-card');
+      card.className = 'debrief-card ' + (s.outcome === 'under' ? 'is-under' : (s.outcome === 'over' ? 'is-over' : ''));
+
+      document.getElementById('debrief-badge').textContent = `${s.emoji} ${s.label.toUpperCase()}!`;
+      const tryTag = (state.mode !== 'daily' && state.trialAttempts > 1) ? ` (Try #${state.trialAttempts})` : '';
+      document.getElementById('debrief-coins').textContent = s.outcome === 'over'
+        ? `Kept +${s.kept} 🪙 • Stolen ${s.stolen} 🪙${tryTag}`
+        : `+${s.kept} 🪙${tryTag}`;
+      document.getElementById('debrief-math').textContent =
+        `${s.m.toFixed(1)} kg × ${s.a} m/s² = ${s.F.toFixed(1)} N  •  Sweet Spot: ${s.b.fMin}–${s.b.fMax} N`;
+
+      // Visual Mini Force-Bar Gauge
+      const maxScale = Math.max(s.b.fMax * 1.5, s.F * 1.15, 50);
+      const sweetLeft = Math.min(96, (s.b.fMin / maxScale) * 100);
+      const sweetWidth = Math.max(3, Math.min(100 - sweetLeft, ((s.b.fMax - s.b.fMin) / maxScale) * 100));
+      const pinLeft = Math.min(98, (s.F / maxScale) * 100);
+
+      document.getElementById('gauge-sweet').style.left = `${sweetLeft}%`;
+      document.getElementById('gauge-sweet').style.width = `${sweetWidth}%`;
+      document.getElementById('gauge-pin').style.left = `calc(${pinLeft}% - 2px)`;
+      document.getElementById('gauge-sweet-label').textContent = `Sweet: ${s.b.fMin}–${s.b.fMax} N`;
+      document.getElementById('gauge-max-label').textContent = `${Math.round(maxScale)} N`;
+
+      const nextBtn = document.getElementById('btn-debrief-next');
+      if (state.mode === 'daily' && state.dailyState.completed) nextBtn.textContent = '🏆 DAILY SUMMARY';
+      else if (state.mode === 'lab') nextBtn.textContent = '↺ RESET VAULT';
+      else nextBtn.textContent = 'NEXT TRIAL ➡️';
+
+      card.classList.remove('hidden');
+      state.phase = 'RESULT';
+      updateActionButton('next');
+      updateAllUI();
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('modal-rules').classList.contains('hidden') ||
+          !document.getElementById('modal-daily').classList.contains('hidden')) {
+        if (e.key === 'Escape') { closeModal('modal-rules'); closeModal('modal-daily'); }
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); nudgeAccel(e.shiftKey ? 5 : 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); nudgeAccel(e.shiftKey ? -5 : -1); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); handlePrimaryButton(); }
+    });
+
+    // =========================================================================
+    // 10. UPDATE LOOP (60fps)
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function update(dt) {
+      const L = getLayout();
+      if (state.hitStop > 0) { state.hitStop -= dt; return; }
+      if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+      if (state.boxWobble > 0) state.boxWobble = Math.max(0, state.boxWobble - dt * 3);
+
+      state.springComp += (state.targetSpringComp - state.springComp) * Math.min(1, dt * 8);
+      state.clouds.forEach(c => { c.x += c.spd * dt; if (c.x > 1.12) c.x = -0.12; });
+
+      // Boiler ambient steam scales ONLY with raw dial pressure
+      if (state.phase === 'AIM' && Math.random() < (0.04 + (state.accel / DIAL_MAX) * 0.35)) {
+        state.steam.push({
+          x: L.railStartX + 4 + (Math.random() - 0.5) * 12,
+          y: L.deckY - 56,
+          vx: -12 + (Math.random() - 0.5) * 20,
+          vy: -32 - state.accel * 0.65,
+          r: 4 + Math.random() * 6 + state.accel * 0.05,
+          life: 1.0
+        });
+      }
+
+      // FAIR REACTIONS (NO SPOILERS): Bystanders react ONLY to raw dial setting
+      if (state.phase === 'AIM') {
+        const mood = state.accel >= 55 ? 'highsteam' : (state.accel <= 10 ? 'yawn' : 'watching');
+        state.bystanders.forEach(by => {
+          const home = getBystanderHome(by, L);
+          by.x += (home.x - by.x) * Math.min(1, dt * 6);
+          by.y += (home.y - by.y) * Math.min(1, dt * 6);
+          by.facing = -1;
+          by.mood = mood;
+        });
+      }
+
+      if (state.phase === 'LAUNCHING') {
+        state.projX += state.projVX * dt;
+        if (state.sledX < L.railEndX - 16) state.sledX = Math.min(L.railEndX - 16, state.projX);
+        state.steam.push({
+          x: state.projX - L.projSize * 0.5, y: state.projY + (Math.random() - 0.5) * 8,
+          vx: -35 - Math.random() * 35, vy: -14 - Math.random() * 20, r: 6 + Math.random() * 7, life: 0.8
+        });
+        const impactX = L.pedestalX - L.boxSize * 0.5 - L.projSize * 0.42;
+        if (state.projX >= impactX) { state.projX = impactX; resolveImpact(); }
+      }
+
+      if (state.phase === 'SETTLING' || state.phase === 'RETRY' || state.phase === 'RESULT') {
+        state.projVY += 960 * dt;
+        state.projX += state.projVX * dt;
+        state.projY += state.projVY * dt;
+        state.projRot += state.projVRot * dt;
+        if (state.projY > L.deckY - L.projSize * 0.5) {
+          state.projY = L.deckY - L.projSize * 0.5;
+          state.projVY *= -0.35; state.projVX *= 0.72; state.projVRot *= 0.7;
+        }
+        if (state.boxState === 'cracked') state.boxCrackProg = Math.min(1, state.boxCrackProg + dt * 3.5);
+
+        state.coins.forEach(c => {
+          if (c.state !== 'falling') return;
+          c.vy += 860 * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+          if (c.x > W - 12) { c.x = W - 12; c.vx *= -0.5; }
+          if (c.y >= L.deckY - 5) {
+            c.y = L.deckY - 5; c.vy *= -0.45; c.vx *= 0.82;
+            if (!c.stealable && Math.abs(c.vy) < 40 && Math.abs(c.vx) < 28) {
+              c.state = 'kept'; SFX.coinChime();
+            }
+          }
+        });
+
+        if (state.resultType === 'over') {
+          const stealable = state.coins.filter(c => c.state === 'falling' && c.stealable && c.x >= L.safeLineX - 8);
+          state.bystanders.forEach((by, idx) => {
+            if (stealable.length > 0) {
+              let target = stealable[idx % stealable.length];
+              let best = Infinity;
+              for (const c of stealable) {
+                const d = Math.abs(c.x - by.x);
+                if (d < best) { best = d; target = c; }
+              }
+              const dx = target.x - by.x;
+              by.facing = dx >= 0 ? 1 : -1;
+              by.x += Math.sign(dx) * Math.min(Math.abs(dx), 235 * dt);
+              by.x = Math.max(L.safeLineX + 6, Math.min(W - 18, by.x));
+
+              const reachX = (by.role === 'net' || by.role === 'grabber') ? 42 : 28;
+              const reachY = (by.role === 'net' || by.role === 'grabber') ? 90 : 56;
+              if (Math.abs(target.x - by.x) < reachX && (L.deckY - target.y) < reachY) {
+                target.state = 'stolen';
+                SFX.snatch();
+                state.popups.push({ x: target.x, y: target.y - 10, text: 'YOINK!', color: '#fb7185', life: 0.9 });
+              }
+            }
+          });
+        }
+
+        if (state.phase === 'SETTLING') {
+          state.resultDelayTimer -= dt;
+          if (state.resultDelayTimer <= 0 && !state.debriefShown) {
+            state.debriefShown = true;
+            if ((state.mode === 'free' || state.mode === 'lab') && state.resultType !== 'sweet') {
+              showRetryCard();
+            } else {
+              showDebriefCard();
+            }
+          }
+        }
+      }
+
+      state.steam.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.r += 14 * dt; s.life -= dt * 1.1; });
+      state.steam = state.steam.filter(s => s.life > 0);
+      state.debris.forEach(d => {
+        d.vy += 880 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.vRot * dt;
+        if (d.y > L.deckY - 4) { d.y = L.deckY - 4; d.vy *= -0.35; d.vx *= 0.75; }
+        d.life -= dt * 0.45;
+      });
+      state.debris = state.debris.filter(d => d.life > 0);
+      state.confetti.forEach(c => { c.vy += 300 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt * 0.7; });
+      state.confetti = state.confetti.filter(c => c.life > 0);
+      state.popups.forEach(p => { p.y -= 44 * dt; p.life -= dt * 1.1; });
+      state.popups = state.popups.filter(p => p.life > 0);
+      state.bystanders.forEach(b => { if (b.bubbleTimer > 0) b.bubbleTimer = Math.max(0, b.bubbleTimer - dt); });
+    }
+
+    // =========================================================================
+    // 11. CANVAS RENDERING
+    // =========================================================================
+    function draw(now) {
+      const t = now * 0.001;
+      const L = getLayout();
+
+      ctx.save();
+      if (state.shakeTime > 0) {
+        ctx.translate((Math.random() - 0.5) * state.shakeMag * 2, (Math.random() - 0.5) * state.shakeMag * 2);
+      }
+
+      // Sky
+      const sky = ctx.createLinearGradient(0, 0, 0, L.deckY);
+      sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#7dd3fc'); sky.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, L.deckY);
+
+      // Clouds
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      state.clouds.forEach(c => {
+        const cx = c.x * W, cy = c.y * H, s = c.s * (L.isPortrait ? 18 : 24);
+        ctx.beginPath();
+        ctx.arc(cx, cy, s, 0, Math.PI * 2);
+        ctx.arc(cx + s * 0.9, cy - s * 0.2, s * 0.85, 0, Math.PI * 2);
+        ctx.arc(cx + s * 1.7, cy + s * 0.1, s * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Ocean
+      ctx.fillStyle = '#0369a1';
+      ctx.fillRect(0, L.deckY - 22, W, 22);
+
+      // Carrier Deck Floor
+      const deck = ctx.createLinearGradient(0, L.deckY, 0, H);
+      deck.addColorStop(0, '#475569'); deck.addColorStop(0.18, '#334155'); deck.addColorStop(1, '#1e293b');
+      ctx.fillStyle = deck; ctx.fillRect(0, L.deckY, W, H - L.deckY);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(0, L.deckY, W, 4);
+
+      // Hazard Chalk Line
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(L.safeLineX - 4, L.deckY, 8, H - L.deckY);
+      ctx.fillStyle = '#0f172a';
+      for (let y = L.deckY; y < H; y += 14) ctx.fillRect(L.safeLineX - 4, y, 8, 7);
+
+      ctx.font = `700 ${L.isPortrait ? 10 : 11}px system-ui, sans-serif`;
+      ctx.textAlign = 'right'; ctx.fillStyle = '#fde047';
+      ctx.fillText('◀ SAFE', L.safeLineX - 8, L.deckY + 18);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#fda4af';
+      ctx.fillText('CROWD ▶', L.safeLineX + 8, L.deckY + 18);
+
+      drawSteamCatapult(L, t);
+      drawPedestal(L);
+      drawVaultBox(L, t);
+      drawProjectile(L);
+      drawVelvetRope(L);
+
+      const sorted = [...state.bystanders].sort((a, b) => a.y - b.y);
+      sorted.forEach(by => drawBystander(by, L, t));
+
+      drawClampedBubbles(L);
+      drawParticles();
+      ctx.restore();
+    }
+
+    function drawSteamCatapult(L, t) {
+      const railY = L.deckY - 16;
+      const bx = L.railStartX;
+      const shake = state.phase === 'AIM' ? (state.accel / DIAL_MAX) * 1.6 * Math.sin(t * 44) : 0;
+
+      // Blast Deflector
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx - 22, L.deckY); ctx.lineTo(bx - 15, L.deckY - 46);
+      ctx.lineTo(bx - 8, L.deckY - 46); ctx.lineTo(bx - 11, L.deckY);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Brass Boiler
+      ctx.save();
+      ctx.translate(bx + shake, L.deckY - 52);
+      const g = ctx.createLinearGradient(-16, 0, 16, 0);
+      g.addColorStop(0, '#92400e'); g.addColorStop(0.5, '#f59e0b'); g.addColorStop(1, '#78350f');
+      ctx.fillStyle = g; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-16, 0, 32, 52, 8); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = state.accel >= 55 ? '#fecaca' : '#fef9c3';
+      ctx.beginPath(); ctx.arc(0, 22, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const ang = -Math.PI * 0.8 + (state.accel / DIAL_MAX) * (Math.PI * 1.6);
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(Math.cos(ang) * 8.5, 22 + Math.sin(ang) * 8.5); ctx.stroke();
+      ctx.restore();
+
+      // Track Rail
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(bx + 12, railY, L.railEndX - bx, 16, 4); ctx.fill(); ctx.stroke();
+
+      if (!state.holdbackSnapped) {
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(bx + 18, railY + 2); ctx.lineTo(state.sledX - 18, railY - 10); ctx.stroke();
+      }
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(bx + 12, railY - 6, Math.max(4, state.sledX - (bx + 12)), 5);
+
+      const comp = state.springComp * 8;
+      const sledY = railY - 16 + comp;
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+      [-10, 10].forEach(ox => {
+        ctx.beginPath();
+        ctx.moveTo(state.sledX + ox, railY);
+        ctx.lineTo(state.sledX + ox - 3, (railY + sledY) * 0.5);
+        ctx.lineTo(state.sledX + ox + 3, sledY + 4);
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(state.sledX - 20, sledY, 40, 9, 3); ctx.fill(); ctx.stroke();
+    }
+
+    function drawPedestal(L) {
+      const tw = L.isPortrait ? 46 : 60;
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(L.pedestalX - tw, L.deckY);
+      ctx.lineTo(L.pedestalX - tw + 7, L.deckY - 12);
+      ctx.lineTo(L.pedestalX + tw - 7, L.deckY - 12);
+      ctx.lineTo(L.pedestalX + tw, L.deckY);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    function drawVaultBox(L, t) {
+      if (state.boxState === 'exploded') return;
+      const b = state.box;
+      const sz = L.boxSize;
+      const bx = L.pedestalX;
+      const by = L.deckY - 12;
+
+      if (state.boxState === 'cracked') {
+        const sp = state.boxCrackProg * 18;
+        const tilt = state.boxCrackProg * 0.3;
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(bx + dir * (sz * 0.25 + sp), by - sz * 0.5);
+          ctx.rotate(dir * tilt);
+          ctx.fillStyle = b.color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+          ctx.fillRect(-sz * 0.25, -sz * 0.5, sz * 0.5, sz);
+          ctx.strokeRect(-sz * 0.25, -sz * 0.5, sz * 0.5, sz);
+          ctx.restore();
+        });
+        return;
+      }
+
+      ctx.save();
+      ctx.translate(bx, by);
+      if (state.boxWobble > 0) ctx.rotate(Math.sin(t * 45) * 0.12 * state.boxWobble);
+
+      ctx.fillStyle = b.color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-sz * 0.5, -sz, sz, sz, 5); ctx.fill(); ctx.stroke();
+
+      if (b.id === 'glass') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-sz * 0.3, -sz * 0.8); ctx.lineTo(-sz * 0.05, -sz * 0.5); ctx.stroke();
+      } else if (b.id === 'oak' || b.id === 'titanium' || b.id === 'steel' || b.id === 'bronze') {
+        ctx.fillStyle = b.accent;
+        ctx.fillRect(-sz * 0.5, -sz * 0.78, sz, 6);
+        ctx.fillRect(-sz * 0.5, -sz * 0.24, sz, 6);
+      } else if (b.id === 'brick') {
+        ctx.strokeStyle = b.accent; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-sz * 0.5, -sz * 0.66); ctx.lineTo(sz * 0.5, -sz * 0.66);
+        ctx.moveTo(-sz * 0.5, -sz * 0.33); ctx.lineTo(sz * 0.5, -sz * 0.33);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawProjectile(L) {
+      const p = state.projectile;
+      const sz = L.projSize;
+      const comp = state.phase === 'AIM' ? state.springComp * 8 : 0;
+      const px = state.projX;
+      const py = state.phase === 'AIM' ? (L.deckY - 32 + comp - sz * 0.5) : state.projY;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(state.projRot);
+      ctx.fillStyle = p.color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-sz * 0.5, -sz * 0.5, sz, sz, 5); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = (p.id === 'ice' || p.id === 'aluminum') ? '#0f172a' : '#ffffff';
+      ctx.font = `700 ${L.isPortrait ? 9 : 10}px ui-monospace, monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`${p.mass}kg`, 0, 1);
+      ctx.restore();
+    }
+
+    function drawVelvetRope(L) {
+      const rx = L.ropeX;
+      ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+      ctx.fillRect(rx - 2.5, L.deckY - 40, 5, 40);
+      ctx.strokeRect(rx - 2.5, L.deckY - 40, 5, 40);
+      ctx.beginPath(); ctx.arc(rx, L.deckY - 42, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (!state.ropeBroken) {
+        ctx.moveTo(rx, L.deckY - 36);
+        ctx.quadraticCurveTo(rx + 22, L.deckY - 20, rx + 44, L.deckY - 34);
+      } else {
+        ctx.moveTo(rx, L.deckY - 36);
+        ctx.quadraticCurveTo(rx - 6, L.deckY - 12, rx + 8, L.deckY - 2);
+      }
+      ctx.stroke();
+    }
+
+    function drawBystander(by, L, t) {
+      const home = getBystanderHome(by, L);
+      const sc = home.scale;
+      let bobY = 0, lean = 0;
+      if (by.mood === 'highsteam') { bobY = -Math.abs(Math.sin(t * 14 + by.anim)) * 4; lean = -0.07; }
+      else if (by.mood === 'frenzy') { bobY = -Math.abs(Math.sin(t * 17 + by.anim)) * 10; lean = by.facing * 0.14; }
+      else if (by.mood === 'laugh') bobY = -Math.abs(Math.sin(t * 13 + by.anim)) * 5;
+      else if (by.mood === 'gloom') { bobY = 4; lean = -0.07; }
+
+      ctx.save();
+      ctx.translate(by.x, by.y + bobY);
+      ctx.scale(sc, sc);
+      ctx.rotate(lean);
+
+      ctx.fillStyle = 'rgba(15,23,42,0.25)';
+      ctx.beginPath(); ctx.ellipse(0, -bobY, 14, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Legs
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+      const st = by.mood === 'frenzy' ? Math.sin(t * 20 + by.anim) * 8 : 0;
+      ctx.beginPath();
+      ctx.moveTo(-4, -22); ctx.lineTo(-6 - st, -2);
+      ctx.moveTo(4, -22);  ctx.lineTo(6 + st, -2);
+      ctx.stroke();
+
+      // Torso
+      ctx.fillStyle = by.shirt; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-11, -48, 22, 28, 7); ctx.fill(); ctx.stroke();
+
+      // Dale's suspenders
+      if (by.role === 'grabber') {
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-6, -47); ctx.lineTo(-6, -22); ctx.moveTo(6, -47); ctx.lineTo(6, -22); ctx.stroke();
+      }
+      // Slick's wide-open trench coat flaps
+      if (by.role === 'coat') {
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-11, -45); ctx.lineTo(-20, -18); ctx.lineTo(-8, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(11, -45); ctx.lineTo(20, -18); ctx.lineTo(8, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      // Head
+      ctx.fillStyle = by.skin; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -59, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Hats
+      ctx.fillStyle = by.hat;
+      if (by.role === 'net') { // Benny: oversized red baseball cap
+        ctx.beginPath(); ctx.arc(0, -63, 13, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.fillRect(-16, -65, 14, 4);
+      } else if (by.role === 'bucket') { // Marge: hair bun
+        ctx.beginPath(); ctx.arc(0, -73, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (by.role === 'coat') { // Slick: fedora
+        ctx.fillRect(-16, -67, 32, 3.5);
+        ctx.beginPath(); ctx.roundRect(-10, -76, 20, 10, 3); ctx.fill(); ctx.stroke();
+      } else if (by.role === 'sack') { // Big Lou: beanie
+        ctx.beginPath(); ctx.arc(0, -64, 12, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, -76, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Eyes & Yawn
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-4.5, -60, 2.8, 0, Math.PI * 2); ctx.arc(4.5, -60, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-4.5 + by.facing * 1.3, -60, 1.4, 0, Math.PI * 2); ctx.arc(4.5 + by.facing * 1.3, -60, 1.4, 0, Math.PI * 2); ctx.fill();
+      if (by.role === 'bucket') { // Marge's glasses
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(-4.5, -60, 4.2, 0, Math.PI * 2); ctx.arc(4.5, -60, 4.2, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (by.mood === 'yawn') {
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath(); ctx.ellipse(0, -53, 3.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Signature Props
+      const wave = (by.mood === 'highsteam' || by.mood === 'frenzy') ? Math.sin(t * 18 + by.anim) * 0.38 : 0;
+      ctx.save();
+      ctx.translate(-11, -36);
+      ctx.rotate(by.mood === 'gloom' ? -0.8 : wave);
+      if (by.role === 'net') { // Benny: huge butterfly net
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(-8, -32); ctx.stroke();
+        ctx.fillStyle = 'rgba(74,222,128,0.75)'; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(-8, -39, 13, 8, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (by.role === 'bucket') { // Marge: big yellow bucket
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(10, -4); ctx.lineTo(7, 13); ctx.lineTo(-7, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (by.role === 'grabber') { // Dale: extendable grabber claw
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(-22, -14); ctx.stroke();
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-22, -14); ctx.lineTo(-29, -19); ctx.moveTo(-22, -14); ctx.lineTo(-27, -7); ctx.stroke();
+      } else if (by.role === 'sack') { // Big Lou: giant burlap sack
+        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(-4, 6, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('$', -4, 9);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawClampedBubbles(L) {
+      let staggerIdx = 0;
+      state.bystanders.forEach(by => {
+        if (!by.bubble || by.bubbleTimer <= 0) return;
+        ctx.save();
+        ctx.font = `700 ${L.isPortrait ? 10 : 11}px system-ui, sans-serif`;
+        const tw = ctx.measureText(by.bubble).width + 14;
+        const bx = Math.min(W - tw * 0.5 - 8, Math.max(tw * 0.5 + 8, by.x));
+        const byTop = Math.max(26, by.y - (L.isPortrait ? 76 : 94) - (staggerIdx % 2) * 24);
+        staggerIdx++;
+
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(bx - tw * 0.5, byTop - 20, tw, 20, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(by.bubble, bx, byTop - 10);
+        ctx.restore();
+      });
+    }
+
+    function drawParticles() {
+      state.steam.forEach(s => {
+        ctx.fillStyle = `rgba(255,255,255,${s.life * 0.7})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+      state.debris.forEach(d => {
+        ctx.save(); ctx.globalAlpha = Math.max(0, d.life);
+        ctx.translate(d.x, d.y); ctx.rotate(d.rot);
+        ctx.fillStyle = d.color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        ctx.fillRect(-d.size * 0.5, -d.size * 0.5, d.size, d.size * 0.7);
+        ctx.strokeRect(-d.size * 0.5, -d.size * 0.5, d.size, d.size * 0.7);
+        ctx.restore();
+      });
+      state.coins.forEach(c => {
+        if (c.state === 'stolen') return;
+        ctx.save(); ctx.translate(c.x, c.y);
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      state.confetti.forEach(c => {
+        ctx.save(); ctx.globalAlpha = Math.max(0, c.life);
+        ctx.fillStyle = c.color; ctx.fillRect(c.x, c.y, 6, 4); ctx.restore();
+      });
+      state.popups.forEach(p => {
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+        ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeText(p.text, p.x, p.y);
+        ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y); ctx.restore();
+      });
+    }
+
+    // =========================================================================
+    // 12. BOOTSTRAP
+    // =========================================================================
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw(now);
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      setGameMode('daily');
+      lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
